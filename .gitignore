@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environments and local settings
+.venv/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# Runtime data, models and private experiments
+*.db
+*.sqlite
+*.sqlite3
+*.log
+models/
+checkpoints/
+data/benchmarks/
+data/private/
+experiments/reports/generated/
+*.pt
+*.pth
+*.safetensors
+
+# System files
+.DS_Store
+Thumbs.db

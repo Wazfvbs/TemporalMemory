@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "temporal-memory"
+version = "0.1.0"
+description = "Temporal, traceable memory evolution for Chinese-language agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Proprietary - research prototype"}
+authors = [{name = "TemporalMemory contributors"}]
+dependencies = [
+  "pydantic>=2.6,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+graph = ["networkx>=3.2,<4", "pyvis>=0.3.2,<1"]
+api = ["fastapi>=0.110,<1", "uvicorn>=0.27,<1"]
+web = ["gradio>=5,<7"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/temporal_memory"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
