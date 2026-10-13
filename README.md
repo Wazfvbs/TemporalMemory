@@ -2,7 +2,7 @@
 
 《基于时序知识图谱与语义推理的 Agent 动态记忆演化系统》
 
-TemporalMemory 是一个面向中文单用户场景的独立研究原型，目标是把对话中的动态事实整理为带时间、来源和版本的记忆，并支持有证据路径的有限图查询。当前仅完成 **Phase 0：项目初始化与架构设计**；业务功能尚未实现。
+TemporalMemory 是一个面向中文单用户场景的独立研究原型，目标是把对话中的动态事实整理为带时间、来源和版本的记忆，并支持有证据路径的有限图查询。当前已完成 **Phase 0–1：项目初始化、数据契约与基础时间解析**；动态记忆管理及模型接入尚未实现。
 
 需求依据：[docs/PROJECT.md](docs/PROJECT.md)。阶段任务见 [TASKS.md](TASKS.md)，架构边界见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
@@ -19,6 +19,8 @@ python -m venv .venv
 macOS / Linux 使用 `.venv/bin/python` 代替上述 Python 路径。
 
 图谱、API、Web 的依赖已声明为可选组，待相应阶段接入。模型推理依赖及模型版本将在 Phase 3 确认后配置，避免初始化时下载大体积模型。
+
+Phase 1 提供 `temporal_memory.contracts` 中的严格、不可原地修改的数据模型，以及 `temporal_memory.temporal.resolve_date_expression`。明确日期和少量相对日期可解析为日期或可能日期范围；不支持的表达返回 `None`。相对日期使用带时区的消息记录时间作参照，原文随结果保存。未知事实时间不会自动填入记录时间。
 
 ## 目录
 
