@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TemporalMemory · 时序证据图</title>
+  <style>{% include 'lib/vis-9.1.2/vis-network.css' %}</style>
+  <script>{% include 'lib/vis-9.1.2/vis-network.min.js' %}</script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#243b39;font:14px/1.65 "Microsoft YaHei",sans-serif}
+    header,main{max-width:1500px;margin:auto;padding:26px 32px}header{padding-bottom:15px}
+    .eyebrow{font:12px monospace;letter-spacing:2px;color:#52746e}h1{font-size:28px;margin:5px 0}h2{font-size:17px;margin:0 0 12px}
+    p{margin:6px 0;color:#586d69}.meta,.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{background:#e4eeeb;padding:3px 10px;border-radius:20px;font-size:12px}.warn{background:#fff0d8;color:#85561f}
+    main{padding-top:0}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px}
+    .panel{background:white;border:1px solid #dce5e1;border-radius:12px;overflow:hidden}
+    .toolbar{padding:14px 18px;border-bottom:1px solid #e2e9e5;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    input,button{font:inherit;border:1px solid #b9ccc5;background:white;padding:6px 11px;border-radius:6px}
+    button{cursor:pointer;color:#225f58}button:hover{background:#eaf3ef}input{min-width:80px;flex:1}button:focus-visible,input:focus-visible{outline:2px solid #359d91;outline-offset:2px}
+    #network{height:590px;width:100%}.legend{padding:11px 18px;color:#657975;font-size:12px;border-top:1px solid #e2e9e5}
+    aside{padding:20px;max-height:710px;overflow:auto}#evidence{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.7 Consolas,"Microsoft YaHei",monospace}
+    .section{margin-top:18px;padding:20px}.path{display:block;text-align:left;width:100%;margin:8px 0;white-space:normal}
+    table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}th,td{padding:10px 12px;border-bottom:1px solid #e5ece8;vertical-align:top;overflow-wrap:anywhere}th{color:#5a736b;background:#f6f9f7}
+    td button{font-size:12px}code{font-size:12px}details{margin-top:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}#notice{font-size:12px;min-height:18px;color:#8b5d24}.table-scroll{overflow:auto}
+    @media(max-width:950px){header,main{padding:18px}.workspace{grid-template-columns:1fr}aside{max-height:420px}#network{height:460px}h1{font-size:23px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">TEMPORALMEMORY / PHASE 4</div>
+  <h1>时序证据图</h1>
+  <p>沿事实查找关联，逐步回溯来源。计划保留计划标签，路径不代表因果或行动已完成。</p>
+  <div class="meta" id="meta"></div>
+</header>
+<main>
+  <div class="workspace">
+    <section class="panel" aria-label="交互关系图">
+      <div class="toolbar"><input id="search" aria-label="查找实体" placeholder="输入实体名称定位"><button id="locate">定位实体</button><button id="reset">查看全图</button></div>
+      <div id="network"></div>
+      <div class="legend"><span>→ 原始事实方向</span><span>橙色：待核对</span><span>灰色：历史版本</span><span>虚线：计划或不确定</span><span>点击边查看证据</span></div>
+    </section>
+    <aside class="panel"><h2>来源与版本</h2><p id="notice"></p><div id="evidence">选择图中的一条边，或下方的事实记录。</div></aside>
+  </div>
+  <section class="panel section"><h2>1–2 跳证据路径</h2><p id="query"></p><div id="paths"></div></section>
+  <section class="panel section"><h2>本视图的事实记录</h2><div class="table-scroll"><table><thead><tr><th>主体 → 对象</th><th>关系 / 类型</th><th>生效日期（闭区间）</th><th>校验状态</th><th>来源与修订</th></tr></thead><tbody id="records"></tbody></table></div></section>
+  <details class="panel section"><summary>替代审计与导出信息（独立于事实路径）</summary><p>替代审计保留本认知快照的完整历史，不参与事实边遍历。</p><pre id="audit"></pre></details>
+</main>
+<script>
+const rawNodes={{ nodes|tojson }},rawEdges={{ edges|tojson }},options={{ options|tojson }};
+const metadata={{ metadata|tojson }},records={{ records|tojson }},answer={{ answer|tojson }},audit={{ audit|tojson }};
+const nodes=new vis.DataSet(rawNodes),edges=new vis.DataSet(rawEdges);
+const network=new vis.Network(document.getElementById('network'),{nodes,edges},options);
+const labels=new Map(rawNodes.map(n=>[n.id,n.label]));
+const text=(tag,value,cls)=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;return el};
+const modeNames={latest:'系统最新认知',date:'指定日期有效性',history:'历史事实集合'};
+const meta=document.getElementById('meta');
+for(const value of [modeNames[metadata.mode],...(metadata.day?[metadata.day]:[]),metadata.node_count+' 个实体',metadata.edge_count+' 条事实', '认知截止：'+metadata.known_at])meta.append(text('span',value,'pill'));
+if(metadata.mode==='latest')meta.append(text('span','最新认知不保证现实中持续有效','pill warn'));
+function showEvidence(edge){document.getElementById('evidence').textContent=JSON.stringify(edge.evidence||edge,null,2)}
+network.on('selectEdge',p=>{if(p.edges.length)showEvidence(edges.get(p.edges[0]))});
+document.getElementById('reset').onclick=()=>{network.unselectAll();network.fit({animation:true});document.getElementById('notice').textContent=''};
+document.getElementById('locate').onclick=()=>{const term=document.getElementById('search').value;const matches=rawNodes.filter(n=>term&&n.label.includes(term));document.getElementById('notice').textContent=matches.length?'找到 '+matches.length+' 个实体':'没有匹配的实体';if(matches.length){network.selectNodes(matches.map(n=>n.id));network.fit({nodes:matches.map(n=>n.id),animation:true})}};
+document.getElementById('search').onkeydown=e=>{if(e.key==='Enter')document.getElementById('locate').click()};
+const paths=document.getElementById('paths');
+if(answer){
+  document.getElementById('query').textContent='起点：'+answer.query.start+(answer.query.target?' → 目标：'+answer.query.target:'')+'；最多 '+answer.query.max_hops+' 跳。'+answer.interpretation;
+  for(const [state,items]of [['确定',answer.certain],['待核对',answer.uncertain]])for(const path of items){
+    const fragments=[labels.get(path.steps[0].from_entity_id)];
+    for(const step of path.steps)fragments.push((step.reversed?' ← ':' → ')+step.edge.revision.fact.predicate+(step.reversed?' ← ':' → ')+labels.get(step.to_entity_id));
+    const btn=text('button',state+' · '+fragments.join(''),'path');btn.onclick=()=>{network.selectEdges(path.steps.map(s=>s.edge.edge_id));document.getElementById('evidence').textContent=JSON.stringify(path,null,2)};paths.append(btn);
+  }
+  if(!answer.certain.length&&!answer.uncertain.length)paths.append(text('p',answer.truncated?'搜索预算已用尽，尚无证据；不能判断不存在路径。':'不足以判断：本视图没有满足规则的 1–2 跳证据路径。'));
+  if(answer.truncated)paths.append(text('p','结果已按搜索预算截断；以上不是全部路径。','warn'));
+}else paths.append(text('p','本次仅导出图视图，未执行路径查询。'));
+for(const item of records){
+  const edge=item.edge,fact=edge.revision.fact,tr=document.createElement('tr');
+  for(const value of [fact.subject+' → '+fact.object,fact.predicate+' / '+fact.modality,(fact.valid_from||'未知')+' — '+(fact.valid_to||'未知'),(item.state==='certain'?'确定':'待核对')+' / '+fact.status])tr.append(text('td',value));
+  const td=document.createElement('td'),button=text('button',edge.sources.length+' 个来源 · 修订 '+edge.revision.revision);button.onclick=()=>{showEvidence(edge);network.selectEdges([edge.edge_id])};td.append(button);tr.append(td);document.getElementById('records').append(tr);
+}
+if(!records.length){const tr=document.createElement('tr'),td=text('td','当前过滤条件下没有事实。');td.colSpan=5;tr.append(td);document.getElementById('records').append(tr)}
+document.getElementById('audit').textContent=JSON.stringify({metadata,replacements:audit},null,2);
+</script>
+</body>
+</html>

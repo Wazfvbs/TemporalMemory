@@ -1,0 +1,61 @@
+{
+  "version": "phase4-manual-development-v1",
+  "user_id": "phase4-demo",
+  "records": [
+    {
+      "id": "direction-old", "recorded_at": "2026-09-01T08:00:00+08:00",
+      "source_text": "从2026年9月1日起，我计划主要研究NLP。",
+      "subject": "用户", "predicate": "primary_research_direction", "object": "NLP", "modality": "current_plan",
+      "valid_from": "2026-09-01"
+    },
+    {
+      "id": "reading", "recorded_at": "2026-10-10T08:00:00+08:00",
+      "source_text": "2026年10月10日至10月20日，我阅读世界模型论文甲。",
+      "subject": "用户", "predicate": "reading", "object": "世界模型论文甲", "modality": "fact",
+      "valid_from": "2026-10-10", "valid_to": "2026-10-20"
+    },
+    {
+      "id": "paper-topic", "recorded_at": "2026-10-10T09:00:00+08:00",
+      "source_text": "世界模型论文甲的主题是自动驾驶世界模型，此记录适用日期为2026年10月10日至10月20日。",
+      "subject": "世界模型论文甲", "predicate": "topic", "object": "自动驾驶世界模型", "modality": "fact",
+      "valid_from": "2026-10-10", "valid_to": "2026-10-20"
+    },
+    {
+      "id": "project", "recorded_at": "2026-10-12T08:00:00+08:00",
+      "source_text": "如果导师批准，我计划在2026年10月12日至10月20日准备科研申报甲。",
+      "subject": "用户", "predicate": "preparing", "object": "科研申报甲", "modality": "current_plan",
+      "condition": "导师批准", "valid_from": "2026-10-12", "valid_to": "2026-10-20"
+    },
+    {
+      "id": "project-topic", "recorded_at": "2026-10-12T09:00:00+08:00",
+      "source_text": "如果导师批准，科研申报甲将以自动驾驶世界模型为主题，计划日期为2026年10月12日至10月20日。",
+      "subject": "科研申报甲", "predicate": "topic", "object": "自动驾驶世界模型", "modality": "current_plan",
+      "condition": "导师批准", "valid_from": "2026-10-12", "valid_to": "2026-10-20"
+    },
+    {
+      "id": "direction-new", "recorded_at": "2026-10-15T08:00:00+08:00",
+      "source_text": "从2026年10月15日起，我明确把主要研究方向改为自动驾驶世界模型。",
+      "subject": "用户", "predicate": "primary_research_direction", "object": "自动驾驶世界模型", "modality": "current_plan",
+      "valid_from": "2026-10-15",
+      "analysis": {"intent": "replace", "target_fact_id": "phase4-direction-old", "evidence_text": "明确把主要研究方向改为自动驾驶世界模型"}
+    },
+    {
+      "id": "reading-repeat", "recorded_at": "2026-10-15T09:00:00+08:00",
+      "source_text": "补充确认：2026年10月10日至10月20日，我阅读世界模型论文甲。",
+      "subject": "用户", "predicate": "reading", "object": "世界模型论文甲", "modality": "fact",
+      "valid_from": "2026-10-10", "valid_to": "2026-10-20"
+    },
+    {
+      "id": "pending", "recorded_at": "2026-10-15T10:00:00+08:00",
+      "source_text": "也许改做机器人，具体时间还没想好。",
+      "subject": "用户", "predicate": "primary_research_direction", "object": "机器人", "modality": "current_plan",
+      "analysis": {"uncertain": true}
+    },
+    {
+      "id": "ignored", "recorded_at": "2026-10-15T11:00:00+08:00",
+      "source_text": "这句无需长期记忆：今晚吃面。",
+      "subject": "用户", "predicate": "dinner", "object": "面", "modality": "fact",
+      "analysis": {"retain": false}
+    }
+  ]
+}

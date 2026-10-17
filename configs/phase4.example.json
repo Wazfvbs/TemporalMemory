@@ -1,0 +1,6 @@
+{
+  "version": "phase4-explicit-v1",
+  "aliases": [
+    {"alias": "NLP", "canonical": "自然语言处理"}
+  ]
+}
