@@ -1,6 +1,6 @@
-# 架构草案（Phase 0）
+# 架构与模块边界（更新至 Phase 4）
 
-本文只定义模块职责与依赖方向，不冻结研究性语义规则。需求来源为 [PROJECT.md](PROJECT.md)；冲突的旧仓库迁移指令由独立项目要求覆盖。
+本文定义模块职责与依赖方向。需求来源为 [PROJECT.md](PROJECT.md)；用户确认的 Phase 2 规则见 [PHASE2_POLICY.md](PHASE2_POLICY.md)。冲突的旧仓库迁移指令由独立项目要求覆盖。
 
 ## 数据流与职责
 
@@ -17,7 +17,7 @@ episode 文本 + 来源 + 记录时间
   → api / web：接口与演示界面
 ```
 
-`contracts` 是数据契约层；`temporal` 是纯时间计算层。`extraction` 和 `retrieval` 提供可替换的模型适配器，不能直接决定数据库写入。`memory` 负责更新策略，`storage` 负责原子写入和审计。`graph` 应能由 `storage` 中的事实和来源重建，避免图中存在无根据的边。`reasoning` 返回证据路径及来源 ID，由展示层呈现。
+`contracts` 是数据契约层；`temporal` 是纯时间计算层。`providers` 提供可替换的 HTTP、Mock 和本地模型适配器；`extraction` 和 `retrieval` 使用模型契约，不能直接决定数据库写入。`memory` 负责更新策略，`storage` 负责原子写入和审计。`graph` 应能由 `storage` 中的事实和来源重建，避免图中存在无根据的边。`reasoning` 返回证据路径及来源 ID，由展示层呈现。
 
 ## 依赖方向
 
@@ -30,7 +30,21 @@ episode 文本 + 来源 + 记录时间
 
 ## 暂定记录粒度
 
-计划在 Phase 1 定义 `Episode`、`MemoryFact`、`TemporalEdge`、`UpdateEvent` 与 `Decision` 契约。事实生效时间（`valid_from` / `valid_to`）和系统记录时间（`recorded_at` / `retired_at`）必须独立表达，未知时间保留为空。关系边携带来源及支持事实 ID。具体区间边界、冲突语义和决策优先级尚待讨论，不能由此草案推定。
+Phase 1 已定义 `Episode`、`MemoryFact`、`TemporalEdge`、`UpdateEvent` 与 `Decision`。Phase 2 增加 `IngestRequest`、`SemanticAnalysis`、`FactRevision` 及决策结果契约，全部位于 `contracts` 层。事实生效日期按闭区间表达，未知边界仍为空。消息记录时间、系统修订写入时间与系统失效时间分别保存。Phase 4 的 `FactEdge` 显式携带整个事实修订与来源，用于图投影；原 `TemporalEdge` 契约继续保留兼容。
+
+`ModelMemoryPipeline.prepare` 在事务外抽取、解析日期、完成 BGE 余弦 Top-K 与属性候选合并、分析语义，并保存旧事实快照哈希和调用轨迹。`apply` 调用 `MemoryManager.ingest_batch`，在单个 SQLite 写事务中重新校验所有请求、取得最新属性候选、拒绝失效快照，由 `ConservativePolicy` 给出动作，再原子保存来源、事实修订与审计。模型或中途存储失败不会留下半条消息的更新。
+
+`SemanticAnalysis` 没有数据库动作字段，Mock 与真实模型使用相同数据契约。新增审计字段带缺省值，兼容 Phase 2 已持久化请求及幂等重放。系统头版本查询和日期有效性查询分别暴露，未知结束日不会被当作无限未来。模型接入细节见 [PHASE3_MODELS.md](PHASE3_MODELS.md)。
+
+## 图投影和有限路径
+
+`GraphProjector.refresh` 在 SQLite 同一读事务中读取该用户的事实修订、已知来源和替代审计，生成不可修改的 `GraphSnapshot`。可指定带时区的 `known_at`；快照可在连接关闭后独立查询。节点按用户范围和精确规范标签生成稳定 ID，事实边按 fact_id 生成稳定 ID。显式别名不改写原始事实。`to_networkx` 返回独立 `MultiDiGraph`，保留平行事实；替代链独立保存在审计集合，不混入事实搜索。
+
+图不另设持久化表。小数据采用全量投影刷新，SQLite 继续作为唯一数据来源，避免双写失效；新增事实、MERGE 来源和版本变化在下次刷新反映。已有快照保持原认知，当前视图必须显式刷新。数据库 schema 仍为 v1。
+
+`EvidenceReasoner` 基于快照做最多 2 跳的有界简单路径搜索，记录每步方向、原始事实、修订与来源。时间交集明确排斥时丢弃路径；空日期边界及未满足条件保持不确定。最新认知不是现实持续有效。`validate_path` 从证据重新校验路径及状态；`PathAnswer` 保存用户、known_at、别名配置与快照哈希。搜索预算截断显式记录，不能据空结果推断不存在关联。
+
+`graph.visualization.export_html` 用 PyVis 与随包资源生成离线 HTML，导出前校验路径和快照一致；前端文本通过安全 JSON 和 textContent 展示。`scripts/export_graph.py` 以只读连接打开已有数据库，生成 HTML 与证据 JSON。该阶段没有 API、自由问答或 Gradio；研究规则、界面验收边界见 [PHASE4_GRAPH.md](PHASE4_GRAPH.md)。
 
 ## 阶段映射
 
