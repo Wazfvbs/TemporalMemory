@@ -1,0 +1,15 @@
+{
+  "version": "phase3-retrieval-development-v1",
+  "documents": {
+    "world_paper": "用户正在阅读自动驾驶世界模型相关论文。",
+    "nlp_course": "用户正在学习自然语言处理课程。",
+    "world_project": "用户准备申报自动驾驶方向的科研项目。",
+    "coffee": "用户在工作日喜欢喝咖啡。",
+    "exercise": "用户计划周末去游泳。"
+  },
+  "queries": [
+    {"text": "世界模型方向的论文阅读", "relevant_ids": ["world_paper"]},
+    {"text": "自然语言处理学习", "relevant_ids": ["nlp_course"]},
+    {"text": "自动驾驶科研项目申报", "relevant_ids": ["world_project"]}
+  ]
+}
