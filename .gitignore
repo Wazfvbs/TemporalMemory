@@ -26,6 +26,7 @@ checkpoints/
 data/benchmarks/
 data/private/
 experiments/reports/generated/
+runs/
 *.pt
 *.pth
 *.safetensors
