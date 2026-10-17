@@ -1,0 +1,27 @@
+{
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "dataset_version": "0.1.0",
+  "members": {
+    "DATA_CARD.md": "398b97fe49a54882381f30c423b72099bb7ca0e572802e7cd63dc895d338c075",
+    "README.md": "9ff8ecfad78d6e15d515c6077a200d6c1794645657a5f10fcec7c59f3a6cd33b",
+    "REVIEW_CHECKLIST.md": "aabd4269fa15f670644df7f1fa09de572c62f4a8f05017351c12e1e7e6ecb4ea",
+    "SCORING_PROTOCOL.md": "5852ecd1a99dc47ad04d4ce8a46b76fd1d834f7145650255b6a6fd5f7536a373",
+    "blind/dev.jsonl": "1ea4597dfbbee7d33a41d848d0c9f80a2f433572dfed72b327824668e60de70b",
+    "blind/test.jsonl": "c6baa1652cd31ac9cacde6a59c173bf46353f8c2bebef0f8933cfe817bf876e5",
+    "blind/validation.jsonl": "9bffedccf64c3fb07fb66561c8f2b7ece13461372f6d112a9d3bc9c502c22c32",
+    "data/dev.jsonl": "f7551fbf2f03e30eaceed72dcd8a48ede10d15d7b111e786a1e96a1204d4c961",
+    "data/test.jsonl": "9bff161e8da8e9eb3432c34098572f187e7da307e399dfad30d8ba785f269110",
+    "data/validation.jsonl": "451f5fb9349d2545ebadac4856d7688984ba2cedbf4a25683cf981dc88335451",
+    "eval_requests/dev.jsonl": "19d89e498fac547d63f87ec964b9e538d838a5b60aed9e8657a1f4f163bb6cfa",
+    "eval_requests/test.jsonl": "14722213d91bd259aaf1c59bf383d474065fb91d84926991ed9f081b17509b6d",
+    "eval_requests/validation.jsonl": "6ecb82fcda0a5961ab34f60bc6e16eb9e8794fdcf93edb18b84ade8447ae74d0",
+    "examples/S6_late_evidence_example.json": "a7e0f106d57b88d62cf4f8543587a69603f29587dcdf5504b251a5bedc562a14",
+    "manifest.json": "0b2b0d06a13a644d6da5bdd03bc93aa46ecb97f6d237db75ad2a6fbecdead715",
+    "schema.json": "ed55fe932576b8aaeb942d63c0860f38517f31f2a7888219b5c9f03efeee4a28",
+    "scripts/export_blind.py": "b6fd7ed9a3f2b512ae89bac9e7d6d3f5239a28bd0761bd16505a7c91279cc610",
+    "scripts/export_eval_requests.py": "49df5b8fe0909378ee47685fba85cae39a233b051944cee43b550d493b471ce8",
+    "scripts/generate_dataset.py": "2f1204ffa0fe3ce26518cc898e0aa334611f560648ea40a6750f56217d4ab89b",
+    "scripts/score_predictions.py": "7252dd505562720758d959bde06a0a6abb4b7f1c667137187cff7f562fa32885",
+    "scripts/validate_dataset.py": "9cf78eeeee7aa25c4dfd72beb2107a1d02bd59913b4ed05e4d777fbb7d5bd24b"
+  }
+}

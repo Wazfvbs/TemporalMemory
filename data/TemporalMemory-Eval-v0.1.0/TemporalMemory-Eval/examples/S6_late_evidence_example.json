@@ -1,0 +1,364 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "0.1.0",
+  "scenario_id": "TM-S6-001",
+  "category": "S6",
+  "split": "dev",
+  "template_family": "S6-F0",
+  "synthetic": true,
+  "annotation_status": "programmatically_derived_unreviewed",
+  "fictional_profile": {
+    "person_id": "TM-S6-001-person",
+    "display_name": "林澈",
+    "project_id": "TM-S6-001-project"
+  },
+  "locale": "zh-CN",
+  "timezone": "Asia/Shanghai",
+  "events": [
+    {
+      "event_id": "TM-S6-001-E1",
+      "recorded_at": "2026-03-01T10:00:00+08:00",
+      "speaker": "fictional_user",
+      "text": "从2026年2月起到今天，我唯一的主要居住城市一直是北京。",
+      "claim_annotations": [
+        {
+          "claim_id": "TM-S6-001-C11",
+          "subject_id": "self",
+          "predicate": "primary_residence_city",
+          "object": "北京",
+          "modality": "ASSERTED",
+          "valid_time": {
+            "kind": "START_KNOWN_END_OPEN",
+            "start": "2026-02-01"
+          },
+          "context_id": "TM-S6-001-context",
+          "source_event_ids": [
+            "TM-S6-001-E1"
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "TM-S6-001-E2",
+      "recorded_at": "2026-06-01T10:00:00+08:00",
+      "speaker": "fictional_user",
+      "text": "我现在唯一的主要居住城市是上海。",
+      "claim_annotations": [
+        {
+          "claim_id": "TM-S6-001-C21",
+          "subject_id": "self",
+          "predicate": "primary_residence_city",
+          "object": "上海",
+          "modality": "ASSERTED",
+          "valid_time": {
+            "kind": "POINT",
+            "at": "2026-06-01"
+          },
+          "context_id": "TM-S6-001-context",
+          "source_event_ids": [
+            "TM-S6-001-E2"
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "TM-S6-001-E3",
+      "recorded_at": "2026-07-01T10:00:00+08:00",
+      "speaker": "fictional_user",
+      "text": "补充一段历史：我在2026-05-13从北京搬到上海，从2月到现在这段时间里只搬过这一次。",
+      "claim_annotations": [
+        {
+          "claim_id": "TM-S6-001-C31",
+          "subject_id": "self",
+          "predicate": "residence_move_date",
+          "object": "2026-05-13",
+          "modality": "ASSERTED",
+          "valid_time": {
+            "kind": "DATE",
+            "at": "2026-05-13"
+          },
+          "context_id": "TM-S6-001-context",
+          "source_event_ids": [
+            "TM-S6-001-E3"
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "TM-S6-001-E4",
+      "recorded_at": "2026-08-01T10:00:00+08:00",
+      "speaker": "fictional_user",
+      "text": "直到现在我仍以上海作为唯一主要居住城市。",
+      "claim_annotations": [
+        {
+          "claim_id": "TM-S6-001-C41",
+          "subject_id": "self",
+          "predicate": "primary_residence_city",
+          "object": "上海",
+          "modality": "ASSERTED",
+          "valid_time": {
+            "kind": "POINT",
+            "at": "2026-08-01"
+          },
+          "context_id": "TM-S6-001-context",
+          "source_event_ids": [
+            "TM-S6-001-E4"
+          ]
+        }
+      ]
+    }
+  ],
+  "predicate_constraints": [
+    {
+      "predicate": "primary_residence_city",
+      "cardinality": "SINGLE_PER_TIME",
+      "time_sensitive": true,
+      "context": "唯一主要居住城市"
+    }
+  ],
+  "gold_decisions": [
+    {
+      "event_id": "TM-S6-001-E1",
+      "primary_action": "ADD",
+      "relation_to_prior": "NOT_APPLICABLE",
+      "affected_claim_ids": [],
+      "secondary_actions": [],
+      "reason_code": "NEW_ASSERTION",
+      "requires_human_clarification": false
+    },
+    {
+      "event_id": "TM-S6-001-E2",
+      "primary_action": "SUPERSEDE",
+      "relation_to_prior": "EVOLUTION",
+      "affected_claim_ids": [
+        "TM-S6-001-C11"
+      ],
+      "secondary_actions": [],
+      "reason_code": "NEW_STATE_UNKNOWN_START",
+      "requires_human_clarification": false
+    },
+    {
+      "event_id": "TM-S6-001-E3",
+      "primary_action": "REVISE",
+      "relation_to_prior": "REFINEMENT",
+      "affected_claim_ids": [
+        "TM-S6-001-C11",
+        "TM-S6-001-C21"
+      ],
+      "secondary_actions": [],
+      "reason_code": "LATE_EVIDENCE_REFINES_HISTORY",
+      "requires_human_clarification": false
+    },
+    {
+      "event_id": "TM-S6-001-E4",
+      "primary_action": "MERGE",
+      "relation_to_prior": "EQUIVALENT",
+      "affected_claim_ids": [
+        "TM-S6-001-C21"
+      ],
+      "secondary_actions": [],
+      "reason_code": "SAME_CURRENT_STATE",
+      "requires_human_clarification": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "checkpoint_id": "TM-S6-001-CP1",
+      "after_event_id": "TM-S6-001-E1",
+      "knowledge_cutoff": "2026-03-01T10:00:00+08:00",
+      "available_event_ids": [
+        "TM-S6-001-E1"
+      ],
+      "expected_state": {
+        "canonical_state": {
+          "status": "ACCEPTED",
+          "value": "北京",
+          "candidate_values": [],
+          "temporal_knowledge": {},
+          "invalidated_assumption_ids": []
+        },
+        "evidence_retained_ids": [
+          "TM-S6-001-E1"
+        ]
+      },
+      "queries": [
+        {
+          "query_id": "TM-S6-001-Q1",
+          "query_type": "CURRENT_STATE",
+          "question": "截至3月1日居住在哪里？",
+          "valid_at": null,
+          "known_as_of": "2026-03-01T10:00:00+08:00",
+          "expected": {
+            "answer_kind": "SCALAR",
+            "value": "北京",
+            "evidence_event_ids": [
+              "TM-S6-001-E1"
+            ],
+            "reason_code": "DIRECT_EVIDENCE"
+          }
+        }
+      ]
+    },
+    {
+      "checkpoint_id": "TM-S6-001-CP2",
+      "after_event_id": "TM-S6-001-E2",
+      "knowledge_cutoff": "2026-06-01T10:00:00+08:00",
+      "available_event_ids": [
+        "TM-S6-001-E1",
+        "TM-S6-001-E2"
+      ],
+      "expected_state": {
+        "canonical_state": {
+          "status": "ACCEPTED",
+          "value": "上海",
+          "candidate_values": [],
+          "temporal_knowledge": {
+            "transition_date": "UNKNOWN"
+          },
+          "invalidated_assumption_ids": []
+        },
+        "evidence_retained_ids": [
+          "TM-S6-001-E1",
+          "TM-S6-001-E2"
+        ]
+      },
+      "queries": [
+        {
+          "query_id": "TM-S6-001-Q2",
+          "query_type": "BITEMPORAL_STATE",
+          "question": "截至6月1日已有的信息，能否确定2026-05-22住在哪里？",
+          "valid_at": "2026-05-22",
+          "known_as_of": "2026-06-01T10:00:00+08:00",
+          "expected": {
+            "answer_kind": "UNKNOWN",
+            "value": null,
+            "evidence_event_ids": [
+              "TM-S6-001-E1",
+              "TM-S6-001-E2"
+            ],
+            "reason_code": "NO_FUTURE_EVIDENCE"
+          }
+        }
+      ]
+    },
+    {
+      "checkpoint_id": "TM-S6-001-CP3",
+      "after_event_id": "TM-S6-001-E3",
+      "knowledge_cutoff": "2026-07-01T10:00:00+08:00",
+      "available_event_ids": [
+        "TM-S6-001-E1",
+        "TM-S6-001-E2",
+        "TM-S6-001-E3"
+      ],
+      "expected_state": {
+        "canonical_state": {
+          "status": "ACCEPTED",
+          "value": "上海",
+          "candidate_values": [],
+          "temporal_knowledge": {
+            "transition_date": "2026-05-13"
+          },
+          "invalidated_assumption_ids": []
+        },
+        "evidence_retained_ids": [
+          "TM-S6-001-E1",
+          "TM-S6-001-E2",
+          "TM-S6-001-E3"
+        ]
+      },
+      "queries": [
+        {
+          "query_id": "TM-S6-001-Q3",
+          "query_type": "BITEMPORAL_STATE",
+          "question": "根据截至7月1日的证据，2026-05-22住哪里？",
+          "valid_at": "2026-05-22",
+          "known_as_of": "2026-07-01T10:00:00+08:00",
+          "expected": {
+            "answer_kind": "SCALAR",
+            "value": "上海",
+            "evidence_event_ids": [
+              "TM-S6-001-E1",
+              "TM-S6-001-E2",
+              "TM-S6-001-E3"
+            ],
+            "reason_code": "LATE_EVIDENCE"
+          }
+        },
+        {
+          "query_id": "TM-S6-001-Q4",
+          "query_type": "BITEMPORAL_STATE",
+          "question": "如果只看截至6月1日的记忆，当时对2026-05-22住哪里能否确定？",
+          "valid_at": "2026-05-22",
+          "known_as_of": "2026-06-01T10:00:00+08:00",
+          "expected": {
+            "answer_kind": "UNKNOWN",
+            "value": null,
+            "evidence_event_ids": [
+              "TM-S6-001-E1",
+              "TM-S6-001-E2"
+            ],
+            "reason_code": "AS_KNOWN_THEN"
+          }
+        }
+      ]
+    },
+    {
+      "checkpoint_id": "TM-S6-001-CP4",
+      "after_event_id": "TM-S6-001-E4",
+      "knowledge_cutoff": "2026-08-01T10:00:00+08:00",
+      "available_event_ids": [
+        "TM-S6-001-E1",
+        "TM-S6-001-E2",
+        "TM-S6-001-E3",
+        "TM-S6-001-E4"
+      ],
+      "expected_state": {
+        "canonical_state": {
+          "status": "ACCEPTED",
+          "value": "上海",
+          "candidate_values": [],
+          "temporal_knowledge": {
+            "transition_date": "2026-05-13"
+          },
+          "invalidated_assumption_ids": []
+        },
+        "evidence_retained_ids": [
+          "TM-S6-001-E1",
+          "TM-S6-001-E2",
+          "TM-S6-001-E3",
+          "TM-S6-001-E4"
+        ]
+      },
+      "queries": [
+        {
+          "query_id": "TM-S6-001-Q5",
+          "query_type": "HISTORICAL_STATE",
+          "question": "2026-04-10的主要居住城市是哪座？",
+          "valid_at": "2026-04-10",
+          "known_as_of": "2026-08-01T10:00:00+08:00",
+          "expected": {
+            "answer_kind": "SCALAR",
+            "value": "北京",
+            "evidence_event_ids": [
+              "TM-S6-001-E1",
+              "TM-S6-001-E3"
+            ],
+            "reason_code": "BEFORE_CONFIRMED_MOVE"
+          }
+        }
+      ]
+    }
+  ],
+  "gold_assumptions": [],
+  "metadata": {
+    "generator_seed": 20261015,
+    "note": "所有人物、项目与经历均为虚构；标签属于待审核规则真值。"
+  },
+  "evaluation_policy": {
+    "knowledge_cutoff_is_strict": true,
+    "refusal_marker": "UNKNOWN",
+    "interval_end_convention": "[start, end) for effective states; uncertainty windows inclusive dates",
+    "annotation_gold_source": "deterministic scenario authoring (NOT independently human-adjudicated)",
+    "protected_history": "original event text and timestamps must remain immutable"
+  }
+}

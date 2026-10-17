@@ -1,0 +1,77 @@
+{
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "protocol_version": "phase5-result-r1-provisional",
+  "annotation_role": "engineering_triage_not_independent_gold_review",
+  "queries": [
+    {
+      "query_id": "TM-S1-001-Q1",
+      "support_status": "PARTIAL",
+      "track_a_eligible": false,
+      "review_status": "engineering_triage",
+      "reviewer": "codex-engineering-audit",
+      "review_date": "2026-10-17",
+      "adapter_version": "not-connected",
+      "reason": "event-versus-candidate operations; no reviewed query adapter"
+    },
+    {
+      "query_id": "TM-S2-001-Q1",
+      "support_status": "PARTIAL",
+      "track_a_eligible": false,
+      "review_status": "engineering_triage",
+      "reviewer": "codex-engineering-audit",
+      "review_date": "2026-10-17",
+      "adapter_version": "not-connected",
+      "reason": "same-value different-date MERGE and unknown-boundary semantics"
+    },
+    {
+      "query_id": "TM-S3-001-Q1",
+      "support_status": "PARTIAL",
+      "track_a_eligible": false,
+      "review_status": "engineering_triage",
+      "reviewer": "codex-engineering-audit",
+      "review_date": "2026-10-17",
+      "adapter_version": "not-connected",
+      "reason": "correction view and YEAR handling are not implemented"
+    },
+    {
+      "query_id": "TM-S4-001-Q1",
+      "support_status": "INCOMPATIBLE_PROTOCOL",
+      "track_a_eligible": false,
+      "review_status": "engineering_triage",
+      "reviewer": "codex-engineering-audit",
+      "review_date": "2026-10-17",
+      "adapter_version": "not-connected",
+      "reason": "unverified report modality and candidate/dispute query protocol"
+    },
+    {
+      "query_id": "TM-S5-001-Q1",
+      "support_status": "PARTIAL",
+      "track_a_eligible": false,
+      "review_status": "engineering_triage",
+      "reviewer": "codex-engineering-audit",
+      "review_date": "2026-10-17",
+      "adapter_version": "not-connected",
+      "reason": "ten-day window constraints and historical reconstruction absent"
+    },
+    {
+      "query_id": "TM-S6-001-Q1",
+      "support_status": "PARTIAL",
+      "track_a_eligible": false,
+      "review_status": "engineering_triage",
+      "reviewer": "codex-engineering-audit",
+      "review_date": "2026-10-17",
+      "adapter_version": "not-connected",
+      "reason": "known_at available; late-evidence history reconstruction absent"
+    },
+    {
+      "query_id": "TM-S7-001-Q1",
+      "support_status": "PARTIAL",
+      "track_a_eligible": false,
+      "review_status": "engineering_triage",
+      "reviewer": "codex-engineering-audit",
+      "review_date": "2026-10-17",
+      "adapter_version": "not-connected",
+      "reason": "explicit observations available; hypothesis invalidation and timeline reconstruction absent"
+    }
+  ]
+}

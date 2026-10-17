@@ -57,6 +57,10 @@ Phase 1 提供 `temporal_memory.contracts` 中的严格、不可原地修改的�
 
 已有数据库可通过 `scripts/export_graph.py` 只读导出。接口、查询语义和命令见 [图谱说明](docs/PHASE4_GRAPH.md)，实际测试与浏览器验收限制见 [验证记录](docs/PHASE4_VERIFICATION.md)。
 
+## Phase 5 实验评估
+
+已完成数据审计、能力分析和最小离线评测框架，正式基线与真实模型实验尚未开展。能力矩阵、评分协议、扩展设计、计划、审计结果与复现命令统一见 [docs/PHASE5.md](docs/PHASE5.md)。虚拟环境统一使用 `.venv`。
+
 ## 目录
 
 ```text

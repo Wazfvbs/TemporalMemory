@@ -1,0 +1,57 @@
+{
+  "dataset_name": "TemporalMemory-Eval",
+  "version": "0.1.0",
+  "created_on": "2026-10-15",
+  "language": "zh-CN",
+  "synthetic": true,
+  "review_status": "programmatically_derived_unreviewed",
+  "split_counts": {
+    "dev": {
+      "S1": 8,
+      "S2": 8,
+      "S3": 8,
+      "S4": 8,
+      "S5": 8,
+      "S6": 8,
+      "S7": 8
+    },
+    "validation": {
+      "S1": 4,
+      "S2": 4,
+      "S3": 4,
+      "S4": 4,
+      "S5": 4,
+      "S6": 4,
+      "S7": 4
+    },
+    "test": {
+      "S1": 8,
+      "S2": 8,
+      "S3": 8,
+      "S4": 8,
+      "S5": 8,
+      "S6": 8,
+      "S7": 8
+    }
+  },
+  "totals": {
+    "scenarios": 140,
+    "events": 560,
+    "checkpoints": 560,
+    "queries": 760
+  },
+  "files": {
+    "dev.jsonl": {
+      "sha256": "f7551fbf2f03e30eaceed72dcd8a48ede10d15d7b111e786a1e96a1204d4c961",
+      "scenarios": 56
+    },
+    "validation.jsonl": {
+      "sha256": "451f5fb9349d2545ebadac4856d7688984ba2cedbf4a25683cf981dc88335451",
+      "scenarios": 28
+    },
+    "test.jsonl": {
+      "sha256": "9bff161e8da8e9eb3432c34098572f187e7da307e399dfad30d8ba785f269110",
+      "scenarios": 56
+    }
+  }
+}
