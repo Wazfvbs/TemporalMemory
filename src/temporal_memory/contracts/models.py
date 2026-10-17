@@ -8,13 +8,23 @@ from __future__ import annotations
 from datetime import date
 from enum import StrEnum
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class StrictRecord(BaseModel):
     """Reject unknown fields/coercion and keep validated records immutable."""
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    @field_validator("*")
+    @classmethod
+    def text_is_not_blank(cls, value):
+        if isinstance(value, str) and not value.strip():
+            raise ValueError("text fields cannot be blank")
+        if isinstance(value, (tuple, frozenset)):
+            if any(isinstance(item, str) and not item.strip() for item in value):
+                raise ValueError("text identifiers cannot be blank")
+        return value
 
 
 class UpdateAction(StrEnum):
@@ -87,6 +97,7 @@ class MemoryFact(ValidDateRange):
     predicate: str = Field(min_length=1)
     object: str = Field(min_length=1)
     modality: str = Field(min_length=1)
+    condition: str | None = Field(default=None, min_length=1)
     recorded_at: AwareDatetime
     retired_at: AwareDatetime | None = None
     status: str = Field(min_length=1)

@@ -33,6 +33,10 @@ _ISO_DATE = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})$")
 _ZH_DATE = re.compile(r"^(\d{4})年(\d{1,2})月(\d{1,2})日$")
 _DAY_OFFSETS = {"前天": -2, "昨天": -1, "今天": 0, "当天": 0, "明天": 1, "后天": 2}
 _RELATIVE_DAYS = re.compile(r"^(\d{1,3})天(前|后)$")
+_FRAMED_DATE = re.compile(
+    r"^(?:从|自|到|至)?(?P<date>\d{4}年\d{1,2}月\d{1,2}日|\d{4}-\d{1,2}-\d{1,2}|前天|昨天|今天|当天|明天|后天|上周)"
+    r"(?:起|开始|为止|止)?$"
+)
 
 
 def resolve_date_expression(
@@ -45,6 +49,9 @@ def resolve_date_expression(
     """
 
     text = expression.strip()
+    framed = _FRAMED_DATE.fullmatch(text)
+    if framed:
+        text = framed.group("date")
     match = _ISO_DATE.fullmatch(text) or _ZH_DATE.fullmatch(text)
     if match:
         try:

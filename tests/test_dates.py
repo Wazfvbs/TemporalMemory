@@ -18,6 +18,14 @@ def test_explicit_chinese_and_iso_dates() -> None:
         assert result.original_text == expression
 
 
+@pytest.mark.parametrize("expression", ["从2026年9月1日起", "自2026-09-01开始", "到2026年9月1日为止"])
+def test_date_frames_preserve_original_without_losing_exact_date(expression):
+    result = resolve_date_expression(expression)
+    assert result is not None
+    assert result.earliest == result.latest == date(2026, 9, 1)
+    assert result.original_text == expression
+
+
 @pytest.mark.parametrize("expression", ["2026-02-30", "2026年13月1日", "明年春天", "2026/10/13"])
 def test_invalid_or_unsupported_date_is_not_guessed(expression: str) -> None:
     assert resolve_date_expression(expression) is None

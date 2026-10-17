@@ -62,6 +62,8 @@ def test_validated_fact_cannot_be_overwritten_in_place() -> None:
         {"confidence": 1.2},
         {"recorded_at": datetime(2026, 10, 13, 15, 0)},
         {"unexpected_field": "unsafe"},
+        {"subject": " "},
+        {"condition": " "},
     ],
 )
 def test_invalid_fact_is_rejected(changes: dict) -> None:

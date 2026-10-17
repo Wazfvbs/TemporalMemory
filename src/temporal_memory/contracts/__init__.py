@@ -9,6 +9,10 @@ from temporal_memory.contracts.models import (
     UpdateEvent,
     ValidDateRange,
 )
+from temporal_memory.contracts.updates import (
+    FactRevision, IngestRequest, PendingMemory, PolicyConfig, RelationAssessment,
+    SemanticAnalysis, UpdateOutcome,
+)
 
 __all__ = [
     "Decision",
@@ -18,4 +22,11 @@ __all__ = [
     "UpdateAction",
     "UpdateEvent",
     "ValidDateRange",
+    "FactRevision",
+    "IngestRequest",
+    "PendingMemory",
+    "PolicyConfig",
+    "RelationAssessment",
+    "SemanticAnalysis",
+    "UpdateOutcome",
 ]
