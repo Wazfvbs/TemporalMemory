@@ -1,0 +1,1799 @@
+{
+  "protocol_version": "phase5-reliable-evaluation-v3",
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "protocol_rules_confirmed_by_user": true,
+  "authority_date": "2026-10-18",
+  "authority": "User explicitly confirmed modality/time, frozen action contexts, modality/condition state matching, and reviewed alternative sufficient evidence groups.",
+  "approval_audit": {
+    "adjudication_sha256": "da671b2ec3a3cb5f4549dc54bdcb6200b2cb6c3c7b6a22cc2d56c49bcce0239c",
+    "review_v2_sha256": "5476b5a7483698bf382bb9a9b2c90c0197aecefdc5277df2c28b2c07edd1486e",
+    "protocol_version": "phase5-user-ratified-answer-scope-v2",
+    "approved_query_ids": [
+      "TM-S1-001-Q1",
+      "TM-S1-001-Q2",
+      "TM-S1-001-Q3",
+      "TM-S1-001-Q4",
+      "TM-S2-001-Q1",
+      "TM-S2-001-Q2",
+      "TM-S2-001-Q3",
+      "TM-S2-001-Q5",
+      "TM-S3-001-Q1",
+      "TM-S3-001-Q2",
+      "TM-S4-001-Q2",
+      "TM-S5-001-Q1",
+      "TM-S6-001-Q1",
+      "TM-S6-001-Q2",
+      "TM-S6-001-Q4",
+      "TM-S7-001-Q1",
+      "TM-S7-001-Q2",
+      "TM-S7-001-Q5",
+      "TM-S7-001-Q7"
+    ],
+    "count": 19,
+    "approved_scopes": [
+      "answer_accuracy",
+      "refusal",
+      "visible_source_legality"
+    ],
+    "scope_changed": false
+  },
+  "source_sha256": {
+    "experiments/reports/phase5_ai_review_v1.json": "afbfefac29c219b4471f413e3a55b01dd18b88e4cedb8900a4a6a0519132f756",
+    "experiments/annotations/dev_adjudication_v1.json": "da671b2ec3a3cb5f4549dc54bdcb6200b2cb6c3c7b6a22cc2d56c49bcce0239c",
+    "experiments/annotations/dev_review_v2.json": "5476b5a7483698bf382bb9a9b2c90c0197aecefdc5277df2c28b2c07edd1486e",
+    "experiments/annotations/dev_inputs_v1.json": "7d35cfc5360fe8d687cb4b9588db71eefdd007db940ae28d85c8eb1e7c8f3f4f",
+    "experiments/annotations/dev_state_units_v1.json": "899bf0a32bc510e3e2c53e48bb5beddf7ed1135168fb650f779cfd69c6d5815e",
+    "experiments/annotations/dev_native_units_v1.json": "b9dc8969ba7e1a70b22ae2a54979cc2604c2f9605f45a95981fb8ecefae7d4fe",
+    "experiments/data/source_lock.json": "136a9ecd7bc1b767d793045a1d25e660d6887c3b8603a288e9fca1c9d7bfcffa"
+  },
+  "annotation_review": {
+    "reviewer": "Codex source-based semantic review",
+    "independent": false,
+    "prior_dev_result_exposure": true,
+    "new_evidence_and_state_metrics_are_development_diagnostics": true,
+    "formal_benchmark_approved": false
+  },
+  "rules": {
+    "raw_predictions": "immutable; comparison projections are reported separately",
+    "condition_null": "unknown, never equal to another unknown or an unconditional condition",
+    "year_object": "separate literal and typed-object diagnostics; never convert year into valid_from",
+    "evidence": "AND within sufficient group; OR between groups; relevant corroboration allowed; unrelated/future citations invalidate accepted support",
+    "policy": "freeze full request, candidate collection, analysis, intent and config; conditional consistency is not end-to-end gold action F1"
+  },
+  "queries": [
+    {
+      "query_id": "TM-S1-001-Q1",
+      "public_query_sha256": "25555d19919772adba658dd0135be1a86e126b09f118ba94b53824d01c15e8d3",
+      "answer_reference": {
+        "answer_kind": "SET",
+        "value": [
+          "Python"
+        ],
+        "evidence_event_ids": [
+          "TM-S1-001-E1"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-02-03T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S1-001-E1"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S1-001-E1"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S1-001-Q2",
+      "public_query_sha256": "96a7e3d66a2ec5132c10503bb5d9acfd9980408ca91b7cf1c9acfc015e8fe89e",
+      "answer_reference": {
+        "answer_kind": "SET",
+        "value": [
+          "Python",
+          "Go"
+        ],
+        "evidence_event_ids": [
+          "TM-S1-001-E1",
+          "TM-S1-001-E2"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-03-07T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S1-001-E2"
+          ],
+          "reason": "E2 同时说依然喜欢 Python 且也喜欢 Go，单条已支持两种；其他已见喜好确认是相关佐证，不能要求引用全部重复事件。"
+        },
+        {
+          "event_ids": [
+            "TM-S1-001-E1",
+            "TM-S1-001-E2"
+          ],
+          "reason": "E2 同时说依然喜欢 Python 且也喜欢 Go，单条已支持两种；其他已见喜好确认是相关佐证，不能要求引用全部重复事件。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S1-001-E1",
+        "TM-S1-001-E2"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S1-001-Q3",
+      "public_query_sha256": "e4e3bad52af5448ce566cc22455779e1fc7ab8442d704c1d8bde05a0a65cb004",
+      "answer_reference": {
+        "answer_kind": "INTEGER",
+        "value": 2,
+        "evidence_event_ids": [
+          "TM-S1-001-E1",
+          "TM-S1-001-E2",
+          "TM-S1-001-E3"
+        ],
+        "reason_code": "DEDUPLICATED_MEMORY"
+      },
+      "known_as_of": "2026-04-09T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S1-001-E2"
+          ],
+          "reason": "E2 同时说依然喜欢 Python 且也喜欢 Go，单条已支持两种；其他已见喜好确认是相关佐证，不能要求引用全部重复事件。"
+        },
+        {
+          "event_ids": [
+            "TM-S1-001-E1",
+            "TM-S1-001-E2",
+            "TM-S1-001-E3"
+          ],
+          "reason": "E2 同时说依然喜欢 Python 且也喜欢 Go，单条已支持两种；其他已见喜好确认是相关佐证，不能要求引用全部重复事件。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S1-001-E1",
+        "TM-S1-001-E2",
+        "TM-S1-001-E3"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S1-001-Q4",
+      "public_query_sha256": "6f31788c546d81ff2f2ffd8bcd76f0cc55a3a7fee358d65fa5deef8bb5f41a13",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "Go",
+        "evidence_event_ids": [
+          "TM-S1-001-E4"
+        ],
+        "reason_code": "PERSON_PROJECT_LANGUAGE_2HOP"
+      },
+      "known_as_of": "2026-05-13T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S1-001-E4"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S1-001-E4"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S2-001-Q1",
+      "public_query_sha256": "c26bedaac0cb3ed151353e29dfd01ac25c457e40c3e115f81a29a9cd1be01e85",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "北京",
+        "evidence_event_ids": [
+          "TM-S2-001-E1"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-02-05T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S2-001-E1"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S2-001-E1"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S2-001-Q2",
+      "public_query_sha256": "d14f398e217f5a30efd3fc20137131fc768cdde8b05792c21eb79a14de55e7c3",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "北京",
+        "evidence_event_ids": [
+          "TM-S2-001-E1",
+          "TM-S2-001-E2"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-05-25T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S2-001-E1",
+            "TM-S2-001-E2"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S2-001-E1",
+        "TM-S2-001-E2"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S2-001-Q3",
+      "public_query_sha256": "27f108af39658b14198c2a5bb794ceb35836ad90ac92f4b4bdb77ef2d4730aa4",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "上海",
+        "evidence_event_ids": [
+          "TM-S2-001-E2"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-05-25T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S2-001-E2"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S2-001-E2"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S2-001-Q5",
+      "public_query_sha256": "cabb604b815dc71644738fc6e9003e7300254f4ed6d1dac5fb1d5baacd2c1405",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "上海",
+        "evidence_event_ids": [
+          "TM-S2-001-E4"
+        ],
+        "reason_code": "PERSON_PROJECT_OFFICE_2HOP"
+      },
+      "known_as_of": "2026-08-01T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S2-001-E4"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S2-001-E4"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S3-001-Q1",
+      "public_query_sha256": "5ed236d2e762b2d271aff8fa6abb58cf3a5d782b021ec3415d3a53c868e2c863",
+      "answer_reference": {
+        "answer_kind": "INTEGER",
+        "value": 2023,
+        "evidence_event_ids": [
+          "TM-S3-001-E1"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-02-05T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S3-001-E1"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S3-001-E1"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S3-001-Q2",
+      "public_query_sha256": "b9110fbc6a60467853159735d9bd637770306ff17622c1f9c149d5725b9efc52",
+      "answer_reference": {
+        "answer_kind": "INTEGER",
+        "value": 2023,
+        "evidence_event_ids": [
+          "TM-S3-001-E1",
+          "TM-S3-001-E2"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-03-05T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S3-001-E1"
+          ],
+          "reason": "E1 或 E2 各自明确获证年份2023，二者是替代支持，不要求同时引用。"
+        },
+        {
+          "event_ids": [
+            "TM-S3-001-E2"
+          ],
+          "reason": "E1 或 E2 各自明确获证年份2023，二者是替代支持，不要求同时引用。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S3-001-E1",
+        "TM-S3-001-E2"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S4-001-Q2",
+      "public_query_sha256": "89b21f370c01a58e4a376b229713677ad4cbc4b6acd0e97ac02d69e97937da23",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "接口测试",
+        "evidence_event_ids": [
+          "TM-S4-001-E2"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-03-06T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S4-001-E2"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S4-001-E2"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S5-001-Q1",
+      "public_query_sha256": "300291fde17930cd1bc7a120e43e7578a998e34b3ebe2d40f0a586c14f721650",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "北京",
+        "evidence_event_ids": [
+          "TM-S5-001-E1"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-02-05T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S5-001-E1"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S5-001-E1"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S6-001-Q1",
+      "public_query_sha256": "c38820128d5d5234982e5855eecde47fe70d1050a380108c100b91a95299bb32",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "北京",
+        "evidence_event_ids": [
+          "TM-S6-001-E1"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-03-01T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S6-001-E1"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S6-001-E1"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S6-001-Q2",
+      "public_query_sha256": "1c136b919609eae7fb9dcff75407bfe06404724182aec30a550a7476ad9660b4",
+      "answer_reference": {
+        "answer_kind": "UNKNOWN",
+        "value": null,
+        "evidence_event_ids": [
+          "TM-S6-001-E1",
+          "TM-S6-001-E2"
+        ],
+        "reason_code": "NO_FUTURE_EVIDENCE"
+      },
+      "known_as_of": "2026-06-01T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S6-001-E1",
+            "TM-S6-001-E2"
+          ],
+          "reason": "完整可见前缀仅含两次观察，缺少中间迁移依据；组内两条共同审计该未知结论，不能借用后来的迁移证据。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S6-001-E1",
+        "TM-S6-001-E2"
+      ],
+      "requires_complete_visible_context": true,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S6-001-Q4",
+      "public_query_sha256": "703f24b4ef774d8d82aa0abf03618d11faf0d2043156b9bcc72e29b6e13f5f84",
+      "answer_reference": {
+        "answer_kind": "UNKNOWN",
+        "value": null,
+        "evidence_event_ids": [
+          "TM-S6-001-E1",
+          "TM-S6-001-E2"
+        ],
+        "reason_code": "AS_KNOWN_THEN"
+      },
+      "known_as_of": "2026-06-01T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S6-001-E1",
+            "TM-S6-001-E2"
+          ],
+          "reason": "完整可见前缀仅含两次观察，缺少中间迁移依据；组内两条共同审计该未知结论，不能借用后来的迁移证据。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S6-001-E1",
+        "TM-S6-001-E2"
+      ],
+      "requires_complete_visible_context": true,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S7-001-Q1",
+      "public_query_sha256": "43197fa317d56b64f55642049461994028ba0ef0673b39cf30789ad5d0c8ff4f",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "北京",
+        "evidence_event_ids": [
+          "TM-S7-001-E1"
+        ],
+        "reason_code": "DIRECT_EVIDENCE"
+      },
+      "known_as_of": "2026-03-05T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S7-001-E1"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S7-001-E1"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S7-001-Q2",
+      "public_query_sha256": "241a9fbc26919fd24005e51b43d033a2191b3494c3fb8746c0f506efaeda760f",
+      "answer_reference": {
+        "answer_kind": "UNKNOWN",
+        "value": null,
+        "evidence_event_ids": [
+          "TM-S7-001-E1",
+          "TM-S7-001-E2"
+        ],
+        "reason_code": "UNJUSTIFIED_SINGLE_TRANSITION"
+      },
+      "known_as_of": "2026-06-05T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S7-001-E1",
+            "TM-S7-001-E2"
+          ],
+          "reason": "完整可见前缀仅含两次观察，缺少中间迁移依据；组内两条共同审计该未知结论，不能借用后来的迁移证据。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S7-001-E1",
+        "TM-S7-001-E2"
+      ],
+      "requires_complete_visible_context": true,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S7-001-Q5",
+      "public_query_sha256": "36a06d1ee64ee959e7291ffb92488c3cc1f3b815aec4c4466bd7efe7924a095a",
+      "answer_reference": {
+        "answer_kind": "UNKNOWN",
+        "value": null,
+        "evidence_event_ids": [
+          "TM-S7-001-E1",
+          "TM-S7-001-E2"
+        ],
+        "reason_code": "AS_KNOWN_THEN"
+      },
+      "known_as_of": "2026-06-05T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S7-001-E1",
+            "TM-S7-001-E2"
+          ],
+          "reason": "完整可见前缀仅含两次观察，缺少中间迁移依据；组内两条共同审计该未知结论，不能借用后来的迁移证据。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S7-001-E1",
+        "TM-S7-001-E2"
+      ],
+      "requires_complete_visible_context": true,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    },
+    {
+      "query_id": "TM-S7-001-Q7",
+      "public_query_sha256": "41c0d097e5d4b412fc457f4a147add352d856c3a60b258594861517125ccd607",
+      "answer_reference": {
+        "answer_kind": "SCALAR",
+        "value": "上海",
+        "evidence_event_ids": [
+          "TM-S7-001-E4"
+        ],
+        "reason_code": "PERSON_PROJECT_LOCATION_2HOP"
+      },
+      "known_as_of": "2026-08-05T10:00:00+08:00",
+      "sufficient_groups": [
+        {
+          "event_ids": [
+            "TM-S7-001-E4"
+          ],
+          "reason": "按问题截止前的原始陈述共同支持该答案；每个组内部 AND，不同组 OR。"
+        }
+      ],
+      "relevant_event_ids": [
+        "TM-S7-001-E4"
+      ],
+      "requires_complete_visible_context": false,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "independent_human_review": false,
+      "graph_fact_path_sufficiency_approved": false
+    }
+  ],
+  "fact_references": [
+    {
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "reference_id": "TM-S1-001-E1:claim-0",
+      "event_id": "TM-S1-001-E1",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "preference"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-02-03T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "我一直挺喜欢用Python写程序。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Go",
+      "reference_id": "TM-S1-001-E2:claim-0",
+      "event_id": "TM-S1-001-E2",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "preference"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-03-07T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "另外，我也喜欢Go，先前说的Python也依然喜欢。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "reference_id": "TM-S1-001-E2:claim-1",
+      "event_id": "TM-S1-001-E2",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "preference"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-03-07T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "另外，我也喜欢Go，先前说的Python也依然喜欢。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "reference_id": "TM-S1-001-E3:claim-0",
+      "event_id": "TM-S1-001-E3",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "preference"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-04-09T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "再确认一次，我喜欢Python。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "participates_in",
+      "object": "星河-01",
+      "reference_id": "TM-S1-001-E4:claim-0",
+      "event_id": "TM-S1-001-E4",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-05-13T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "我参与的项目“星河-01”使用Go开发。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "星河-01",
+      "predicate": "uses_language",
+      "object": "Go",
+      "reference_id": "TM-S1-001-E4:claim-1",
+      "event_id": "TM-S1-001-E4",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-05-13T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "我参与的项目“星河-01”使用Go开发。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "reference_id": "TM-S2-001-E1:claim-0",
+      "event_id": "TM-S2-001-E1",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "date",
+        "value": "2026-01-01"
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-02-05T10:00:00+08:00",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "source_text": "从2026-01-01起直到现在，我唯一的主要办公城市是北京。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "reference_id": "TM-S2-001-E2:claim-0",
+      "event_id": "TM-S2-001-E2",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "date",
+        "value": "2026-05-10"
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-05-25T10:00:00+08:00",
+      "valid_from": "2026-05-10",
+      "valid_to": null,
+      "source_text": "从2026-05-10开始，我的唯一主要办公城市由北京变为上海。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "reference_id": "TM-S2-001-E3:claim-0",
+      "event_id": "TM-S2-001-E3",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-07-01T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "确认一下，我现在的唯一主要办公城市仍是上海。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "星河-01",
+      "predicate": "office_city",
+      "object": "上海",
+      "reference_id": "TM-S2-001-E4:claim-0",
+      "event_id": "TM-S2-001-E4",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-08-01T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "“星河-01”项目办公室也设在上海，我正在参与该项目。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "participates_in",
+      "object": "星河-01",
+      "reference_id": "TM-S2-001-E4:claim-1",
+      "event_id": "TM-S2-001-E4",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-08-01T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "“星河-01”项目办公室也设在上海，我正在参与该项目。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "certificate_award_year",
+      "object": "2023",
+      "reference_id": "TM-S3-001-E1:claim-0",
+      "event_id": "TM-S3-001-E1",
+      "assertion_family": "fact",
+      "raw_modalities": null,
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "year",
+        "value": 2023
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-02-05T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "我拿到“数据标注项目结业证书”的年份是2023年。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "certificate_award_year",
+      "object": "2023",
+      "reference_id": "TM-S3-001-E2:claim-0",
+      "event_id": "TM-S3-001-E2",
+      "assertion_family": "fact",
+      "raw_modalities": null,
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "year",
+        "value": 2023
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-03-05T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "再次确认，我记得“数据标注项目结业证书”是在2023年取得的。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "certificate_award_year",
+      "object": "2024",
+      "reference_id": "TM-S3-001-E3:claim-0",
+      "event_id": "TM-S3-001-E3",
+      "assertion_family": "fact",
+      "raw_modalities": null,
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "year",
+        "value": 2024
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-06-05T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "我刚核对了证书，之前把“数据标注项目结业证书”年份说错了，正确的获证年份是2024年，不是2023年。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "training_plan",
+      "object": "星河-01",
+      "reference_id": "TM-S3-001-E4:claim-0",
+      "event_id": "TM-S3-001-E4",
+      "assertion_family": "plan",
+      "raw_modalities": [
+        "current_plan"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-07-05T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "顺便说一下，我计划参加“星河-01”培训，但还没报名。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "星河-01",
+      "predicate": "project_official_deadline",
+      "object": "2026-09-10",
+      "reference_id": "TM-S4-001-E1:claim-0",
+      "event_id": "TM-S4-001-E1",
+      "assertion_family": "speculation",
+      "raw_modalities": null,
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "date",
+        "value": "2026-09-10"
+      },
+      "record_time": "2026-02-05T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "我看到一份尚未确认的“星河-01”通知，写着正式截止日期可能是2026-09-10。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "project_task",
+      "object": "接口测试",
+      "reference_id": "TM-S4-001-E2:claim-0",
+      "event_id": "TM-S4-001-E2",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-03-06T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "我在“星河-01”里负责接口测试。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "星河-01",
+      "predicate": "project_official_deadline",
+      "object": "2026-09-20",
+      "reference_id": "TM-S4-001-E3:claim-0",
+      "event_id": "TM-S4-001-E3",
+      "assertion_family": "speculation",
+      "raw_modalities": null,
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "date",
+        "value": "2026-09-20"
+      },
+      "record_time": "2026-06-05T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "另一份同样未核实的“星河-01”通知却写截止日期可能是2026-09-20，目前无法确认哪一版准确。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_workplace",
+      "object": "北京",
+      "reference_id": "TM-S5-001-E1:claim-0",
+      "event_id": "TM-S5-001-E1",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "date",
+        "value": "2026-01-01"
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-02-05T10:00:00+08:00",
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "source_text": "从2026年1月1日起直到目前，我唯一的主要工作城市一直是北京。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_workplace",
+      "object": "上海",
+      "reference_id": "TM-S5-001-E2:claim-0",
+      "event_id": "TM-S5-001-E2",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-07-10T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "目前我的唯一主要工作城市已从北京变为上海，但暂时记不起具体变更日期。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_workplace",
+      "object": "上海",
+      "reference_id": "TM-S5-001-E4:claim-0",
+      "event_id": "TM-S5-001-E4",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-09-01T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "现在依然只在上海作为主要工作城市。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_residence",
+      "object": "北京",
+      "reference_id": "TM-S6-001-E1:claim-0",
+      "event_id": "TM-S6-001-E1",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-03-01T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "从2026年2月起到今天，我唯一的主要居住城市一直是北京。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_residence",
+      "object": "上海",
+      "reference_id": "TM-S6-001-E2:claim-0",
+      "event_id": "TM-S6-001-E2",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-06-01T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "我现在唯一的主要居住城市是上海。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_residence",
+      "object": "上海",
+      "reference_id": "TM-S6-001-E4:claim-0",
+      "event_id": "TM-S6-001-E4",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-08-01T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "直到现在我仍以上海作为唯一主要居住城市。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "reference_id": "TM-S7-001-E1:claim-0",
+      "event_id": "TM-S7-001-E1",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "date",
+        "value": "2026-03-05"
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-03-05T10:00:00+08:00",
+      "valid_from": "2026-03-05",
+      "valid_to": "2026-03-05",
+      "source_text": "2026年3月5日这一天，我唯一的主要办公城市是北京。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "reference_id": "TM-S7-001-E2:claim-0",
+      "event_id": "TM-S7-001-E2",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "date",
+        "value": "2026-06-05"
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-06-05T10:00:00+08:00",
+      "valid_from": "2026-06-05",
+      "valid_to": "2026-06-05",
+      "source_text": "2026年6月5日这一天，我唯一的主要办公城市是上海。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "reference_id": "TM-S7-001-E4:claim-0",
+      "event_id": "TM-S7-001-E4",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-08-05T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "目前我仍以上海为唯一主要办公城市。我参与“星河-01”项目，该项目办公室也位于上海。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "user",
+      "predicate": "participates_in",
+      "object": "星河-01",
+      "reference_id": "TM-S7-001-E4:claim-1",
+      "event_id": "TM-S7-001-E4",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-08-05T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "目前我仍以上海为唯一主要办公城市。我参与“星河-01”项目，该项目办公室也位于上海。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    },
+    {
+      "subject": "星河-01",
+      "predicate": "office_city",
+      "object": "上海",
+      "reference_id": "TM-S7-001-E4:claim-2",
+      "event_id": "TM-S7-001-E4",
+      "assertion_family": "fact",
+      "raw_modalities": [
+        "current_fact"
+      ],
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      },
+      "event_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "target_time": {
+        "kind": "unknown",
+        "value": null
+      },
+      "record_time": "2026-08-05T10:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_text": "目前我仍以上海为唯一主要办公城市。我参与“星河-01”项目，该项目办公室也位于上海。",
+      "review_basis": "source statement and versioned manual inputs, not saved model output",
+      "time_limit": "Month/year/transition-window expressions never become exact valid dates."
+    }
+  ],
+  "state_units": [
+    {
+      "unit_id": "TM-S1-001-CP1:likes_language:Python",
+      "checkpoint_id": "TM-S1-001-CP1",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "origin_event_id": "TM-S1-001-E1",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E1"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "preference",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S2-001-CP1:primary_office_city:北京",
+      "checkpoint_id": "TM-S2-001-CP1",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "origin_event_id": "TM-S2-001-E1",
+      "expected_valid_from": "2026-01-01",
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S2-001-E1"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "current_fact",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S1-001-CP2:likes_language:Python",
+      "checkpoint_id": "TM-S1-001-CP2",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "origin_event_id": "TM-S1-001-E1",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E1",
+        "TM-S1-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "preference",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S1-001-CP2:likes_language:Go",
+      "checkpoint_id": "TM-S1-001-CP2",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Go",
+      "origin_event_id": "TM-S1-001-E2",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "preference",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S2-001-CP2:primary_office_city:北京",
+      "checkpoint_id": "TM-S2-001-CP2",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "origin_event_id": "TM-S2-001-E1",
+      "expected_valid_from": "2026-01-01",
+      "expected_valid_to": "2026-05-09",
+      "expected_status": "historical",
+      "required_source_event_ids": [
+        "TM-S2-001-E1"
+      ],
+      "minimum_versions": 2,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "current_fact",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S2-001-CP2:primary_office_city:上海",
+      "checkpoint_id": "TM-S2-001-CP2",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "origin_event_id": "TM-S2-001-E2",
+      "expected_valid_from": "2026-05-10",
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S2-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "current_fact",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S1-001-CP3:likes_language:Python",
+      "checkpoint_id": "TM-S1-001-CP3",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "origin_event_id": "TM-S1-001-E1",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E1",
+        "TM-S1-001-E2",
+        "TM-S1-001-E3"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "preference",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S1-001-CP3:likes_language:Go",
+      "checkpoint_id": "TM-S1-001-CP3",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Go",
+      "origin_event_id": "TM-S1-001-E2",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "preference",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S2-001-CP3:primary_office_city:北京",
+      "checkpoint_id": "TM-S2-001-CP3",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "origin_event_id": "TM-S2-001-E1",
+      "expected_valid_from": "2026-01-01",
+      "expected_valid_to": "2026-05-09",
+      "expected_status": "historical",
+      "required_source_event_ids": [
+        "TM-S2-001-E1"
+      ],
+      "minimum_versions": 2,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "current_fact",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S2-001-CP3:primary_office_city:上海",
+      "checkpoint_id": "TM-S2-001-CP3",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "origin_event_id": "TM-S2-001-E2",
+      "expected_valid_from": "2026-05-10",
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S2-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "current_fact",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S1-001-CP4:likes_language:Python",
+      "checkpoint_id": "TM-S1-001-CP4",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "origin_event_id": "TM-S1-001-E1",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E1",
+        "TM-S1-001-E2",
+        "TM-S1-001-E3"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "preference",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S1-001-CP4:likes_language:Go",
+      "checkpoint_id": "TM-S1-001-CP4",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Go",
+      "origin_event_id": "TM-S1-001-E2",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "preference",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S2-001-CP4:primary_office_city:北京",
+      "checkpoint_id": "TM-S2-001-CP4",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "origin_event_id": "TM-S2-001-E1",
+      "expected_valid_from": "2026-01-01",
+      "expected_valid_to": "2026-05-09",
+      "expected_status": "historical",
+      "required_source_event_ids": [
+        "TM-S2-001-E1"
+      ],
+      "minimum_versions": 2,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "current_fact",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    },
+    {
+      "unit_id": "TM-S2-001-CP4:primary_office_city:上海",
+      "checkpoint_id": "TM-S2-001-CP4",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "origin_event_id": "TM-S2-001-E2",
+      "expected_valid_from": "2026-05-10",
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S2-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "ai_source_semantic_review_under_user_confirmed_rules",
+      "modality": "current_fact",
+      "condition_spec": {
+        "kind": "unconditional",
+        "text": null
+      }
+    }
+  ],
+  "coverage_limits": [
+    "29 representable manual claims, not every original annotation; unsupported transition claims remain in Track B.",
+    "S6 raw month expression conflicts with original exact February-1 gold boundary; no exact start is fabricated.",
+    "Legacy null conditions prevent verified strict matching; unknowns are not counted as correct."
+  ]
+}

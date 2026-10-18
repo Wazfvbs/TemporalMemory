@@ -1,0 +1,911 @@
+{
+  "protocol_version": "phase5-reliable-evaluation-v3",
+  "scope": "12 independent controlled policy fixtures; not relabelled dataset actions",
+  "cases": [
+    {
+      "unit_id": "add-empty",
+      "request": {
+        "request_id": "add-empty",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Go",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "assert",
+          "target_fact_id": null,
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": null,
+          "relations": []
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "ADD",
+      "reason": "完整候选集合为空，接纳新事实。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "coexist-different",
+      "request": {
+        "request_id": "coexist-different",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Go",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "assert",
+          "target_fact_id": null,
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": null,
+          "relations": [
+            {
+              "fact_id": "old-python",
+              "relation": "different"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-python",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Python",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "COEXIST",
+      "reason": "同槽多值喜好、明确不同但兼容，有相关候选。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "complementary-confirm",
+      "request": {
+        "request_id": "complementary-confirm",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Go",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "assert",
+          "target_fact_id": null,
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": null,
+          "relations": [
+            {
+              "fact_id": "old-python",
+              "relation": "complementary"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-python",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Python",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "CONFIRM",
+      "reason": "按既有规则互补但非精确重复先确认，不改动作语义。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "merge-exact",
+      "request": {
+        "request_id": "merge-exact",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Python",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "assert",
+          "target_fact_id": null,
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": null,
+          "relations": [
+            {
+              "fact_id": "old-python",
+              "relation": "equivalent"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-python",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Python",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "MERGE",
+      "reason": "唯一、同内容同日期同已明确条件，只追加来源。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "supersede-explicit",
+      "request": {
+        "request_id": "supersede-explicit",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "上海",
+          "modality": "current_fact",
+          "condition": null,
+          "valid_from": "2026-05-10",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "replace",
+          "target_fact_id": "old-city",
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "relations": [
+            {
+              "fact_id": "old-city",
+              "relation": "contradictory"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-city",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "北京",
+          "modality": "current_fact",
+          "condition": null,
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "SUPERSEDE",
+      "reason": "互斥槽唯一目标、明确取代和较晚精确起点。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "plan-cannot-replace-fact",
+      "request": {
+        "request_id": "plan-cannot-replace-fact",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "上海",
+          "modality": "current_plan",
+          "condition": null,
+          "valid_from": "2026-05-10",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "replace",
+          "target_fact_id": "old-city",
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "relations": [
+            {
+              "fact_id": "old-city",
+              "relation": "contradictory"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-city",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "北京",
+          "modality": "current_fact",
+          "condition": null,
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "CONFIRM",
+      "reason": "目标事实与新计划模态不同，不能覆盖。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "same-day-confirm",
+      "request": {
+        "request_id": "same-day-confirm",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "上海",
+          "modality": "current_fact",
+          "condition": null,
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "replace",
+          "target_fact_id": "old-city",
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "relations": [
+            {
+              "fact_id": "old-city",
+              "relation": "contradictory"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-city",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "北京",
+          "modality": "current_fact",
+          "condition": null,
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "CONFIRM",
+      "reason": "同日冲突不能按新起点减一天截断。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "ignore-explicit",
+      "request": {
+        "request_id": "ignore-explicit",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Go",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "assert",
+          "target_fact_id": null,
+          "retain": false,
+          "uncertain": false,
+          "evidence_text": null,
+          "relations": [
+            {
+              "fact_id": "old-python",
+              "relation": "different"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-python",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Python",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "IGNORE",
+      "reason": "retain=false 仅留审计。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "uncertain-confirm",
+      "request": {
+        "request_id": "uncertain-confirm",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Go",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "assert",
+          "target_fact_id": null,
+          "retain": true,
+          "uncertain": true,
+          "evidence_text": null,
+          "relations": [
+            {
+              "fact_id": "old-python",
+              "relation": "different"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-python",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Python",
+          "modality": "preference",
+          "condition": null,
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "CONFIRM",
+      "reason": "无法确认不接纳事实。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "correction-confirm",
+      "request": {
+        "request_id": "correction-confirm",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "上海",
+          "modality": "current_fact",
+          "condition": null,
+          "valid_from": "2026-05-10",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "correct",
+          "target_fact_id": null,
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": null,
+          "relations": [
+            {
+              "fact_id": "old-city",
+              "relation": "contradictory"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-city",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "北京",
+          "modality": "current_fact",
+          "condition": null,
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "CONFIRM",
+      "reason": "现有历史纠错边界保留 CONFIRM，不伪造 REVISE。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "missing-target-confirm",
+      "request": {
+        "request_id": "missing-target-confirm",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "上海",
+          "modality": "current_fact",
+          "condition": null,
+          "valid_from": "2026-05-10",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "replace",
+          "target_fact_id": "absent",
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "relations": [
+            {
+              "fact_id": "old-city",
+              "relation": "contradictory"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-city",
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "北京",
+          "modality": "current_fact",
+          "condition": null,
+          "valid_from": "2026-01-01",
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "CONFIRM",
+      "reason": "缺失目标不能自动取代。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    },
+    {
+      "unit_id": "distinct-conditions-coexist",
+      "request": {
+        "request_id": "distinct-conditions-coexist",
+        "episode": {
+          "episode_id": "fixed-episode",
+          "user_id": "fixture-user",
+          "source_text": "从2026-05-10起，主要办公城市由北京变为上海。我喜欢Python和Go。",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "created_at": "2026-05-25T10:00:00+08:00",
+          "source_type": "controlled-fixture"
+        },
+        "candidate": {
+          "fact_id": "new",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Go",
+          "modality": "preference",
+          "condition": "周末",
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        },
+        "analysis": {
+          "intent": "assert",
+          "target_fact_id": null,
+          "retain": true,
+          "uncertain": false,
+          "evidence_text": null,
+          "relations": [
+            {
+              "fact_id": "old-python",
+              "relation": "different"
+            }
+          ]
+        },
+        "processed_at": "2026-05-25T10:00:00+08:00"
+      },
+      "candidates": [
+        {
+          "fact_id": "old-python",
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Python",
+          "modality": "preference",
+          "condition": "工作日",
+          "valid_from": null,
+          "valid_to": null,
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "status": "current",
+          "source_episode_id": "fixed-episode"
+        }
+      ],
+      "policy_config": {
+        "version": "phase2-conservative-eval-v1",
+        "single_valued_predicates": [
+          "primary_office_city",
+          "primary_workplace",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "likes_language",
+          "participates_in",
+          "uses_language",
+          "office_city",
+          "project_task",
+          "training_plan"
+        ]
+      },
+      "expected_action": "COEXIST",
+      "reason": "已明确不同条件独立保留，不视为相同条件。",
+      "condition_scope": "conditions in these controlled fixtures are explicit or explicitly unconditional; legacy unknown-null is not a known-equal condition"
+    }
+  ]
+}
