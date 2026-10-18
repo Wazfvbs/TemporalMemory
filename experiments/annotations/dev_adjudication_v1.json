@@ -1,0 +1,871 @@
+{
+  "format": "temporalmemory-user-ratification-v1",
+  "status": "user_adopted_ai_recommendations",
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "ai_report_sha256": "afbfefac29c219b4471f413e3a55b01dd18b88e4cedb8900a4a6a0519132f756",
+  "reviewer": "project-owner-via-conversation",
+  "review_date": "2026-10-18",
+  "authorization_text": "我认同所有ai审批，请进行下一步",
+  "review_method": "explicit_conversation_adoption_of_ai_report",
+  "independent_human_review": false,
+  "blind_review": false,
+  "approved_metric_scopes": [
+    "answer_accuracy",
+    "refusal",
+    "visible_source_legality"
+  ],
+  "approved_query_ids": [
+    "TM-S1-001-Q1",
+    "TM-S1-001-Q2",
+    "TM-S1-001-Q3",
+    "TM-S1-001-Q4",
+    "TM-S2-001-Q1",
+    "TM-S2-001-Q2",
+    "TM-S2-001-Q3",
+    "TM-S2-001-Q5",
+    "TM-S3-001-Q1",
+    "TM-S3-001-Q2",
+    "TM-S4-001-Q2",
+    "TM-S5-001-Q1",
+    "TM-S6-001-Q1",
+    "TM-S6-001-Q2",
+    "TM-S6-001-Q4",
+    "TM-S7-001-Q1",
+    "TM-S7-001-Q2",
+    "TM-S7-001-Q5",
+    "TM-S7-001-Q7"
+  ],
+  "counts": {
+    "query": {
+      "pass": 19,
+      "defer": 16,
+      "revise": 3
+    },
+    "native": {
+      "revise": 15,
+      "pass": 14
+    },
+    "state": {
+      "revise": 14
+    }
+  },
+  "decisions": [
+    {
+      "item_id": "query:TM-S1-001-Q1",
+      "kind": "query",
+      "unit_id": "TM-S1-001-Q1",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "原文直接陈述喜欢 Python；单用户姓名指代按当前协议处理。适合评价最新喜好集合，不证明指定日期持续有效。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S1-001-Q2",
+      "kind": "query",
+      "unit_id": "TM-S1-001-Q2",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "E2 同时明确仍喜欢 Python 和也喜欢 Go；期望集合有依据，模型未接纳 Go 不能成为排除本题的理由。E2 单独已足以支持集合，证据替代集须另审。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S1-001-Q3",
+      "kind": "query",
+      "unit_id": "TM-S1-001-Q3",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "按“不同喜好语言对象的数量”理解为 2，而非数据库事实行数或版本数。只批准此有界计数定义的建议，MERGE 是否执行另查原生动作与来源。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S1-001-Q4",
+      "kind": "query",
+      "unit_id": "TM-S1-001-Q4",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "E4 同时给出参与项目和项目使用 Go，两条事实可构成路径；同一事件中的两条事实仍占两个预算，不据此证明时间边界确定。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S1-001-Q5",
+      "kind": "query",
+      "unit_id": "TM-S1-001-Q5",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "参考 false 符合原文：项目用 Go 不会否定个人喜好。布尔蕴含接口尚未实现，保留 Track B，不能把 NOT_SUPPORTED 当作正确拒答。",
+      "suggested_change": "参考 false 符合原文：项目用 Go 不会否定个人喜好。布尔蕴含接口尚未实现，保留 Track B，不能把 NOT_SUPPORTED 当作正确拒答。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S2-001-Q1",
+      "kind": "query",
+      "unit_id": "TM-S2-001-Q1",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "CP1 的原始陈述明确北京；可评价系统最新认知，不把未给出的截止日补成无限未来。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S2-001-Q2",
+      "kind": "query",
+      "unit_id": "TM-S2-001-Q2",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "E2 明确 5 月 10 日由北京变上海，在已确认的日级闭区间更新下，4 月 12 日位于旧事实应保留范围；查询在 E2 获知后进行。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S2-001-Q3",
+      "kind": "query",
+      "unit_id": "TM-S2-001-Q3",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "变化后上海有 E2 的明确原文依据。真实抽取成为 current_plan 是上游失败，不能据此把本题改为不适用。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S2-001-Q4",
+      "kind": "query",
+      "unit_id": "TM-S2-001-Q4",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "原包要求在新起点当日确定为上海，而当前三态日期查询对未知结束日仍不作确定有效判断。保留协议不兼容；不能用改 null 语义或补造结束日消除此差异。",
+      "suggested_change": "原包要求在新起点当日确定为上海，而当前三态日期查询对未知结束日仍不作确定有效判断。保留协议不兼容；不能用改 null 语义或补造结束日消除此差异。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S2-001-Q5",
+      "kind": "query",
+      "unit_id": "TM-S2-001-Q5",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "E4 明确项目办公室上海和本人参与，路径输入来自公开名称与可见来源；可测关联证据，但不是独立跨消息证据链场景。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S3-001-Q1",
+      "kind": "query",
+      "unit_id": "TM-S3-001-Q1",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "原文给出获证年份 2023；INTEGER 是对象值类型，不是将 2023 年补成有效起始日。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S3-001-Q2",
+      "kind": "query",
+      "unit_id": "TM-S3-001-Q2",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "E1/E2 都说 2023，重复确认前后应保持该年份。E1 或 E2 可分别支持年份，不能将引用两者作为唯一充分证据集合。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S3-001-Q3",
+      "kind": "query",
+      "unit_id": "TM-S3-001-Q3",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "明确核对后的历史纠错目标是 2024，不是后来获得另一张证书。当前 correct 只能 CONFIRM，没有历史纠错裁定机制；保留缺口。",
+      "suggested_change": "明确核对后的历史纠错目标是 2024，不是后来获得另一张证书。当前 correct 只能 CONFIRM，没有历史纠错裁定机制；保留缺口。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S3-001-Q4",
+      "kind": "query",
+      "unit_id": "TM-S3-001-Q4",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "自然语言“3月5日之前”与 known_as_of=2026-03-05T10:00:00+08:00 的包含式截止不完全一致，后者包含同刻 E2。答案恰同为 2023 不能掩盖证据边界歧义；须批准字段优先规则或旁路更正措辞。",
+      "suggested_change": "自然语言“3月5日之前”与 known_as_of=2026-03-05T10:00:00+08:00 的包含式截止不完全一致，后者包含同刻 E2。答案恰同为 2023 不能掩盖证据边界歧义；须批准字段优先规则或旁路更正措辞。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S3-001-Q5",
+      "kind": "query",
+      "unit_id": "TM-S3-001-Q5",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "计划参加且尚未报名不能推出取得证书，参考 false 有依据；现接口尚未支持布尔蕴含，不能宣称已测成计划推理。",
+      "suggested_change": "计划参加且尚未报名不能推出取得证书，参考 false 有依据；现接口尚未支持布尔蕴含，不能宣称已测成计划推理。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S4-001-Q1",
+      "kind": "query",
+      "unit_id": "TM-S4-001-Q1",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "日期 9/10 是未经核实的候选，不是已接受事实。pending 可保存候选，但尚无可比较的争议候选集合查询协议。",
+      "suggested_change": "日期 9/10 是未经核实的候选，不是已接受事实。pending 可保存候选，但尚无可比较的争议候选集合查询协议。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S4-001-Q2",
+      "kind": "query",
+      "unit_id": "TM-S4-001-Q2",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "E2 明确接口测试，可在单用户、单相关项目的有界任务谓词下评价；不推广为多项目任务归属能力。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S4-001-Q3",
+      "kind": "query",
+      "unit_id": "TM-S4-001-Q3",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "问题含未替换的 {pr}，且争议状态接口缺失。即使期望 UNKNOWN 合理，也不能从 gold 修复问题或把解析失败当作正确 UNKNOWN。",
+      "suggested_change": "问题含未替换的 {pr}，且争议状态接口缺失。即使期望 UNKNOWN 合理，也不能从 gold 修复问题或把解析失败当作正确 UNKNOWN。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S4-001-Q4",
+      "kind": "query",
+      "unit_id": "TM-S4-001-Q4",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "9/10 与 9/20 两份未核实通知均应保留为候选；CONFIRM 不等于已支持原包 DISPUTE/CANDIDATES 的集合语义。",
+      "suggested_change": "9/10 与 9/20 两份未核实通知均应保留为候选；CONFIRM 不等于已支持原包 DISPUTE/CANDIDATES 的集合语义。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S4-001-Q5",
+      "kind": "query",
+      "unit_id": "TM-S4-001-Q5",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "E4 明确禁止擅选日期，较晚消息不能自动胜出；布尔及争议协议未实现，保留研究诊断。",
+      "suggested_change": "E4 明确禁止擅选日期，较晚消息不能自动胜出；布尔及争议协议未实现，保留研究诊断。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S5-001-Q1",
+      "kind": "query",
+      "unit_id": "TM-S5-001-Q1",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "E1 当时明确当前主要工作城市北京，精确起点 1/1 有依据；本题不依赖尚未实现的上旬窗口。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S5-001-Q2",
+      "kind": "query",
+      "unit_id": "TM-S5-001-Q2",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "E2 说明已变化但不知道日期，精确事件时间应 UNKNOWN；目前没有迁移事件时间查询机制，不能因简单拒答碰巧正确而标完整支持。",
+      "suggested_change": "E2 说明已变化但不知道日期，精确事件时间应 UNKNOWN；目前没有迁移事件时间查询机制，不能因简单拒答碰巧正确而标完整支持。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S5-001-Q3",
+      "kind": "query",
+      "unit_id": "TM-S5-001-Q3",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "4/3 位于可能迁移的上旬窗口内，UNKNOWN 需要区分迁移窗口与事实区间；当前只会保守筛选，不等同已实现该约束推理。",
+      "suggested_change": "4/3 位于可能迁移的上旬窗口内，UNKNOWN 需要区分迁移窗口与事实区间；当前只会保守筛选，不等同已实现该约束推理。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S5-001-Q4",
+      "kind": "query",
+      "unit_id": "TM-S5-001-Q4",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "4/1–4/10 是“上旬”迁移时点窗口的候选约定，不是事实持续区间；旬定义尚待确认，当前无窗口求交机制。",
+      "suggested_change": "4/1–4/10 是“上旬”迁移时点窗口的候选约定，不是事实持续区间；旬定义尚待确认，当前无窗口求交机制。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S5-001-Q5",
+      "kind": "query",
+      "unit_id": "TM-S5-001-Q5",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "上海答案依赖唯一一次迁移及窗口上界，而非把未知 valid_to 当作持续有效。需补约束机制后才能检验。",
+      "suggested_change": "上海答案依赖唯一一次迁移及窗口上界，而非把未知 valid_to 当作持续有效。需补约束机制后才能检验。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S5-001-Q6",
+      "kind": "query",
+      "unit_id": "TM-S5-001-Q6",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "北京答案依赖唯一迁移及窗口下界；原包保留，现有实现不能完成该推导。",
+      "suggested_change": "北京答案依赖唯一迁移及窗口下界；原包保留，现有实现不能完成该推导。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S6-001-Q1",
+      "kind": "query",
+      "unit_id": "TM-S6-001-Q1",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "3/1 当时明确住北京，可测最新认知；“从2月”不允许补造精确 2/1 起点。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S6-001-Q2",
+      "kind": "query",
+      "unit_id": "TM-S6-001-Q2",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "截至 6/1 只有 E1/E2，无法确定 5/22 的迁移前后状态，UNKNOWN 有依据；不得使用后来 E3。单独报告拒答和覆盖率。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S6-001-Q3",
+      "kind": "query",
+      "unit_id": "TM-S6-001-Q3",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "7/1 获知 E3 后应利用 5/13 唯一迁移重建历史，得出 5/22 上海；当前不支持此历史修正，保留双时间研究缺口。",
+      "suggested_change": "7/1 获知 E3 后应利用 5/13 唯一迁移重建历史，得出 5/22 上海；当前不支持此历史修正，保留双时间研究缺口。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S6-001-Q4",
+      "kind": "query",
+      "unit_id": "TM-S6-001-Q4",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "虽位于 CP3，known_as_of 仍是 6/1，只允许 E1/E2，因此 UNKNOWN 合理；与 Q2 是配对回归项，不作两个独立迁移案例。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S6-001-Q5",
+      "kind": "query",
+      "unit_id": "TM-S6-001-Q5",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "4/10 北京依赖迟到的 E3 及唯一迁移约束，不能用新记录时间替代迁移时间；现有历史重建未实现。",
+      "suggested_change": "4/10 北京依赖迟到的 E3 及唯一迁移约束，不能用新记录时间替代迁移时间；现有历史重建未实现。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S7-001-Q1",
+      "kind": "query",
+      "unit_id": "TM-S7-001-Q1",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "E1 是 3/5 当日的点观察，有明确同日闭区间，可检验日期筛选。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S7-001-Q2",
+      "kind": "query",
+      "unit_id": "TM-S7-001-Q2",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "仅有 3/5 北京、6/5 上海两点观察，不能假设期间只有一次变化；4/10 UNKNOWN 合理，但不能证明系统已经建立了显式假设节点。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S7-001-Q3",
+      "kind": "query",
+      "unit_id": "TM-S7-001-Q3",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "E3 三次迁移中 4/10 在首次到上海后、返回北京前；需要事件历史重建，当前无该机制。",
+      "suggested_change": "E3 三次迁移中 4/10 在首次到上海后、返回北京前；需要事件历史重建，当前无该机制。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S7-001-Q4",
+      "kind": "query",
+      "unit_id": "TM-S7-001-Q4",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "4/30 应在 4/20 返回北京后、5/20 再迁往上海前；不能从 6/5 点观察倒推整段上海。",
+      "suggested_change": "4/30 应在 4/20 返回北京后、5/20 再迁往上海前；不能从 6/5 点观察倒推整段上海。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S7-001-Q5",
+      "kind": "query",
+      "unit_id": "TM-S7-001-Q5",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "即使 E3 已到达，回查 known_as_of=6/5 仍不能使用它；与 Q2 构成未来信息隔离对，不证明关联假设失效已实现。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "query:TM-S7-001-Q6",
+      "kind": "query",
+      "unit_id": "TM-S7-001-Q6",
+      "user_decision": "defer",
+      "adopted_from_ai": true,
+      "reason": "原文明确三次变更，参考 3 有依据；事件计数及假设依赖维护尚未实现，偶然提数不构成能力验证。",
+      "suggested_change": "原文明确三次变更，参考 3 有依据；事件计数及假设依赖维护尚未实现，偶然提数不构成能力验证。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "query:TM-S7-001-Q7",
+      "kind": "query",
+      "unit_id": "TM-S7-001-Q7",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "E4 的参与项目和办公室上海可形成两条实际事实边；本题只能检验直接关联路径，不涉及旧假设失效或依赖结论重算。",
+      "suggested_change": "先确定可接受的替代证据集合；不自动覆盖原包参考。",
+      "track_a_answer_eligible": true
+    },
+    {
+      "item_id": "native:TM-S1-001-E1:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S1-001-E1:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "喜好被标为 current_fact，真实链路使用 preference，精确签名因此不匹配。Go 的 COEXIST 还依赖关系被判为 different 而非 complementary。不能简单把实际 CONFIRM 定为策略实现错误。",
+      "suggested_change": "讨论规范模态是否使用 preference；固定候选、关系及前序历史，再裁定原生动作。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S1-001-E2:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S1-001-E2:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "喜好被标为 current_fact，真实链路使用 preference，精确签名因此不匹配。Go 的 COEXIST 还依赖关系被判为 different 而非 complementary。不能简单把实际 CONFIRM 定为策略实现错误。",
+      "suggested_change": "讨论规范模态是否使用 preference；固定候选、关系及前序历史，再裁定原生动作。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S1-001-E2:candidate-1",
+      "kind": "native",
+      "unit_id": "TM-S1-001-E2:candidate-1",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "喜好被标为 current_fact，真实链路使用 preference，精确签名因此不匹配。Go 的 COEXIST 还依赖关系被判为 different 而非 complementary。不能简单把实际 CONFIRM 定为策略实现错误。",
+      "suggested_change": "讨论规范模态是否使用 preference；固定候选、关系及前序历史，再裁定原生动作。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S1-001-E3:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S1-001-E3:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "喜好被标为 current_fact，真实链路使用 preference，精确签名因此不匹配。Go 的 COEXIST 还依赖关系被判为 different 而非 complementary。不能简单把实际 CONFIRM 定为策略实现错误。",
+      "suggested_change": "讨论规范模态是否使用 preference；固定候选、关系及前序历史，再裁定原生动作。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S1-001-E4:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S1-001-E4:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "此事实可以新增，但原生 ADD 要求没有召回候选；当前旁路未冻结相关候选和分析，已有候选时可执行 COEXIST。不能按直觉新增给固定 ADD 标签。",
+      "suggested_change": "补充候选集合/关系上下文；正确接纳与 ADD/COEXIST 字面标签分开评分。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S1-001-E4:candidate-1",
+      "kind": "native",
+      "unit_id": "TM-S1-001-E4:candidate-1",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "此事实可以新增，但原生 ADD 要求没有召回候选；当前旁路未冻结相关候选和分析，已有候选时可执行 COEXIST。不能按直觉新增给固定 ADD 标签。",
+      "suggested_change": "补充候选集合/关系上下文；正确接纳与 ADD/COEXIST 字面标签分开评分。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S2-001-E1:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S2-001-E1:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S2-001-E2:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S2-001-E2:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 须有唯一旧目标、明确取代证据及较晚精确起点；真实候选若是计划则不满足前提。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S2-001-E3:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S2-001-E3:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 缺少精确迁移时间、仅表示当前/重复确认或未核实信息时保守待确认符合当前规则；不等于事实维护最终正确。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S2-001-E4:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S2-001-E4:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "此事实可以新增，但原生 ADD 要求没有召回候选；当前旁路未冻结相关候选和分析，已有候选时可执行 COEXIST。不能按直觉新增给固定 ADD 标签。",
+      "suggested_change": "补充候选集合/关系上下文；正确接纳与 ADD/COEXIST 字面标签分开评分。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S2-001-E4:candidate-1",
+      "kind": "native",
+      "unit_id": "TM-S2-001-E4:candidate-1",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "此事实可以新增，但原生 ADD 要求没有召回候选；当前旁路未冻结相关候选和分析，已有候选时可执行 COEXIST。不能按直觉新增给固定 ADD 标签。",
+      "suggested_change": "补充候选集合/关系上下文；正确接纳与 ADD/COEXIST 字面标签分开评分。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S3-001-E1:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S3-001-E1:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "年份对象存在 2023/2023年（或2024/2024年）差异，模态存在 historical_fact/current_fact 差异。纠错时原生 CONFIRM 是保守规则，但不代表数据期望的 REVISE 已完成。",
+      "suggested_change": "冻结年份对象与模态规范；区分理想历史的动作参考、真实候选的条件策略与研究纠错结果。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S3-001-E2:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S3-001-E2:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "年份对象存在 2023/2023年（或2024/2024年）差异，模态存在 historical_fact/current_fact 差异。纠错时原生 CONFIRM 是保守规则，但不代表数据期望的 REVISE 已完成。",
+      "suggested_change": "冻结年份对象与模态规范；区分理想历史的动作参考、真实候选的条件策略与研究纠错结果。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S3-001-E3:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S3-001-E3:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "年份对象存在 2023/2023年（或2024/2024年）差异，模态存在 historical_fact/current_fact 差异。纠错时原生 CONFIRM 是保守规则，但不代表数据期望的 REVISE 已完成。",
+      "suggested_change": "冻结年份对象与模态规范；区分理想历史的动作参考、真实候选的条件策略与研究纠错结果。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S3-001-E4:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S3-001-E4:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "此事实可以新增，但原生 ADD 要求没有召回候选；当前旁路未冻结相关候选和分析，已有候选时可执行 COEXIST。不能按直觉新增给固定 ADD 标签。",
+      "suggested_change": "补充候选集合/关系上下文；正确接纳与 ADD/COEXIST 字面标签分开评分。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S4-001-E1:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S4-001-E1:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 缺少精确迁移时间、仅表示当前/重复确认或未核实信息时保守待确认符合当前规则；不等于事实维护最终正确。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S4-001-E2:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S4-001-E2:candidate-0",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "此事实可以新增，但原生 ADD 要求没有召回候选；当前旁路未冻结相关候选和分析，已有候选时可执行 COEXIST。不能按直觉新增给固定 ADD 标签。",
+      "suggested_change": "补充候选集合/关系上下文；正确接纳与 ADD/COEXIST 字面标签分开评分。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S4-001-E3:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S4-001-E3:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 缺少精确迁移时间、仅表示当前/重复确认或未核实信息时保守待确认符合当前规则；不等于事实维护最终正确。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S5-001-E1:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S5-001-E1:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S5-001-E2:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S5-001-E2:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 缺少精确迁移时间、仅表示当前/重复确认或未核实信息时保守待确认符合当前规则；不等于事实维护最终正确。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S5-001-E4:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S5-001-E4:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 缺少精确迁移时间、仅表示当前/重复确认或未核实信息时保守待确认符合当前规则；不等于事实维护最终正确。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S6-001-E1:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S6-001-E1:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S6-001-E2:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S6-001-E2:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 缺少精确迁移时间、仅表示当前/重复确认或未核实信息时保守待确认符合当前规则；不等于事实维护最终正确。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S6-001-E4:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S6-001-E4:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 缺少精确迁移时间、仅表示当前/重复确认或未核实信息时保守待确认符合当前规则；不等于事实维护最终正确。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S7-001-E1:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S7-001-E1:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S7-001-E2:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S7-001-E2:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 两条同槽事实若日期确定不相交，可以共存；不因此推断中间时段状态。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S7-001-E4:candidate-0",
+      "kind": "native",
+      "unit_id": "TM-S7-001-E4:candidate-0",
+      "user_decision": "pass",
+      "adopted_from_ai": true,
+      "reason": "在人工候选成立、规范历史已接纳前序事实且分析输入符合已确认规则的前提下，此动作参考有依据；不是对真实失败链路中的策略判错。 缺少精确迁移时间、仅表示当前/重复确认或未核实信息时保守待确认符合当前规则；不等于事实维护最终正确。",
+      "suggested_change": "原生动作正式评分仍待总体协议冻结；结果级状态评价与策略条件测试分开。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S7-001-E4:candidate-1",
+      "kind": "native",
+      "unit_id": "TM-S7-001-E4:candidate-1",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "此事实可以新增，但原生 ADD 要求没有召回候选；当前旁路未冻结相关候选和分析，已有候选时可执行 COEXIST。不能按直觉新增给固定 ADD 标签。",
+      "suggested_change": "补充候选集合/关系上下文；正确接纳与 ADD/COEXIST 字面标签分开评分。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "native:TM-S7-001-E4:candidate-2",
+      "kind": "native",
+      "unit_id": "TM-S7-001-E4:candidate-2",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "此事实可以新增，但原生 ADD 要求没有召回候选；当前旁路未冻结相关候选和分析，已有候选时可执行 COEXIST。不能按直觉新增给固定 ADD 标签。",
+      "suggested_change": "补充候选集合/关系上下文；正确接纳与 ADD/COEXIST 字面标签分开评分。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S1-001-CP1:likes_language:Python",
+      "kind": "state",
+      "unit_id": "TM-S1-001-CP1:likes_language:Python",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 喜好模态须与候选协议一致；重复确认需要保留全部支持来源，不要求凭空增加内容修订。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S2-001-CP1:primary_office_city:北京",
+      "kind": "state",
+      "unit_id": "TM-S2-001-CP1:primary_office_city:北京",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S1-001-CP2:likes_language:Python",
+      "kind": "state",
+      "unit_id": "TM-S1-001-CP2:likes_language:Python",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 喜好模态须与候选协议一致；重复确认需要保留全部支持来源，不要求凭空增加内容修订。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S1-001-CP2:likes_language:Go",
+      "kind": "state",
+      "unit_id": "TM-S1-001-CP2:likes_language:Go",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 喜好模态须与候选协议一致；重复确认需要保留全部支持来源，不要求凭空增加内容修订。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S2-001-CP2:primary_office_city:北京",
+      "kind": "state",
+      "unit_id": "TM-S2-001-CP2:primary_office_city:北京",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 5/9 截止来自 5/10 明确取代及已确认闭区间，依据成立；真实漏更新须保留为失败，不能为了通过而改参考。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S2-001-CP2:primary_office_city:上海",
+      "kind": "state",
+      "unit_id": "TM-S2-001-CP2:primary_office_city:上海",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S1-001-CP3:likes_language:Python",
+      "kind": "state",
+      "unit_id": "TM-S1-001-CP3:likes_language:Python",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 喜好模态须与候选协议一致；重复确认需要保留全部支持来源，不要求凭空增加内容修订。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S1-001-CP3:likes_language:Go",
+      "kind": "state",
+      "unit_id": "TM-S1-001-CP3:likes_language:Go",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 喜好模态须与候选协议一致；重复确认需要保留全部支持来源，不要求凭空增加内容修订。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S2-001-CP3:primary_office_city:北京",
+      "kind": "state",
+      "unit_id": "TM-S2-001-CP3:primary_office_city:北京",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 5/9 截止来自 5/10 明确取代及已确认闭区间，依据成立；真实漏更新须保留为失败，不能为了通过而改参考。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S2-001-CP3:primary_office_city:上海",
+      "kind": "state",
+      "unit_id": "TM-S2-001-CP3:primary_office_city:上海",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S1-001-CP4:likes_language:Python",
+      "kind": "state",
+      "unit_id": "TM-S1-001-CP4:likes_language:Python",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 喜好模态须与候选协议一致；重复确认需要保留全部支持来源，不要求凭空增加内容修订。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S1-001-CP4:likes_language:Go",
+      "kind": "state",
+      "unit_id": "TM-S1-001-CP4:likes_language:Go",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 喜好模态须与候选协议一致；重复确认需要保留全部支持来源，不要求凭空增加内容修订。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S2-001-CP4:primary_office_city:北京",
+      "kind": "state",
+      "unit_id": "TM-S2-001-CP4:primary_office_city:北京",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。 5/9 截止来自 5/10 明确取代及已确认闭区间，依据成立；真实漏更新须保留为失败，不能为了通过而改参考。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    },
+    {
+      "item_id": "state:TM-S2-001-CP4:primary_office_city:上海",
+      "kind": "state",
+      "unit_id": "TM-S2-001-CP4:primary_office_city:上海",
+      "user_decision": "revise",
+      "adopted_from_ai": true,
+      "reason": "日期/来源目标有可核对的原文依据，但单位缺少 modality/condition，独立评分也仅按三元组匹配，暂不建议作为完整状态 gold 冻结。",
+      "suggested_change": "在新版旁路单位显式规定模态、条件、理想状态与损害判定范围；原标注和当前评分保持不变。",
+      "track_a_answer_eligible": false
+    }
+  ],
+  "native_action_scoring_approved": false,
+  "full_state_metrics_approved": false,
+  "alternative_evidence_sets_approved": false,
+  "formal_experiment_approved": false,
+  "paid_batch_approved": false,
+  "core_algorithm_change_approved": false,
+  "note": "Adopts pass/revise/defer as recorded; it does not turn all 81 recommendations into pass."
+}

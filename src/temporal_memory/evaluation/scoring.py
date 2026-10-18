@@ -16,6 +16,22 @@ CATEGORY_STATUS = {
     "S5": "PARTIAL", "S6": "PARTIAL", "S7": "PARTIAL",
 }
 
+ANSWER_REVIEW_SCOPES = frozenset({"answer_accuracy", "refusal", "visible_source_legality"})
+
+
+def answer_scope_metrics(rows):
+    """Approved answer diagnostics exclude unapproved evidence-set metrics."""
+    metrics = _aggregate(rows)
+    for name in ("mean_evidence_precision", "mean_evidence_recall", "mean_evidence_f1", "gold_event_set_coverage_rate"):
+        metrics[name] = None
+    metrics["evidence_metrics_status"] = "not_approved_alternative_support_sets_pending"
+    metrics["source_boundary"] = {
+        "submitted_predictions": sum(row["status"] != "missing" for row in rows),
+        "protocol_errors": sum(row["status"] == "protocol_error" for row in rows),
+        "note": "No boundary error does not establish evidence sufficiency; empty citations are not proof of a complete chain.",
+    }
+    return metrics
+
 
 def canonical(value):
     return (type(value).__name__, json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False))
@@ -99,9 +115,14 @@ def score_queries(dataset: ArchiveDataset, split: str, predictions, *, reviews: 
     if not set(by_id) <= set(cases):
         raise ValueError("prediction refers to unknown or foreign-split query")
     approved = set()
+    scopes = None
     if reviews is not None:
         if reviews["archive_sha256"] != dataset.sha256 or not reviews.get("protocol_version"):
             raise ValueError("review sidecar must pin this source and its protocol")
+        scopes = reviews.get("approved_metric_scopes")
+        if scopes is not None and (not isinstance(scopes, list) or len(scopes) != len(ANSWER_REVIEW_SCOPES)
+                                   or set(scopes) != ANSWER_REVIEW_SCOPES):
+            raise ValueError("unrecognized or broadened answer-review metric scope")
         reviewed_ids = set()
         for item in reviews["queries"]:
             qid = item["query_id"]
@@ -151,7 +172,8 @@ def score_queries(dataset: ArchiveDataset, split: str, predictions, *, reviews: 
     review_complete = len(review_map) == len(rows) and all(item.get("review_status") == "approved" for item in review_map.values())
     supported = sum(row["support_status"] == "SUPPORTED" for row in rows)
     coverage = fraction(supported, len(rows))
-    coverage["reviewed_lower_bound"] = coverage["value"]
+    coverage["reviewed_lower_bound"] = (sum(row["support_status"] == "SUPPORTED" and
+        review_map.get(row["query_id"], {}).get("review_status") == "approved" for row in rows) / len(rows)) if rows else None
     if not review_complete:
         coverage["value"] = None
     return {
@@ -159,7 +181,9 @@ def score_queries(dataset: ArchiveDataset, split: str, predictions, *, reviews: 
         "evaluation_mode": "stateless_query_framework", "has_predictions": has_predictions,
         "full_query_count": len(rows), "submitted_predictions": len(predictions),
         "track_a_approved_count": len(approved),
-        "track_a_metrics": _aggregate([row for row in rows if row["track_a_eligible"]]) if approved and has_predictions else None,
+        "track_a_metrics": (answer_scope_metrics if scopes is not None else _aggregate)(
+            [row for row in rows if row["track_a_eligible"]]) if approved and has_predictions else None,
+        "track_a_metric_scopes": scopes,
         "diagnostic_metrics": _aggregate(rows) if has_predictions else None,
         "coverage_counts": dict(Counter(row["support_status"] for row in rows)),
         "reviewed_query_count": sum(item.get("review_status") == "approved" for item in review_map.values()),

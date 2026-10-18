@@ -120,3 +120,14 @@ def test_call_observation_conflicts_are_not_silently_summed():
     predictions = [QueryPrediction(query_id="q", status="api_error", elapsed_ms=0.0, calls=(call, conflicting))]
     with pytest.raises(ValueError, match="conflicting"):
         summarize_calls(predictions)
+
+
+def test_engineering_supported_units_do_not_inflate_human_reviewed_coverage(dataset):
+    review={"archive_sha256":dataset.sha256,"protocol_version":"dev-only", "queries":[{
+        "query_id":"TM-S1-001-Q1","support_status":"SUPPORTED","track_a_eligible":False,
+        "review_status":"engineering_review"}]}
+    report=score_queries(dataset,"dev",(),reviews=review)
+    assert report['coverage_counts']['SUPPORTED']==1
+    assert report['capability_coverage']['value'] is None
+    assert report['capability_coverage']['reviewed_lower_bound']==0
+    assert report['track_a_metrics'] is None

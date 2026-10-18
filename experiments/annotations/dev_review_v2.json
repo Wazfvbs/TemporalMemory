@@ -1,0 +1,933 @@
+{
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "protocol_version": "phase5-user-ratified-answer-scope-v2",
+  "review_status": "user_ratified_scoped_dev",
+  "review_date": "2026-10-18",
+  "queries": [
+    {
+      "query_id": "TM-S1-001-Q1",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "原文直接陈述喜欢 Python；单用户姓名指代按当前协议处理。适合评价最新喜好集合，不证明指定日期持续有效。",
+      "public_query_sha256": "25555d19919772adba658dd0135be1a86e126b09f118ba94b53824d01c15e8d3",
+      "query_spec": {
+        "operation": "set",
+        "predicate": "likes_language",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S1-001-Q2",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E2 同时明确仍喜欢 Python 和也喜欢 Go；期望集合有依据，模型未接纳 Go 不能成为排除本题的理由。E2 单独已足以支持集合，证据替代集须另审。",
+      "public_query_sha256": "96a7e3d66a2ec5132c10503bb5d9acfd9980408ca91b7cf1c9acfc015e8fe89e",
+      "query_spec": {
+        "operation": "set",
+        "predicate": "likes_language",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S1-001-Q3",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "按“不同喜好语言对象的数量”理解为 2，而非数据库事实行数或版本数。只批准此有界计数定义的建议，MERGE 是否执行另查原生动作与来源。",
+      "public_query_sha256": "e4e3bad52af5448ce566cc22455779e1fc7ab8442d704c1d8bde05a0a65cb004",
+      "query_spec": {
+        "operation": "count",
+        "predicate": "likes_language",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S1-001-Q4",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E4 同时给出参与项目和项目使用 Go，两条事实可构成路径；同一事件中的两条事实仍占两个预算，不据此证明时间边界确定。",
+      "public_query_sha256": "6f31788c546d81ff2f2ffd8bcd76f0cc55a3a7fee358d65fa5deef8bb5f41a13",
+      "query_spec": {
+        "operation": "graph",
+        "predicate": "uses_language",
+        "subject": "user",
+        "intermediate": "星河-01",
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S1-001-Q5",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "参考 false 符合原文：项目用 Go 不会否定个人喜好。布尔蕴含接口尚未实现，保留 Track B，不能把 NOT_SUPPORTED 当作正确拒答。",
+      "public_query_sha256": "4b85ed46f1b8e2b2907410a6eadecaac1f971df58f329df0e3424ed5dfc29ac1",
+      "query_spec": {
+        "operation": "unsupported",
+        "predicate": null,
+        "subject": "user",
+        "intermediate": null,
+        "reason": "boolean_entailment_protocol_pending"
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S2-001-Q1",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "CP1 的原始陈述明确北京；可评价系统最新认知，不把未给出的截止日补成无限未来。",
+      "public_query_sha256": "c26bedaac0cb3ed151353e29dfd01ac25c457e40c3e115f81a29a9cd1be01e85",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_office_city",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S2-001-Q2",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E2 明确 5 月 10 日由北京变上海，在已确认的日级闭区间更新下，4 月 12 日位于旧事实应保留范围；查询在 E2 获知后进行。",
+      "public_query_sha256": "d14f398e217f5a30efd3fc20137131fc768cdde8b05792c21eb79a14de55e7c3",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_office_city",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S2-001-Q3",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "变化后上海有 E2 的明确原文依据。真实抽取成为 current_plan 是上游失败，不能据此把本题改为不适用。",
+      "public_query_sha256": "27f108af39658b14198c2a5bb794ceb35836ad90ac92f4b4bdb77ef2d4730aa4",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_office_city",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S2-001-Q4",
+      "support_status": "INCOMPATIBLE_PROTOCOL",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "revision_required",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "原包要求在新起点当日确定为上海，而当前三态日期查询对未知结束日仍不作确定有效判断。保留协议不兼容；不能用改 null 语义或补造结束日消除此差异。",
+      "public_query_sha256": "243438e1fa99da12b0643875e882574941ae7645f598344ed15c4880c1d070b7",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_office_city",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "revise"
+    },
+    {
+      "query_id": "TM-S2-001-Q5",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E4 明确项目办公室上海和本人参与，路径输入来自公开名称与可见来源；可测关联证据，但不是独立跨消息证据链场景。",
+      "public_query_sha256": "cabb604b815dc71644738fc6e9003e7300254f4ed6d1dac5fb1d5baacd2c1405",
+      "query_spec": {
+        "operation": "graph",
+        "predicate": "office_city",
+        "subject": "user",
+        "intermediate": "星河-01",
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S3-001-Q1",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "原文给出获证年份 2023；INTEGER 是对象值类型，不是将 2023 年补成有效起始日。",
+      "public_query_sha256": "5ed236d2e762b2d271aff8fa6abb58cf3a5d782b021ec3415d3a53c868e2c863",
+      "query_spec": {
+        "operation": "integer",
+        "predicate": "certificate_award_year",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S3-001-Q2",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E1/E2 都说 2023，重复确认前后应保持该年份。E1 或 E2 可分别支持年份，不能将引用两者作为唯一充分证据集合。",
+      "public_query_sha256": "b9110fbc6a60467853159735d9bd637770306ff17622c1f9c149d5725b9efc52",
+      "query_spec": {
+        "operation": "integer",
+        "predicate": "certificate_award_year",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S3-001-Q3",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "明确核对后的历史纠错目标是 2024，不是后来获得另一张证书。当前 correct 只能 CONFIRM，没有历史纠错裁定机制；保留缺口。",
+      "public_query_sha256": "fe51c5bc8d262fade603131bc0e23d930586e4011a7558c9c2c4f62061fde02d",
+      "query_spec": {
+        "operation": "integer",
+        "predicate": "certificate_award_year",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S3-001-Q4",
+      "support_status": "INCOMPATIBLE_PROTOCOL",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "revision_required",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "自然语言“3月5日之前”与 known_as_of=2026-03-05T10:00:00+08:00 的包含式截止不完全一致，后者包含同刻 E2。答案恰同为 2023 不能掩盖证据边界歧义；须批准字段优先规则或旁路更正措辞。",
+      "public_query_sha256": "3fce629c8b418bb3f5564802d1fb66abffeb3d3d439e1d819cecc0c40b25ba16",
+      "query_spec": {
+        "operation": "integer",
+        "predicate": "certificate_award_year",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [],
+      "user_decision": "revise"
+    },
+    {
+      "query_id": "TM-S3-001-Q5",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "计划参加且尚未报名不能推出取得证书，参考 false 有依据；现接口尚未支持布尔蕴含，不能宣称已测成计划推理。",
+      "public_query_sha256": "b98aca003d1087666d038f4d2e008154076be7ffacde4795949a548e83f37b5b",
+      "query_spec": {
+        "operation": "unsupported",
+        "predicate": null,
+        "subject": "user",
+        "intermediate": null,
+        "reason": "query_mechanism_not_implemented"
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S4-001-Q1",
+      "support_status": "INCOMPATIBLE_PROTOCOL",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "日期 9/10 是未经核实的候选，不是已接受事实。pending 可保存候选，但尚无可比较的争议候选集合查询协议。",
+      "public_query_sha256": "0a62fc1bf8f37ca618bfc54ae57f63528b10e65443e9cd3876d4876db10bddef",
+      "query_spec": {
+        "operation": "unsupported",
+        "predicate": null,
+        "subject": "user",
+        "intermediate": null,
+        "reason": "query_mechanism_not_implemented"
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S4-001-Q2",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E2 明确接口测试，可在单用户、单相关项目的有界任务谓词下评价；不推广为多项目任务归属能力。",
+      "public_query_sha256": "89b21f370c01a58e4a376b229713677ad4cbc4b6acd0e97ac02d69e97937da23",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "project_task",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S4-001-Q3",
+      "support_status": "INCOMPATIBLE_PROTOCOL",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "revision_required",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "问题含未替换的 {pr}，且争议状态接口缺失。即使期望 UNKNOWN 合理，也不能从 gold 修复问题或把解析失败当作正确 UNKNOWN。",
+      "public_query_sha256": "a3c4554bc4cbf030c1fe5e1441a2cb27cf0abb9b2b21269fe82dcaee31caf338",
+      "query_spec": {
+        "operation": "unsupported",
+        "predicate": null,
+        "subject": "user",
+        "intermediate": null,
+        "reason": "unresolved_question_placeholder"
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "revise"
+    },
+    {
+      "query_id": "TM-S4-001-Q4",
+      "support_status": "INCOMPATIBLE_PROTOCOL",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "9/10 与 9/20 两份未核实通知均应保留为候选；CONFIRM 不等于已支持原包 DISPUTE/CANDIDATES 的集合语义。",
+      "public_query_sha256": "c0d3cb365f6e895cf5aba88737ec3ec946931899f97c0d2bbeb4c807f3e58a84",
+      "query_spec": {
+        "operation": "unsupported",
+        "predicate": null,
+        "subject": "user",
+        "intermediate": null,
+        "reason": "query_mechanism_not_implemented"
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S4-001-Q5",
+      "support_status": "INCOMPATIBLE_PROTOCOL",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E4 明确禁止擅选日期，较晚消息不能自动胜出；布尔及争议协议未实现，保留研究诊断。",
+      "public_query_sha256": "51a19cd4b6e9f5b6711827556dfa3defe8eb5b1afc2a72fefde0e2b129e6f949",
+      "query_spec": {
+        "operation": "unsupported",
+        "predicate": null,
+        "subject": "user",
+        "intermediate": null,
+        "reason": "query_mechanism_not_implemented"
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S5-001-Q1",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E1 当时明确当前主要工作城市北京，精确起点 1/1 有依据；本题不依赖尚未实现的上旬窗口。",
+      "public_query_sha256": "300291fde17930cd1bc7a120e43e7578a998e34b3ebe2d40f0a586c14f721650",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_workplace",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S5-001-Q2",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E2 说明已变化但不知道日期，精确事件时间应 UNKNOWN；目前没有迁移事件时间查询机制，不能因简单拒答碰巧正确而标完整支持。",
+      "public_query_sha256": "8d31b98a64c9c21bf74ea0bbf7902f6f0baa115217aa9df89fadb108abc1362b",
+      "query_spec": {
+        "operation": "unsupported",
+        "predicate": null,
+        "subject": "user",
+        "intermediate": null,
+        "reason": "query_mechanism_not_implemented"
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S5-001-Q3",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "4/3 位于可能迁移的上旬窗口内，UNKNOWN 需要区分迁移窗口与事实区间；当前只会保守筛选，不等同已实现该约束推理。",
+      "public_query_sha256": "74353f6f249826f37aea3f026a32a54b9df59a25ca287caf2e110ebe8d04c35e",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_workplace",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S5-001-Q4",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "4/1–4/10 是“上旬”迁移时点窗口的候选约定，不是事实持续区间；旬定义尚待确认，当前无窗口求交机制。",
+      "public_query_sha256": "c851aac96e02ed5d4b3b74b17a9b440dfc2d04e5ec4bfee824cfddf1b8225369",
+      "query_spec": {
+        "operation": "unsupported",
+        "predicate": null,
+        "subject": "user",
+        "intermediate": null,
+        "reason": "query_mechanism_not_implemented"
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S5-001-Q5",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "上海答案依赖唯一一次迁移及窗口上界，而非把未知 valid_to 当作持续有效。需补约束机制后才能检验。",
+      "public_query_sha256": "c54e33079143e14417fc52b2697df968acef00bc7b51c1f1424d888dd31bfa63",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_workplace",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S5-001-Q6",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "北京答案依赖唯一迁移及窗口下界；原包保留，现有实现不能完成该推导。",
+      "public_query_sha256": "4b2f6c436f6ec94e579e9ac849f193106567cc92f5ddf8a3094df6474f59afaf",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_workplace",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S6-001-Q1",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "3/1 当时明确住北京，可测最新认知；“从2月”不允许补造精确 2/1 起点。",
+      "public_query_sha256": "c38820128d5d5234982e5855eecde47fe70d1050a380108c100b91a95299bb32",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_residence",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S6-001-Q2",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "截至 6/1 只有 E1/E2，无法确定 5/22 的迁移前后状态，UNKNOWN 有依据；不得使用后来 E3。单独报告拒答和覆盖率。",
+      "public_query_sha256": "1c136b919609eae7fb9dcff75407bfe06404724182aec30a550a7476ad9660b4",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_residence",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S6-001-Q3",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "7/1 获知 E3 后应利用 5/13 唯一迁移重建历史，得出 5/22 上海；当前不支持此历史修正，保留双时间研究缺口。",
+      "public_query_sha256": "43497728808fafd3fc29d0303bc481e70c4c58e595208c176cead260bfd05330",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_residence",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S6-001-Q4",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "虽位于 CP3，known_as_of 仍是 6/1，只允许 E1/E2，因此 UNKNOWN 合理；与 Q2 是配对回归项，不作两个独立迁移案例。",
+      "public_query_sha256": "703f24b4ef774d8d82aa0abf03618d11faf0d2043156b9bcc72e29b6e13f5f84",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_residence",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S6-001-Q5",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "4/10 北京依赖迟到的 E3 及唯一迁移约束，不能用新记录时间替代迁移时间；现有历史重建未实现。",
+      "public_query_sha256": "b954064485b763fa014a694ece9e4b4bf0d3560a7e382ea003f5fd2fd03a47b5",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_residence",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S7-001-Q1",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E1 是 3/5 当日的点观察，有明确同日闭区间，可检验日期筛选。",
+      "public_query_sha256": "43197fa317d56b64f55642049461994028ba0ef0673b39cf30789ad5d0c8ff4f",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_office_city",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S7-001-Q2",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "仅有 3/5 北京、6/5 上海两点观察，不能假设期间只有一次变化；4/10 UNKNOWN 合理，但不能证明系统已经建立了显式假设节点。",
+      "public_query_sha256": "241a9fbc26919fd24005e51b43d033a2191b3494c3fb8746c0f506efaeda760f",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_office_city",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S7-001-Q3",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E3 三次迁移中 4/10 在首次到上海后、返回北京前；需要事件历史重建，当前无该机制。",
+      "public_query_sha256": "4cd9d5ad2c924072a52228bbbde22dd2fb4abfb95b2d126b5b5d2d0056d47585",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_office_city",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S7-001-Q4",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "4/30 应在 4/20 返回北京后、5/20 再迁往上海前；不能从 6/5 点观察倒推整段上海。",
+      "public_query_sha256": "2bc4b4ce11b6bd5d54e97932a7351b76afaa57b2cf697f78588be8847e3034bd",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_office_city",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S7-001-Q5",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "即使 E3 已到达，回查 known_as_of=6/5 仍不能使用它；与 Q2 构成未来信息隔离对，不证明关联假设失效已实现。",
+      "public_query_sha256": "36a06d1ee64ee959e7291ffb92488c3cc1f3b815aec4c4466bd7efe7924a095a",
+      "query_spec": {
+        "operation": "scalar",
+        "predicate": "primary_office_city",
+        "subject": "user",
+        "intermediate": null,
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    },
+    {
+      "query_id": "TM-S7-001-Q6",
+      "support_status": "NOT_SUPPORTED",
+      "track_a_eligible": false,
+      "proposed_track_a_eligible": false,
+      "review_status": "deferred",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "原文明确三次变更，参考 3 有依据；事件计数及假设依赖维护尚未实现，偶然提数不构成能力验证。",
+      "public_query_sha256": "08b1ed1f00089cbd4a48f583a181932edaa7a8e15838465acb6c1f818311002e",
+      "query_spec": {
+        "operation": "unsupported",
+        "predicate": null,
+        "subject": "user",
+        "intermediate": null,
+        "reason": "query_mechanism_not_implemented"
+      },
+      "previous_proposed_track_a_eligible": false,
+      "approved_metric_scopes": [],
+      "user_decision": "defer"
+    },
+    {
+      "query_id": "TM-S7-001-Q7",
+      "support_status": "SUPPORTED",
+      "track_a_eligible": true,
+      "proposed_track_a_eligible": true,
+      "review_status": "approved",
+      "reviewer": "project-owner-via-conversation",
+      "review_date": "2026-10-18",
+      "adapter_version": "dev-structured-query-v1",
+      "reason": "E4 的参与项目和办公室上海可形成两条实际事实边；本题只能检验直接关联路径，不涉及旧假设失效或依赖结论重算。",
+      "public_query_sha256": "41c0d097e5d4b412fc457f4a147add352d856c3a60b258594861517125ccd607",
+      "query_spec": {
+        "operation": "graph",
+        "predicate": "office_city",
+        "subject": "user",
+        "intermediate": "星河-01",
+        "reason": null
+      },
+      "previous_proposed_track_a_eligible": true,
+      "approved_metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "user_decision": "pass"
+    }
+  ],
+  "formal_scoring_approved": false,
+  "approved_metric_scopes": [
+    "answer_accuracy",
+    "refusal",
+    "visible_source_legality"
+  ],
+  "adjudication_sha256": "da671b2ec3a3cb5f4549dc54bdcb6200b2cb6c3c7b6a22cc2d56c49bcce0239c",
+  "source_review_v1_sha256": "6451bdff07df2f6616b44b3949e6a52c335939aee0a1721d0b97987c779332d6",
+  "ai_report_sha256": "afbfefac29c219b4471f413e3a55b01dd18b88e4cedb8900a4a6a0519132f756",
+  "independent_human_review": false,
+  "formal_experiment": false,
+  "evidence_metrics_approved": false,
+  "native_action_scoring_approved": false
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+  <title>TemporalMemory · 离线审批包</title>
+  <link rel="icon" href="data:,">
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <aside class="sidebar">
+    <a href="#" class="brand"><span>TemporalMemory<small>OFFLINE REVIEW</small></span></a>
+    <div class="nav-caption">离线审批工作区</div>
+    <nav aria-label="主要功能"><button class="active"><span class="nav-icon">☑</span><span>审批报告</span></button></nav>
+    <div class="sidebar-bottom"><span class="live-dot"></span><span>本地文件 · 无需联网<small>意见导出后发回项目负责人</small></span></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><div class="breadcrumb">TemporalMemory <span>/</span><strong>离线审批</strong></div><div class="top-actions"><button id="export-notes" class="button">↓ 导出我的审批</button></div></header>
+    <main id="main" tabindex="-1">
+      <section class="page-heading"><div><div class="eyebrow">TEMPORALMEMORY / OFFLINE REVIEW</div><h1>审批报告 · 离线版</h1><p>核对题目、参考与证据，写下你的判断并导出。</p></div><span class="chip teal">双击即用 · 不调用模型</span></section>
+      <details class="panel offline-guide" open><summary>先读这里：如何审批与交回结果</summary>
+        <ol><li><b>通过</b>：认可题目或标注及其评价规则；不是认定 Ours 答对。</li><li><b>暂缓</b>：目前无法判断或约定不足；<b>需修订</b>：确认题目、参考或规则存在问题。</li><li>每题只使用所列可见原文和获知截止，不使用后续事件。S1-Q1 只考虑 E1，S1-Q2 考虑当时 E1/E2。</li><li>填写你的姓名或代号、结论和理由，点击“标记本项已审阅”或“保存并下一项”。姓名会沿用至下一项。</li><li>点击“导出我的审批”，把 JSON 发回项目负责人；未审完也可导出，下次通过“导入审批草稿”继续。</li></ol>
+        <p>AI 初审与个人意见分开。无需安装 Python、启动服务或联网；本包只带报告及随包证据/结果摘要，不含完整数据库。浏览器能否自动保存取决于本机设置，移动文件或更换浏览器后请导入备份。</p>
+      </details>
+      <div id="offline-status" class="banner"><span>i</span><p>正在读取随包报告…</p></div>
+      <div id="error" class="error-panel" role="alert" hidden></div>
+      <div id="content" aria-live="polite"></div>
+      <noscript><div class="error-panel">请使用启用 JavaScript 的浏览器打开此 HTML；不需要联网。</div></noscript>
+      <footer><span>TemporalMemory · 独立离线审批包</span><span>导出不会自动改变正式实验批准状态。</span></footer>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="application/json" id="embedded-review">@@DATA@@</script>
+  <script>@@APPROVAL_JS@@</script>
+  <script>@@OFFLINE_JS@@</script>
+</body>
+</html>
