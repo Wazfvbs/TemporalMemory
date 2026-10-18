@@ -2,7 +2,7 @@
 
 《基于时序知识图谱与语义推理的 Agent 动态记忆演化系统》
 
-TemporalMemory 是一个面向中文单用户场景的独立研究原型，目标是把对话中的动态事实整理为带时间、来源和版本的记忆，并支持有证据路径的有限图查询。当前已完成 **Phase 0–4：工程初始化、数据与时间契约、动态记忆管理、真实模型接入、时序图谱与有限证据路径**。正式效果评估、API 和 Web 演示尚未实现。
+TemporalMemory 是一个面向中文单用户场景的独立研究原型，目标是把对话中的动态事实整理为带时间、来源和版本的记忆，并支持有证据路径的有限图查询。当前已完成 **Phase 0–4**，开展了 P5 开发诊断，并提供本地审查工作台。当前暂停业务开发，优先审查现有结果；正式效果评估和 Phase 6 服务尚未完成。
 
 需求依据：[docs/PROJECT.md](docs/PROJECT.md)。阶段任务见 [TASKS.md](TASKS.md)，架构边界见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
@@ -59,7 +59,34 @@ Phase 1 提供 `temporal_memory.contracts` 中的严格、不可原地修改的�
 
 ## Phase 5 实验评估
 
-已完成数据审计、能力分析和最小离线评测框架，正式基线与真实模型实验尚未开展。能力矩阵、评分协议、扩展设计、计划、审计结果与复现命令统一见 [docs/PHASE5.md](docs/PHASE5.md)。虚拟环境统一使用 `.venv`。
+已完成数据审计、能力分析和最小离线框架，并实现 B0/B2/Ours/路径时间消融的状态型执行器，开展 7 场景真实 dev 诊断预跑。用户选择暂不批准 Track A；模型截断与校验失败保留统计，正式 validation/test 尚未开展。能力矩阵、审核协议、实际预跑记录与复现命令统一见 [docs/PHASE5.md](docs/PHASE5.md#dev-pilot)。虚拟环境统一使用 `.venv`。
+
+离线结构化回放（不调用模型）：
+
+```powershell
+.\.venv\Scripts\python scripts/run_phase5.py --mode structured --output runs/phase5/my-structured-run
+.\.venv\Scripts\python scripts/score_phase5_run.py --run runs/phase5/my-structured-run
+```
+
+输出目录须为新目录；其中使用显式 Mock embedding，不作为真实 BGE 质量实验。真实入口仅允许有调用上限的 5–10 个 dev 场景，费用未知时不报告金额。
+
+## 审查工作台
+
+```powershell
+.\.venv\Scripts\python scripts/review_phase5.py --open
+```
+
+打开 <http://127.0.0.1:8765/>，默认查看 `live-dev-v2`。可按层次筛选问题线索，逐事件对照原文、抽取、语义关系及写入；查看版本快照、四方案查询、来源图、调用错误和 Token。审查笔记保存在浏览器，可导出 JSON；不代表批准 Track A。
+
+工作台仅读取已有 dev 产物，不调用模型、不改数据库或标准答案。无需额外运行依赖，完整使用指引与观测限制见 [Phase 5 审查说明](docs/PHASE5.md#review)。本地完整轨迹在被 Git 忽略的 `runs/phase5/`；新克隆只有摘要时，需复制已有轨迹才能逐条审查，不会自动补跑。
+
+**审批报告**：打开 [网页审批](http://127.0.0.1:8765/#view=approval)，查看 81 项 AI 初审意见，按对象/建议/进度筛选，逐项修改结论、理由和建议更正内容。输入自动保存浏览器草稿，可导出、重新导入；不改变正式批准。完整报告在 [phase5_ai_review_v1.json](experiments/reports/phase5_ai_review_v1.json)，汇总与操作见 [审批说明](docs/PHASE5.md#approval)。没有本机运行轨迹时仍可阅读报告中的原始证据。
+
+**发给外部评审**：根目录的 [TemporalMemory-Review-v1.zip](TemporalMemory-Review-v1.zip) 约 79 KiB，解压后双击 HTML 即可审批，无需安装、启动服务或联网。也可直接发送 [单文件 HTML](TemporalMemory-Review-v1.html)。请评审者填写姓名/代号，导出审批 JSON 发回；该文件与原审批网页兼容，原 HTML 本身不会携带其填写意见。打包与使用说明见 [离线包](docs/PHASE5.md#offline-package)。
+
+**当前裁定**：用户已采纳全部 AI 建议，保留通过/修订/暂缓，冻结 19 查询的限定答案范围。真实 v2 旧输出离线复评为 B0 14/19，B2/Ours/消融均 11/19，新增模型调用 0；不是正式实验。网页可查看裁定及复评；原 AI 报告和 v1 离线包保留历史状态，详见 [用户裁定](docs/PHASE5.md#ratification)。动作 F1、完整状态指标及付费批量仍未批准。
+
+**V3 评测验收**：已按用户确认的四项规则完成协议旁路与离线回归，新增 54 项人工/Mock 测试，完整 **304 passed**。原答案、预测和 P4 算法保持不变；模态、未知条件、替代充分证据和获知时间分别核验。真实 v2 的 31 条策略执行与原规则一致，但仍有抽取/最终状态错误；19 题答案比例未变。查阅 [协议差异、失败案例与修复预算](docs/PHASE5.md#reliable-v3) 和 [新版诊断报告](experiments/reports/phase5_protocol_v3_regression.json)。本轮模型调用 0，阶段 C 仅为修复计划。
 
 ## 目录
 
@@ -69,8 +96,8 @@ src/temporal_memory/     契约、时间、模型、记忆、SQLite、图谱与�
 configs/                显式模型、谓词与更新策略配置样例
 tests/                   pytest 基础环境和后续业务测试
 data/samples/            仅存放脱敏的小型演示样例
-experiments/             实验方案和可复现实验脚本（后续阶段）
-scripts/                 更新回放、模型验证、图谱回放与只读导出
+experiments/             来源锁、待审旁路标注与开发预跑摘要
+scripts/                 更新回放、模型验证、评估与本地审查入口
 TASKS.md                 分阶段任务与验收标准
 ```
 
