@@ -1,0 +1,15 @@
+{
+  "version": "phase5-dev-pilot-v2-after-63-calls",
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "split": "dev",
+  "scenario_ids": ["TM-S1-001", "TM-S2-001", "TM-S3-001", "TM-S4-001", "TM-S5-001", "TM-S6-001", "TM-S7-001"],
+  "fact_budget": 3,
+  "context_chars": 8000,
+  "max_actual_calls": 137,
+  "max_api_failures": 8,
+  "max_wall_seconds": 1800,
+  "max_attempts": 2,
+  "timeout_seconds": 90,
+  "formal_experiment": false,
+  "price_configuration": null
+}

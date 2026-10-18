@@ -1,0 +1,1263 @@
+{
+  "report_version": "phase5-dev-pilot-report-v1",
+  "date": "2026-10-18",
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "formal_experiment": false,
+  "track_a_approved_count": 0,
+  "track_a_metrics": null,
+  "review_decision": "User explicitly retains development diagnostics; Track A awaits human approval.",
+  "verification": {
+    "pytest_passed": 216,
+    "new_tests": 21,
+    "phase4_integration_checks_passed": 10,
+    "archive_audit_passed": true
+  },
+  "runs": {
+    "structured-v2": {
+      "execution_mode": "structured",
+      "model_ids": {
+        "chat": null,
+        "embedding": "fixture-char-hash-v1"
+      },
+      "max_output_tokens": 1536,
+      "models_have_unverified_revision": false,
+      "selected_scenarios": [
+        "TM-S1-001",
+        "TM-S2-001",
+        "TM-S3-001",
+        "TM-S4-001",
+        "TM-S5-001",
+        "TM-S6-001",
+        "TM-S7-001"
+      ],
+      "selected_queries": 38,
+      "full_dev_queries": 304,
+      "missing_dev_predictions_per_variant": 266,
+      "variants": {
+        "B0": {
+          "selected_accuracy": {
+            "numerator": 16,
+            "denominator": 38,
+            "value": 0.42105263157894735
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 15,
+            "denominator": 20,
+            "value": 0.75
+          },
+          "graph_accuracy": {
+            "numerator": 0,
+            "denominator": 3,
+            "value": 0.0
+          },
+          "execution_status": {
+            "ok": 29,
+            "not_supported": 9
+          },
+          "shared_writes_verified": true
+        },
+        "B2": {
+          "selected_accuracy": {
+            "numerator": 21,
+            "denominator": 38,
+            "value": 0.5526315789473685
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 20,
+            "denominator": 20,
+            "value": 1.0
+          },
+          "graph_accuracy": {
+            "numerator": 3,
+            "denominator": 3,
+            "value": 1.0
+          },
+          "execution_status": {
+            "ok": 29,
+            "not_supported": 9
+          },
+          "shared_writes_verified": true
+        },
+        "Ours": {
+          "selected_accuracy": {
+            "numerator": 21,
+            "denominator": 38,
+            "value": 0.5526315789473685
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 20,
+            "denominator": 20,
+            "value": 1.0
+          },
+          "graph_accuracy": {
+            "numerator": 3,
+            "denominator": 3,
+            "value": 1.0
+          },
+          "execution_status": {
+            "ok": 29,
+            "not_supported": 9
+          },
+          "shared_writes_verified": true
+        },
+        "Ours_no_path_time": {
+          "selected_accuracy": {
+            "numerator": 21,
+            "denominator": 38,
+            "value": 0.5526315789473685
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 20,
+            "denominator": 20,
+            "value": 1.0
+          },
+          "graph_accuracy": {
+            "numerator": 3,
+            "denominator": 3,
+            "value": 1.0
+          },
+          "execution_status": {
+            "ok": 29,
+            "not_supported": 9
+          },
+          "shared_writes_verified": true
+        }
+      },
+      "scenario_execution": {
+        "TM-S1-001": {
+          "candidate_actions_count": 6,
+          "event_errors": {}
+        },
+        "TM-S2-001": {
+          "candidate_actions_count": 5,
+          "event_errors": {}
+        },
+        "TM-S3-001": {
+          "candidate_actions_count": 4,
+          "event_errors": {}
+        },
+        "TM-S4-001": {
+          "candidate_actions_count": 3,
+          "event_errors": {}
+        },
+        "TM-S5-001": {
+          "candidate_actions_count": 3,
+          "event_errors": {}
+        },
+        "TM-S6-001": {
+          "candidate_actions_count": 3,
+          "event_errors": {}
+        },
+        "TM-S7-001": {
+          "candidate_actions_count": 5,
+          "event_errors": {}
+        }
+      },
+      "call_observations": {
+        "actual_calls": 0,
+        "cache_hits": 0,
+        "by_kind": {
+          "chat": {
+            "prompt_tokens": {
+              "known_sum": 0,
+              "observed_calls": 0,
+              "total_calls": 0,
+              "complete": false
+            },
+            "completion_tokens": {
+              "known_sum": 0,
+              "observed_calls": 0,
+              "total_calls": 0,
+              "complete": false
+            },
+            "total_tokens": {
+              "known_sum": 0,
+              "observed_calls": 0,
+              "total_calls": 0,
+              "complete": false
+            },
+            "count": 0,
+            "failures": 0,
+            "p50_latency_ms": null,
+            "p95_latency_ms": null
+          },
+          "embedding": {
+            "prompt_tokens": {
+              "known_sum": 0,
+              "observed_calls": 0,
+              "total_calls": 0,
+              "complete": false
+            },
+            "completion_tokens": {
+              "known_sum": 0,
+              "observed_calls": 0,
+              "total_calls": 0,
+              "complete": false
+            },
+            "total_tokens": {
+              "known_sum": 0,
+              "observed_calls": 0,
+              "total_calls": 0,
+              "complete": false
+            },
+            "count": 0,
+            "failures": 0,
+            "p50_latency_ms": null,
+            "p95_latency_ms": null
+          }
+        },
+        "api_failure_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "total_cost": null,
+        "currency": null,
+        "by_task": {},
+        "full_scale_estimate": {
+          "basis": "1 selected / 20 total scenarios per category; shared extraction/write and exact-vector cache as in this run",
+          "available": false,
+          "scenario_factor": null,
+          "qwen_calls": null,
+          "bge_calls": null,
+          "tokens_by_kind": {
+            "chat": {
+              "prompt_tokens": null,
+              "completion_tokens": null,
+              "total_tokens": null
+            },
+            "embedding": {
+              "prompt_tokens": null,
+              "completion_tokens": null,
+              "total_tokens": null
+            }
+          },
+          "total_cost": null,
+          "budget_exhausted": false,
+          "limits": "Unavailable for a stopped budget run or Mock. Cache reuse, input lengths, unsupported tasks and errors vary; one scenario per category has no reliable statistical interval.",
+          "engineering_request_ceiling": {
+            "basis": "560 events, at most 8 candidates/event, at most 2 chat attempts; 760 queries x 4 variants. An upper bound before budget guards, not an empirical forecast.",
+            "qwen_calls": 10080,
+            "bge_calls": 7520,
+            "qwen_completion_tokens_at_configured_limit": 15482880,
+            "prompt_tokens": null,
+            "money": null
+          }
+        }
+      },
+      "model_validation_attempts_in_available_traces": {
+        "TM-S1-001": {},
+        "TM-S2-001": {},
+        "TM-S3-001": {},
+        "TM-S4-001": {},
+        "TM-S5-001": {},
+        "TM-S6-001": {},
+        "TM-S7-001": {}
+      },
+      "coverage_counts": {
+        "SUPPORTED": 20,
+        "NOT_SUPPORTED": 13,
+        "PARTIAL": 231,
+        "INCOMPATIBLE_PROTOCOL": 40
+      },
+      "capability_coverage": {
+        "numerator": 20,
+        "denominator": 304,
+        "value": null,
+        "reviewed_lower_bound": 0.0
+      },
+      "original_episode_retention_checkpoint_pairs": {
+        "numerator": 63,
+        "denominator": 70,
+        "value": 0.9
+      },
+      "protected_state_diagnostics": {
+        "annotation_status": "engineering_review_not_independent_human_review",
+        "scope": "14 engineering-annotated protected dev assertion fragments; not full dataset state gold",
+        "actual_wrong_overwrite_provisional": {
+          "numerator": 0,
+          "denominator": 14,
+          "value": 0.0
+        },
+        "unmaterialized_assertions": 0,
+        "snapshot_correctness_provisional": {
+          "numerator": 14,
+          "denominator": 14,
+          "value": 1.0
+        },
+        "original_assertion_revision_retention": {
+          "numerator": 14,
+          "denominator": 14,
+          "value": 1.0
+        },
+        "native_revision_count_completeness": {
+          "numerator": 14,
+          "denominator": 14,
+          "value": 1.0
+        },
+        "source_link_completeness_provisional": {
+          "numerator": 19,
+          "denominator": 19,
+          "value": 1.0
+        },
+        "note": "Measured stored state, not an action-based overwrite proxy. Missing extraction and missed updates are reported separately; labels await human review."
+      },
+      "native_action_macro_f1": null,
+      "path_diagnostics": {
+        "returned_paths": 3,
+        "temporal_states": {
+          "uncertain": 3
+        },
+        "connected": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0
+        },
+        "definitely_temporally_invalid": {
+          "numerator": 0,
+          "denominator": 3,
+          "value": 0.0
+        },
+        "proven_temporally_certain": {
+          "numerator": 0,
+          "denominator": 3,
+          "value": 0.0
+        },
+        "note": "Unknown boundaries stay uncertain. Connectivity does not establish independently annotated path sufficiency."
+      },
+      "input_evidence_budget": {
+        "facts": 3,
+        "json_context_characters": 8000
+      },
+      "cached_vector_input_hits": 0,
+      "cached_chat_requests": 0,
+      "artifact_sha256": {
+        "B0.jsonl": "31733bd2a08a4c7ccf0adf937859150d0f71bc30abb8167863f75011fb057de5",
+        "B2.jsonl": "f0e26f342fcdd8138a3fa38c492fb1ca435472fa4dd9563d27fca251bbda3b15",
+        "configuration.json": "08a9f1239400d388ffa1cb28f4e877486e810dffe3ee9fc1a439f70ff51221a4",
+        "Ours.jsonl": "cca595921784b8b78a6fb61f2e6a1ea6a4dad62d978ce5914c13a743e16267ba",
+        "Ours_no_path_time.jsonl": "4734eb8244c2c645f614afa6d09684c50a265395fb3482f4da3066fa4aa0cae5",
+        "scoring_configuration.json": "ce6bf4a32771cbc7a028d834af1d011d2c63b16b2e18b5df216b810945e22420",
+        "scoring_source_snapshot.zip": "722b48b3c27a011c6d2e5d80e17e6fb7b5a65e32e946036b6ee7ff0c321e10b2",
+        "source_snapshot.zip": "79df1196542b85e23d408594d7b9cb00ce8b41bb39a9441d5ab3304935dec86b"
+      },
+      "local_run_directory": "runs/phase5/structured-v2"
+    },
+    "live-dev-v1": {
+      "execution_mode": "live",
+      "model_ids": {
+        "chat": "Qwen/Qwen3.5-35B-A3B",
+        "embedding": "BAAI/bge-m3"
+      },
+      "max_output_tokens": 1024,
+      "models_have_unverified_revision": true,
+      "selected_scenarios": [
+        "TM-S1-001",
+        "TM-S2-001",
+        "TM-S3-001",
+        "TM-S4-001",
+        "TM-S5-001",
+        "TM-S6-001",
+        "TM-S7-001"
+      ],
+      "selected_queries": 38,
+      "full_dev_queries": 304,
+      "missing_dev_predictions_per_variant": 266,
+      "variants": {
+        "B0": {
+          "selected_accuracy": {
+            "numerator": 6,
+            "denominator": 38,
+            "value": 0.15789473684210525
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 6,
+            "denominator": 20,
+            "value": 0.3
+          },
+          "graph_accuracy": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          },
+          "execution_status": {
+            "ok": 13,
+            "not_supported": 9,
+            "parse_error": 1,
+            "system_error": 15
+          },
+          "shared_writes_verified": true
+        },
+        "B2": {
+          "selected_accuracy": {
+            "numerator": 3,
+            "denominator": 38,
+            "value": 0.07894736842105263
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 3,
+            "denominator": 20,
+            "value": 0.15
+          },
+          "graph_accuracy": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          },
+          "execution_status": {
+            "ok": 12,
+            "not_supported": 9,
+            "parse_error": 2,
+            "system_error": 15
+          },
+          "shared_writes_verified": true
+        },
+        "Ours": {
+          "selected_accuracy": {
+            "numerator": 3,
+            "denominator": 38,
+            "value": 0.07894736842105263
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 3,
+            "denominator": 20,
+            "value": 0.15
+          },
+          "graph_accuracy": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          },
+          "execution_status": {
+            "ok": 12,
+            "not_supported": 9,
+            "parse_error": 2,
+            "system_error": 15
+          },
+          "shared_writes_verified": true
+        },
+        "Ours_no_path_time": {
+          "selected_accuracy": {
+            "numerator": 3,
+            "denominator": 38,
+            "value": 0.07894736842105263
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 3,
+            "denominator": 20,
+            "value": 0.15
+          },
+          "graph_accuracy": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          },
+          "execution_status": {
+            "ok": 12,
+            "not_supported": 9,
+            "parse_error": 2,
+            "system_error": 15
+          },
+          "shared_writes_verified": true
+        }
+      },
+      "scenario_execution": {
+        "TM-S1-001": {
+          "candidate_actions_count": 6,
+          "event_errors": {}
+        },
+        "TM-S2-001": {
+          "candidate_actions_count": 3,
+          "event_errors": {
+            "ungrounded_memory": 1
+          }
+        },
+        "TM-S3-001": {
+          "candidate_actions_count": 3,
+          "event_errors": {
+            "incomplete_completion": 1
+          }
+        },
+        "TM-S4-001": {
+          "candidate_actions_count": 2,
+          "event_errors": {
+            "incomplete_completion": 1,
+            "pilot_budget_exhausted": 1
+          }
+        },
+        "TM-S5-001": {
+          "candidate_actions_count": 0,
+          "event_errors": {
+            "pilot_budget_exhausted": 4
+          }
+        },
+        "TM-S6-001": {
+          "candidate_actions_count": 0,
+          "event_errors": {
+            "pilot_budget_exhausted": 4
+          }
+        },
+        "TM-S7-001": {
+          "candidate_actions_count": 0,
+          "event_errors": {
+            "pilot_budget_exhausted": 4
+          }
+        }
+      },
+      "call_observations": {
+        "actual_calls": 63,
+        "cache_hits": 0,
+        "by_kind": {
+          "chat": {
+            "prompt_tokens": {
+              "known_sum": 35405,
+              "observed_calls": 40,
+              "total_calls": 40,
+              "complete": true
+            },
+            "completion_tokens": {
+              "known_sum": 12269,
+              "observed_calls": 40,
+              "total_calls": 40,
+              "complete": true
+            },
+            "total_tokens": {
+              "known_sum": 47674,
+              "observed_calls": 40,
+              "total_calls": 40,
+              "complete": true
+            },
+            "count": 40,
+            "failures": 8,
+            "p50_latency_ms": 3691.6536999997334,
+            "p95_latency_ms": 19102.723900001365
+          },
+          "embedding": {
+            "prompt_tokens": {
+              "known_sum": 4104,
+              "observed_calls": 23,
+              "total_calls": 23,
+              "complete": true
+            },
+            "completion_tokens": {
+              "known_sum": 0,
+              "observed_calls": 23,
+              "total_calls": 23,
+              "complete": true
+            },
+            "total_tokens": {
+              "known_sum": 4104,
+              "observed_calls": 23,
+              "total_calls": 23,
+              "complete": true
+            },
+            "count": 23,
+            "failures": 0,
+            "p50_latency_ms": 381.5658999992593,
+            "p95_latency_ms": 1358.8901999992231
+          }
+        },
+        "api_failure_rate": {
+          "numerator": 0,
+          "denominator": 63,
+          "value": 0.0
+        },
+        "total_cost": null,
+        "currency": null,
+        "by_task": {
+          "extraction": {
+            "attempts": 19,
+            "errors": {
+              "incomplete_completion": 1
+            },
+            "prompt_tokens_known_sum": 19036,
+            "completion_tokens_known_sum": 3594,
+            "total_tokens_known_sum": 22630,
+            "p50_latency_ms": 3663.4955999998056,
+            "p95_latency_ms": 23846.103399999265
+          },
+          "relations": {
+            "attempts": 21,
+            "errors": {
+              "incomplete_completion": 7
+            },
+            "prompt_tokens_known_sum": 16369,
+            "completion_tokens_known_sum": 8675,
+            "total_tokens_known_sum": 25044,
+            "p50_latency_ms": 4909.114799998861,
+            "p95_latency_ms": 19102.723900001365
+          },
+          "query_retrieval:B0": {
+            "attempts": 13,
+            "errors": {},
+            "prompt_tokens_known_sum": 3359,
+            "completion_tokens_known_sum": 0,
+            "total_tokens_known_sum": 3359,
+            "p50_latency_ms": 418.27809999995225,
+            "p95_latency_ms": 1452.4324000012712
+          },
+          "write_retrieval": {
+            "attempts": 8,
+            "errors": {},
+            "prompt_tokens_known_sum": 253,
+            "completion_tokens_known_sum": 0,
+            "total_tokens_known_sum": 253,
+            "p50_latency_ms": 379.6390000006795,
+            "p95_latency_ms": 1358.8901999992231
+          },
+          "query_retrieval:B2": {
+            "attempts": 2,
+            "errors": {},
+            "prompt_tokens_known_sum": 492,
+            "completion_tokens_known_sum": 0,
+            "total_tokens_known_sum": 492,
+            "p50_latency_ms": 339.3625000007887,
+            "p95_latency_ms": 358.7810000008176
+          }
+        },
+        "full_scale_estimate": {
+          "basis": "1 selected / 20 total scenarios per category; shared extraction/write and exact-vector cache as in this run",
+          "available": false,
+          "scenario_factor": null,
+          "qwen_calls": null,
+          "bge_calls": null,
+          "tokens_by_kind": {
+            "chat": {
+              "prompt_tokens": null,
+              "completion_tokens": null,
+              "total_tokens": null
+            },
+            "embedding": {
+              "prompt_tokens": null,
+              "completion_tokens": null,
+              "total_tokens": null
+            }
+          },
+          "total_cost": null,
+          "budget_exhausted": true,
+          "limits": "Unavailable for a stopped budget run or Mock. Cache reuse, input lengths, unsupported tasks and errors vary; one scenario per category has no reliable statistical interval.",
+          "engineering_request_ceiling": {
+            "basis": "560 events, at most 8 candidates/event, at most 2 chat attempts; 760 queries x 4 variants. An upper bound before budget guards, not an empirical forecast.",
+            "qwen_calls": 10080,
+            "bge_calls": 7520,
+            "qwen_completion_tokens_at_configured_limit": 10321920,
+            "prompt_tokens": null,
+            "money": null
+          }
+        }
+      },
+      "model_validation_attempts_in_available_traces": {
+        "TM-S1-001": {
+          "valid": 10,
+          "incomplete_completion": 2
+        },
+        "TM-S2-001": {
+          "valid": 6,
+          "ungrounded_memory": 2
+        },
+        "TM-S3-001": {
+          "valid": 7,
+          "incomplete_completion": 2
+        },
+        "TM-S4-001": {
+          "valid": 6,
+          "incomplete_completion": 4,
+          "unconfigured_subject_or_predicate": 1,
+          "pilot_budget_exhausted": 1
+        },
+        "TM-S5-001": {
+          "pilot_budget_exhausted": 4
+        },
+        "TM-S6-001": {
+          "pilot_budget_exhausted": 4
+        },
+        "TM-S7-001": {
+          "pilot_budget_exhausted": 4
+        }
+      },
+      "coverage_counts": {
+        "SUPPORTED": 20,
+        "NOT_SUPPORTED": 13,
+        "PARTIAL": 231,
+        "INCOMPATIBLE_PROTOCOL": 40
+      },
+      "capability_coverage": {
+        "numerator": 20,
+        "denominator": 304,
+        "value": null,
+        "reviewed_lower_bound": 0.0
+      },
+      "original_episode_retention_checkpoint_pairs": {
+        "numerator": 34,
+        "denominator": 70,
+        "value": 0.4857142857142857
+      },
+      "protected_state_diagnostics": {
+        "annotation_status": "engineering_review_not_independent_human_review",
+        "scope": "14 engineering-annotated protected dev assertion fragments; not full dataset state gold",
+        "actual_wrong_overwrite_provisional": {
+          "numerator": 0,
+          "denominator": 14,
+          "value": 0.0
+        },
+        "unmaterialized_assertions": 6,
+        "snapshot_correctness_provisional": {
+          "numerator": 5,
+          "denominator": 14,
+          "value": 0.35714285714285715
+        },
+        "original_assertion_revision_retention": {
+          "numerator": 8,
+          "denominator": 14,
+          "value": 0.5714285714285714
+        },
+        "native_revision_count_completeness": {
+          "numerator": 5,
+          "denominator": 14,
+          "value": 0.35714285714285715
+        },
+        "source_link_completeness_provisional": {
+          "numerator": 13,
+          "denominator": 19,
+          "value": 0.6842105263157895
+        },
+        "note": "Measured stored state, not an action-based overwrite proxy. Missing extraction and missed updates are reported separately; labels await human review."
+      },
+      "native_action_macro_f1": null,
+      "path_diagnostics": {
+        "returned_paths": 1,
+        "temporal_states": {
+          "uncertain": 1
+        },
+        "connected": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        },
+        "definitely_temporally_invalid": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "proven_temporally_certain": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "note": "Unknown boundaries stay uncertain. Connectivity does not establish independently annotated path sufficiency."
+      },
+      "input_evidence_budget": {
+        "facts": 3,
+        "json_context_characters": 8000
+      },
+      "cached_vector_input_hits": 76,
+      "cached_chat_requests": 0,
+      "artifact_sha256": {
+        "B0.jsonl": "b420b86beef112e573af53fb4b45ea839544dcde31680924e322db5cd25e3dea",
+        "B2.jsonl": "133c9231235779e6bb08d71879c1ed31639de41304c0dfd6fea4026d4187929b",
+        "calls.jsonl": "3a63f5004e63ecdd18435cf3f8230582e0c04864d4e7e916a325a19b010a0ef3",
+        "configuration.json": "f10819430e8cc13f96c5dff63dcfb3792f5ae5aa27096861fc94d58da37dc11a",
+        "Ours.jsonl": "14a248b06c2a49abd5df01bf3db8a794b1ef119cd53ee529351123ee150273aa",
+        "Ours_no_path_time.jsonl": "6cfd15ff79397521f014d8eb9be972e6a378e104ea9c41184478a246cb1a4d74",
+        "scoring_configuration.json": "ce6bf4a32771cbc7a028d834af1d011d2c63b16b2e18b5df216b810945e22420",
+        "scoring_source_snapshot.zip": "722b48b3c27a011c6d2e5d80e17e6fb7b5a65e32e946036b6ee7ff0c321e10b2",
+        "source_snapshot.zip": "7c7f88aaca511f590bb17de8801c78c26cdd81879433ed7577ed1ca91875bfc4"
+      },
+      "local_run_directory": "runs/phase5/live-dev-v1"
+    },
+    "live-dev-v2": {
+      "execution_mode": "live",
+      "model_ids": {
+        "chat": "Qwen/Qwen3.5-35B-A3B",
+        "embedding": "BAAI/bge-m3"
+      },
+      "max_output_tokens": 2048,
+      "models_have_unverified_revision": true,
+      "selected_scenarios": [
+        "TM-S1-001",
+        "TM-S2-001",
+        "TM-S3-001",
+        "TM-S4-001",
+        "TM-S5-001",
+        "TM-S6-001",
+        "TM-S7-001"
+      ],
+      "selected_queries": 38,
+      "full_dev_queries": 304,
+      "missing_dev_predictions_per_variant": 266,
+      "variants": {
+        "B0": {
+          "selected_accuracy": {
+            "numerator": 15,
+            "denominator": 38,
+            "value": 0.39473684210526316
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 14,
+            "denominator": 20,
+            "value": 0.7
+          },
+          "graph_accuracy": {
+            "numerator": 2,
+            "denominator": 3,
+            "value": 0.6666666666666666
+          },
+          "execution_status": {
+            "ok": 28,
+            "not_supported": 9,
+            "parse_error": 1
+          },
+          "shared_writes_verified": true
+        },
+        "B2": {
+          "selected_accuracy": {
+            "numerator": 12,
+            "denominator": 38,
+            "value": 0.3157894736842105
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 11,
+            "denominator": 20,
+            "value": 0.55
+          },
+          "graph_accuracy": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          },
+          "execution_status": {
+            "ok": 25,
+            "not_supported": 9,
+            "parse_error": 4
+          },
+          "shared_writes_verified": true
+        },
+        "Ours": {
+          "selected_accuracy": {
+            "numerator": 12,
+            "denominator": 38,
+            "value": 0.3157894736842105
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 11,
+            "denominator": 20,
+            "value": 0.55
+          },
+          "graph_accuracy": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          },
+          "execution_status": {
+            "ok": 25,
+            "not_supported": 9,
+            "parse_error": 4
+          },
+          "shared_writes_verified": true
+        },
+        "Ours_no_path_time": {
+          "selected_accuracy": {
+            "numerator": 12,
+            "denominator": 38,
+            "value": 0.3157894736842105
+          },
+          "proposed_compatible_accuracy": {
+            "numerator": 11,
+            "denominator": 20,
+            "value": 0.55
+          },
+          "graph_accuracy": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          },
+          "execution_status": {
+            "ok": 25,
+            "not_supported": 9,
+            "parse_error": 4
+          },
+          "shared_writes_verified": true
+        }
+      },
+      "scenario_execution": {
+        "TM-S1-001": {
+          "candidate_actions_count": 6,
+          "event_errors": {}
+        },
+        "TM-S2-001": {
+          "candidate_actions_count": 3,
+          "event_errors": {
+            "ungrounded_memory": 1
+          }
+        },
+        "TM-S3-001": {
+          "candidate_actions_count": 3,
+          "event_errors": {
+            "incomplete_completion": 1
+          }
+        },
+        "TM-S4-001": {
+          "candidate_actions_count": 5,
+          "event_errors": {}
+        },
+        "TM-S5-001": {
+          "candidate_actions_count": 5,
+          "event_errors": {}
+        },
+        "TM-S6-001": {
+          "candidate_actions_count": 4,
+          "event_errors": {}
+        },
+        "TM-S7-001": {
+          "candidate_actions_count": 5,
+          "event_errors": {
+            "ungrounded_intent_evidence": 1
+          }
+        }
+      },
+      "call_observations": {
+        "actual_calls": 121,
+        "cache_hits": 0,
+        "by_kind": {
+          "chat": {
+            "prompt_tokens": {
+              "known_sum": 67964,
+              "observed_calls": 74,
+              "total_calls": 75,
+              "complete": false
+            },
+            "completion_tokens": {
+              "known_sum": 21997,
+              "observed_calls": 74,
+              "total_calls": 75,
+              "complete": false
+            },
+            "total_tokens": {
+              "known_sum": 89961,
+              "observed_calls": 74,
+              "total_calls": 75,
+              "complete": false
+            },
+            "count": 75,
+            "failures": 7,
+            "p50_latency_ms": 4185.920100000658,
+            "p95_latency_ms": 55443.33089999964
+          },
+          "embedding": {
+            "prompt_tokens": {
+              "known_sum": 8206,
+              "observed_calls": 46,
+              "total_calls": 46,
+              "complete": true
+            },
+            "completion_tokens": {
+              "known_sum": 0,
+              "observed_calls": 46,
+              "total_calls": 46,
+              "complete": true
+            },
+            "total_tokens": {
+              "known_sum": 8206,
+              "observed_calls": 46,
+              "total_calls": 46,
+              "complete": true
+            },
+            "count": 46,
+            "failures": 0,
+            "p50_latency_ms": 375.503999999637,
+            "p95_latency_ms": 1399.6851000010793
+          }
+        },
+        "api_failure_rate": {
+          "numerator": 1,
+          "denominator": 121,
+          "value": 0.008264462809917356
+        },
+        "total_cost": null,
+        "currency": null,
+        "by_task": {
+          "extraction": {
+            "attempts": 35,
+            "errors": {},
+            "prompt_tokens_known_sum": 35120,
+            "completion_tokens_known_sum": 5428,
+            "total_tokens_known_sum": 40548,
+            "p50_latency_ms": 4058.6746000008134,
+            "p95_latency_ms": 12944.027100000312
+          },
+          "relations": {
+            "attempts": 40,
+            "errors": {
+              "incomplete_completion": 6,
+              "transport_error": 1
+            },
+            "prompt_tokens_known_sum": 32844,
+            "completion_tokens_known_sum": 16569,
+            "total_tokens_known_sum": 49413,
+            "p50_latency_ms": 4431.556400000773,
+            "p95_latency_ms": 66157.0001
+          },
+          "query_retrieval:B0": {
+            "attempts": 28,
+            "errors": {},
+            "prompt_tokens_known_sum": 7214,
+            "completion_tokens_known_sum": 0,
+            "total_tokens_known_sum": 7214,
+            "p50_latency_ms": 386.0690000001341,
+            "p95_latency_ms": 1580.3136999984417
+          },
+          "write_retrieval": {
+            "attempts": 16,
+            "errors": {},
+            "prompt_tokens_known_sum": 500,
+            "completion_tokens_known_sum": 0,
+            "total_tokens_known_sum": 500,
+            "p50_latency_ms": 353.5676000010426,
+            "p95_latency_ms": 418.5072999989643
+          },
+          "query_retrieval:B2": {
+            "attempts": 2,
+            "errors": {},
+            "prompt_tokens_known_sum": 492,
+            "completion_tokens_known_sum": 0,
+            "total_tokens_known_sum": 492,
+            "p50_latency_ms": 324.1278000004968,
+            "p95_latency_ms": 346.9115999996575
+          }
+        },
+        "full_scale_estimate": {
+          "basis": "1 selected / 20 total scenarios per category; shared extraction/write and exact-vector cache as in this run",
+          "available": true,
+          "scenario_factor": 20,
+          "qwen_calls": 1500,
+          "bge_calls": 920,
+          "tokens_by_kind": {
+            "chat": {
+              "prompt_tokens": null,
+              "completion_tokens": null,
+              "total_tokens": null
+            },
+            "embedding": {
+              "prompt_tokens": 164120,
+              "completion_tokens": 0,
+              "total_tokens": 164120
+            }
+          },
+          "total_cost": null,
+          "budget_exhausted": false,
+          "limits": "Unavailable for a stopped budget run or Mock. Cache reuse, input lengths, unsupported tasks and errors vary; one scenario per category has no reliable statistical interval.",
+          "engineering_request_ceiling": {
+            "basis": "560 events, at most 8 candidates/event, at most 2 chat attempts; 760 queries x 4 variants. An upper bound before budget guards, not an empirical forecast.",
+            "qwen_calls": 10080,
+            "bge_calls": 7520,
+            "qwen_completion_tokens_at_configured_limit": 20643840,
+            "prompt_tokens": null,
+            "money": null
+          }
+        }
+      },
+      "model_validation_attempts_in_available_traces": {
+        "TM-S1-001": {
+          "valid": 10,
+          "incomplete_completion": 2
+        },
+        "TM-S2-001": {
+          "valid": 6,
+          "unconfigured_subject_or_predicate": 1,
+          "ungrounded_memory": 1
+        },
+        "TM-S3-001": {
+          "valid": 7,
+          "ungrounded_memory": 1,
+          "incomplete_completion": 2
+        },
+        "TM-S4-001": {
+          "valid": 9,
+          "ungrounded_memory": 1,
+          "incomplete_completion": 2,
+          "unconfigured_subject_or_predicate": 2
+        },
+        "TM-S5-001": {
+          "valid": 9
+        },
+        "TM-S6-001": {
+          "valid": 8
+        },
+        "TM-S7-001": {
+          "valid": 9,
+          "ungrounded_memory": 2,
+          "ungrounded_intent_evidence": 2,
+          "transport_error": 1
+        }
+      },
+      "coverage_counts": {
+        "SUPPORTED": 20,
+        "NOT_SUPPORTED": 13,
+        "PARTIAL": 231,
+        "INCOMPATIBLE_PROTOCOL": 40
+      },
+      "capability_coverage": {
+        "numerator": 20,
+        "denominator": 304,
+        "value": null,
+        "reviewed_lower_bound": 0.0
+      },
+      "original_episode_retention_checkpoint_pairs": {
+        "numerator": 66,
+        "denominator": 70,
+        "value": 0.9428571428571428
+      },
+      "protected_state_diagnostics": {
+        "annotation_status": "engineering_review_not_independent_human_review",
+        "scope": "14 engineering-annotated protected dev assertion fragments; not full dataset state gold",
+        "actual_wrong_overwrite_provisional": {
+          "numerator": 0,
+          "denominator": 14,
+          "value": 0.0
+        },
+        "unmaterialized_assertions": 6,
+        "snapshot_correctness_provisional": {
+          "numerator": 5,
+          "denominator": 14,
+          "value": 0.35714285714285715
+        },
+        "original_assertion_revision_retention": {
+          "numerator": 8,
+          "denominator": 14,
+          "value": 0.5714285714285714
+        },
+        "native_revision_count_completeness": {
+          "numerator": 5,
+          "denominator": 14,
+          "value": 0.35714285714285715
+        },
+        "source_link_completeness_provisional": {
+          "numerator": 13,
+          "denominator": 19,
+          "value": 0.6842105263157895
+        },
+        "note": "Measured stored state, not an action-based overwrite proxy. Missing extraction and missed updates are reported separately; labels await human review."
+      },
+      "native_action_macro_f1": null,
+      "path_diagnostics": {
+        "returned_paths": 1,
+        "temporal_states": {
+          "uncertain": 1
+        },
+        "connected": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        },
+        "definitely_temporally_invalid": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "proven_temporally_certain": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "note": "Unknown boundaries stay uncertain. Connectivity does not establish independently annotated path sufficiency."
+      },
+      "input_evidence_budget": {
+        "facts": 3,
+        "json_context_characters": 8000
+      },
+      "cached_vector_input_hits": 172,
+      "cached_chat_requests": 0,
+      "artifact_sha256": {
+        "B0.jsonl": "d37eba68785798e776f64731f6c748090c38a3c1a81b875dc45345283e81840a",
+        "B2.jsonl": "f8760a90f904b2cffac2662928289653dd17e237301f4262be7b5ecc1280d733",
+        "calls.jsonl": "d83a30c75dcf52a783dc7c63e852c897c9818c1f3b518ceacfc7c9df7f9ab47d",
+        "configuration.json": "648176682ee0b17219b597cc64e88872076902a58d7c5b1b9d7b282dbe593636",
+        "Ours.jsonl": "5040fe04684b2fd200cd4dd12ebfc8344e1c5e42fefd642b258347bcbcb77478",
+        "Ours_no_path_time.jsonl": "9350fa3a903b944ff88c5906d16a04566b84a4999e05b2a15c686a0fb57ed3d4",
+        "scoring_configuration.json": "ce6bf4a32771cbc7a028d834af1d011d2c63b16b2e18b5df216b810945e22420",
+        "scoring_source_snapshot.zip": "722b48b3c27a011c6d2e5d80e17e6fb7b5a65e32e946036b6ee7ff0c321e10b2",
+        "source_snapshot.zip": "be4477c4ecfc5b9d053f80771d48a0f8f351b671c6b382d3db811e95ec8fdaaf"
+      },
+      "local_run_directory": "runs/phase5/live-dev-v2"
+    }
+  },
+  "combined_actual_call_observations": {
+    "actual_calls": 184,
+    "cache_hits": 0,
+    "by_kind": {
+      "chat": {
+        "prompt_tokens": {
+          "known_sum": 103369,
+          "observed_calls": 114,
+          "total_calls": 115,
+          "complete": false
+        },
+        "completion_tokens": {
+          "known_sum": 34266,
+          "observed_calls": 114,
+          "total_calls": 115,
+          "complete": false
+        },
+        "total_tokens": {
+          "known_sum": 137635,
+          "observed_calls": 114,
+          "total_calls": 115,
+          "complete": false
+        },
+        "count": 115,
+        "failures": 15,
+        "p50_latency_ms": 4058.6746000008134,
+        "p95_latency_ms": 45973.745999999664
+      },
+      "embedding": {
+        "prompt_tokens": {
+          "known_sum": 12310,
+          "observed_calls": 69,
+          "total_calls": 69,
+          "complete": true
+        },
+        "completion_tokens": {
+          "known_sum": 0,
+          "observed_calls": 69,
+          "total_calls": 69,
+          "complete": true
+        },
+        "total_tokens": {
+          "known_sum": 12310,
+          "observed_calls": 69,
+          "total_calls": 69,
+          "complete": true
+        },
+        "count": 69,
+        "failures": 0,
+        "p50_latency_ms": 379.19890000011947,
+        "p95_latency_ms": 1399.6851000010793
+      }
+    },
+    "api_failure_rate": {
+      "numerator": 1,
+      "denominator": 184,
+      "value": 0.005434782608695652
+    },
+    "total_cost": null,
+    "currency": null
+  },
+  "main_findings": [
+    "Second live run: B0 15/38 versus B2/Ours/ablation 12/38; no graph improvement demonstrated.",
+    "Compatibility proposal: 20/38 query units; no approved main experiment. Raw full-dev denominators retain 266 unrun predictions per variant.",
+    "S1 independent Go preference classified complementary then CONFIRM; S2 factual office-city change extracted as current_plan, blocking replacement.",
+    "Output truncation, grounding rejection, transport failure and semantic CONFIRM are separate.",
+    "Ours returned one connected path with unknown date bounds; this is not proof of date validity or an ablation effect.",
+    "Zero measured destructive overwrites among 14 engineering state units accompanies 6 unmaterialized units and only 5/14 correct snapshots; not overall success."
+  ],
+  "limitations": [
+    "Synthetic, programmatically labelled dev diagnostic set; no independent benchmark claims.",
+    "Manual structured replay uses Mock character hashing, not BGE; its scores only diagnose the framework.",
+    "Native action modality and ADD/COEXIST context require human review; F1 remains null.",
+    "Queries use a bounded rule parser and deterministic composition, not free-form LLM question answering.",
+    "Model revision is unverified; one Qwen transport failure lacks usage; observed token totals are lower bounds.",
+    "Unknown monetary prices/actual bill; total cost remains null.",
+    "Shared-cache marginal query latency cannot compare independent cold baseline runtime.",
+    "No validation/test paid runs, core memory semantic changes, training or model downloads."
+  ]
+}

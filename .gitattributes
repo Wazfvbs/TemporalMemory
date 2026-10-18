@@ -1,3 +1,20 @@
 # Preserve audited dataset bytes across platforms and core.autocrlf settings.
 /data/TemporalMemory-Eval-v0.1.0.zip binary
 /data/TemporalMemory-Eval-v0.1.0/** -text
+
+# Preserve byte hashes of frozen evaluation annotations, reports and bundles.
+/experiments/annotations/** -text
+/experiments/reports/** -text
+/experiments/data/source_lock.json -text
+/configs/phase5*.json -text
+/TemporalMemory-Review-v1.html -text
+/TemporalMemory-Review-v1.zip binary
+
+# Frozen source hashes use these existing working-tree line endings.
+/src/temporal_memory/memory/policy.py text eol=lf
+/src/temporal_memory/memory/manager.py text eol=crlf
+/src/temporal_memory/evaluation/protocol.py text eol=lf
+/src/temporal_memory/evaluation/state_scoring.py text eol=lf
+/src/temporal_memory/evaluation/scoring.py text eol=lf
+/src/temporal_memory/evaluation/reliable.py text eol=lf
+/src/temporal_memory/evaluation/reliable_regression.py text eol=lf

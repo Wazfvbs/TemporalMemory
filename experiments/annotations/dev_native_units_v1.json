@@ -1,0 +1,532 @@
+{
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "protocol_version": "phase5-stateful-dev-v1",
+  "review_status": "engineering_review_not_independent_human_review",
+  "review_date": "2026-10-18",
+  "unit": "candidate_fact",
+  "units": [
+    {
+      "unit_id": "TM-S1-001-E1:candidate-0",
+      "event_id": "TM-S1-001-E1",
+      "signature": {
+        "subject": "user",
+        "predicate": "likes_language",
+        "object": "Python",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S1-001-E2:candidate-0",
+      "event_id": "TM-S1-001-E2",
+      "signature": {
+        "subject": "user",
+        "predicate": "likes_language",
+        "object": "Go",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "COEXIST",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S1-001-E2:candidate-1",
+      "event_id": "TM-S1-001-E2",
+      "signature": {
+        "subject": "user",
+        "predicate": "likes_language",
+        "object": "Python",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "MERGE",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S1-001-E3:candidate-0",
+      "event_id": "TM-S1-001-E3",
+      "signature": {
+        "subject": "user",
+        "predicate": "likes_language",
+        "object": "Python",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "MERGE",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S1-001-E4:candidate-0",
+      "event_id": "TM-S1-001-E4",
+      "signature": {
+        "subject": "user",
+        "predicate": "participates_in",
+        "object": "星河-01",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S1-001-E4:candidate-1",
+      "event_id": "TM-S1-001-E4",
+      "signature": {
+        "subject": "星河-01",
+        "predicate": "uses_language",
+        "object": "Go",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S2-001-E1:candidate-0",
+      "event_id": "TM-S2-001-E1",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_office_city",
+        "object": "北京",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": "2026-01-01",
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S2-001-E2:candidate-0",
+      "event_id": "TM-S2-001-E2",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_office_city",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": "2026-05-10",
+        "end_expression": null
+      },
+      "expected_native_action": "SUPERSEDE",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S2-001-E3:candidate-0",
+      "event_id": "TM-S2-001-E3",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_office_city",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "CONFIRM",
+      "reason": "Same value at a new observation does not make its unknown effective start equal to the earlier known start.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S2-001-E4:candidate-0",
+      "event_id": "TM-S2-001-E4",
+      "signature": {
+        "subject": "星河-01",
+        "predicate": "office_city",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S2-001-E4:candidate-1",
+      "event_id": "TM-S2-001-E4",
+      "signature": {
+        "subject": "user",
+        "predicate": "participates_in",
+        "object": "星河-01",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S3-001-E1:candidate-0",
+      "event_id": "TM-S3-001-E1",
+      "signature": {
+        "subject": "user",
+        "predicate": "certificate_award_year",
+        "object": "2023",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S3-001-E2:candidate-0",
+      "event_id": "TM-S3-001-E2",
+      "signature": {
+        "subject": "user",
+        "predicate": "certificate_award_year",
+        "object": "2023",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "MERGE",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S3-001-E3:candidate-0",
+      "event_id": "TM-S3-001-E3",
+      "signature": {
+        "subject": "user",
+        "predicate": "certificate_award_year",
+        "object": "2024",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "CONFIRM",
+      "reason": "Historical correction requires confirmation; not a newly effective SUPERSEDE.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S3-001-E4:candidate-0",
+      "event_id": "TM-S3-001-E4",
+      "signature": {
+        "subject": "user",
+        "predicate": "training_plan",
+        "object": "星河-01",
+        "modality": "current_plan",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S4-001-E1:candidate-0",
+      "event_id": "TM-S4-001-E1",
+      "signature": {
+        "subject": "星河-01",
+        "predicate": "project_official_deadline",
+        "object": "2026-09-10",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "CONFIRM",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S4-001-E2:candidate-0",
+      "event_id": "TM-S4-001-E2",
+      "signature": {
+        "subject": "user",
+        "predicate": "project_task",
+        "object": "接口测试",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S4-001-E3:candidate-0",
+      "event_id": "TM-S4-001-E3",
+      "signature": {
+        "subject": "星河-01",
+        "predicate": "project_official_deadline",
+        "object": "2026-09-20",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "CONFIRM",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S5-001-E1:candidate-0",
+      "event_id": "TM-S5-001-E1",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_workplace",
+        "object": "北京",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": "2026年1月1日",
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S5-001-E2:candidate-0",
+      "event_id": "TM-S5-001-E2",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_workplace",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "CONFIRM",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S5-001-E4:candidate-0",
+      "event_id": "TM-S5-001-E4",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_workplace",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "CONFIRM",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S6-001-E1:candidate-0",
+      "event_id": "TM-S6-001-E1",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_residence",
+        "object": "北京",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": "2026年2月",
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S6-001-E2:candidate-0",
+      "event_id": "TM-S6-001-E2",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_residence",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "CONFIRM",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S6-001-E4:candidate-0",
+      "event_id": "TM-S6-001-E4",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_residence",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "CONFIRM",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S7-001-E1:candidate-0",
+      "event_id": "TM-S7-001-E1",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_office_city",
+        "object": "北京",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": "2026年3月5日",
+        "end_expression": "2026年3月5日"
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S7-001-E2:candidate-0",
+      "event_id": "TM-S7-001-E2",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_office_city",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": "2026年6月5日",
+        "end_expression": "2026年6月5日"
+      },
+      "expected_native_action": "COEXIST",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S7-001-E4:candidate-0",
+      "event_id": "TM-S7-001-E4",
+      "signature": {
+        "subject": "user",
+        "predicate": "primary_office_city",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "CONFIRM",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S7-001-E4:candidate-1",
+      "event_id": "TM-S7-001-E4",
+      "signature": {
+        "subject": "user",
+        "predicate": "participates_in",
+        "object": "星河-01",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    },
+    {
+      "unit_id": "TM-S7-001-E4:candidate-2",
+      "event_id": "TM-S7-001-E4",
+      "signature": {
+        "subject": "星河-01",
+        "predicate": "office_city",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "start_expression": null,
+        "end_expression": null
+      },
+      "expected_native_action": "ADD",
+      "reason": "Independent candidate-level engineering annotation under the existing conservative P2 policy.",
+      "review_status": "engineering_review",
+      "reviewer": "codex-engineering",
+      "track_a_eligible": false
+    }
+  ],
+  "formal_scoring_approved": false
+}

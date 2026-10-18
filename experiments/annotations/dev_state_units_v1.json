@@ -1,0 +1,253 @@
+{
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "protocol_version": "phase5-stateful-dev-v1",
+  "review_status": "engineering_review_not_independent_human_review",
+  "review_date": "2026-10-18",
+  "formal_scoring_approved": false,
+  "units": [
+    {
+      "unit_id": "TM-S1-001-CP1:likes_language:Python",
+      "checkpoint_id": "TM-S1-001-CP1",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "origin_event_id": "TM-S1-001-E1",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E1"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S2-001-CP1:primary_office_city:北京",
+      "checkpoint_id": "TM-S2-001-CP1",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "origin_event_id": "TM-S2-001-E1",
+      "expected_valid_from": "2026-01-01",
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S2-001-E1"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S1-001-CP2:likes_language:Python",
+      "checkpoint_id": "TM-S1-001-CP2",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "origin_event_id": "TM-S1-001-E1",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E1",
+        "TM-S1-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S1-001-CP2:likes_language:Go",
+      "checkpoint_id": "TM-S1-001-CP2",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Go",
+      "origin_event_id": "TM-S1-001-E2",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S2-001-CP2:primary_office_city:北京",
+      "checkpoint_id": "TM-S2-001-CP2",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "origin_event_id": "TM-S2-001-E1",
+      "expected_valid_from": "2026-01-01",
+      "expected_valid_to": "2026-05-09",
+      "expected_status": "historical",
+      "required_source_event_ids": [
+        "TM-S2-001-E1"
+      ],
+      "minimum_versions": 2,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S2-001-CP2:primary_office_city:上海",
+      "checkpoint_id": "TM-S2-001-CP2",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "origin_event_id": "TM-S2-001-E2",
+      "expected_valid_from": "2026-05-10",
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S2-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S1-001-CP3:likes_language:Python",
+      "checkpoint_id": "TM-S1-001-CP3",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "origin_event_id": "TM-S1-001-E1",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E1",
+        "TM-S1-001-E2",
+        "TM-S1-001-E3"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S1-001-CP3:likes_language:Go",
+      "checkpoint_id": "TM-S1-001-CP3",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Go",
+      "origin_event_id": "TM-S1-001-E2",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S2-001-CP3:primary_office_city:北京",
+      "checkpoint_id": "TM-S2-001-CP3",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "origin_event_id": "TM-S2-001-E1",
+      "expected_valid_from": "2026-01-01",
+      "expected_valid_to": "2026-05-09",
+      "expected_status": "historical",
+      "required_source_event_ids": [
+        "TM-S2-001-E1"
+      ],
+      "minimum_versions": 2,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S2-001-CP3:primary_office_city:上海",
+      "checkpoint_id": "TM-S2-001-CP3",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "origin_event_id": "TM-S2-001-E2",
+      "expected_valid_from": "2026-05-10",
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S2-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S1-001-CP4:likes_language:Python",
+      "checkpoint_id": "TM-S1-001-CP4",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Python",
+      "origin_event_id": "TM-S1-001-E1",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E1",
+        "TM-S1-001-E2",
+        "TM-S1-001-E3"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S1-001-CP4:likes_language:Go",
+      "checkpoint_id": "TM-S1-001-CP4",
+      "scenario_id": "TM-S1-001",
+      "subject": "user",
+      "predicate": "likes_language",
+      "object": "Go",
+      "origin_event_id": "TM-S1-001-E2",
+      "expected_valid_from": null,
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S1-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S2-001-CP4:primary_office_city:北京",
+      "checkpoint_id": "TM-S2-001-CP4",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "北京",
+      "origin_event_id": "TM-S2-001-E1",
+      "expected_valid_from": "2026-01-01",
+      "expected_valid_to": "2026-05-09",
+      "expected_status": "historical",
+      "required_source_event_ids": [
+        "TM-S2-001-E1"
+      ],
+      "minimum_versions": 2,
+      "review_status": "engineering_review"
+    },
+    {
+      "unit_id": "TM-S2-001-CP4:primary_office_city:上海",
+      "checkpoint_id": "TM-S2-001-CP4",
+      "scenario_id": "TM-S2-001",
+      "subject": "user",
+      "predicate": "primary_office_city",
+      "object": "上海",
+      "origin_event_id": "TM-S2-001-E2",
+      "expected_valid_from": "2026-05-10",
+      "expected_valid_to": null,
+      "expected_status": "current",
+      "required_source_event_ids": [
+        "TM-S2-001-E2"
+      ],
+      "minimum_versions": 1,
+      "review_status": "engineering_review"
+    }
+  ],
+  "note": "Protected assertion fragments are a small explicit dev scope, not full canonical-state gold. Missing extraction is separate from materialized-state damage."
+}

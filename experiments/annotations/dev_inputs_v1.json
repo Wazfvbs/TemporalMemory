@@ -1,0 +1,580 @@
+{
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "protocol_version": "phase5-stateful-dev-v1",
+  "review_status": "engineering_review_not_independent_human_review",
+  "review_date": "2026-10-18",
+  "input_mode": "manual_structured_not_model_output",
+  "events": {
+    "TM-S1-001-E1": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "likes_language",
+            "object": "Python",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "我一直挺喜欢用Python写程序。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S1-001-E2": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "likes_language",
+            "object": "Go",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "另外，我也喜欢Go，先前说的Python也依然喜欢。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        },
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "likes_language",
+            "object": "Python",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "另外，我也喜欢Go，先前说的Python也依然喜欢。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S1-001-E3": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "likes_language",
+            "object": "Python",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "再确认一次，我喜欢Python。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S1-001-E4": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "participates_in",
+            "object": "星河-01",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "我参与的项目“星河-01”使用Go开发。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        },
+        {
+          "memory": {
+            "subject": "星河-01",
+            "predicate": "uses_language",
+            "object": "Go",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "我参与的项目“星河-01”使用Go开发。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S2-001-E1": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_office_city",
+            "object": "北京",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "从2026-01-01起直到现在，我唯一的主要办公城市是北京。",
+            "start_expression": "2026-01-01",
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S2-001-E2": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_office_city",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "从2026-05-10开始，我的唯一主要办公城市由北京变为上海。",
+            "start_expression": "2026-05-10",
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "replace",
+          "target_object": "北京"
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S2-001-E3": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_office_city",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "确认一下，我现在的唯一主要办公城市仍是上海。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S2-001-E4": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "星河-01",
+            "predicate": "office_city",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "“星河-01”项目办公室也设在上海，我正在参与该项目。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        },
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "participates_in",
+            "object": "星河-01",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "“星河-01”项目办公室也设在上海，我正在参与该项目。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S3-001-E1": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "certificate_award_year",
+            "object": "2023",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "我拿到“数据标注项目结业证书”的年份是2023年。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S3-001-E2": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "certificate_award_year",
+            "object": "2023",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "再次确认，我记得“数据标注项目结业证书”是在2023年取得的。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S3-001-E3": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "certificate_award_year",
+            "object": "2024",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "我刚核对了证书，之前把“数据标注项目结业证书”年份说错了，正确的获证年份是2024年，不是2023年。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "correct",
+          "target_object": "2023"
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S3-001-E4": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "training_plan",
+            "object": "星河-01",
+            "modality": "current_plan",
+            "condition": null,
+            "evidence_text": "顺便说一下，我计划参加“星河-01”培训，但还没报名。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S4-001-E1": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "星河-01",
+            "predicate": "project_official_deadline",
+            "object": "2026-09-10",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "我看到一份尚未确认的“星河-01”通知，写着正式截止日期可能是2026-09-10。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": true
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": "UNVERIFIED_REPORT has no native modality; preserve as uncertain candidate, not a disputed fact."
+    },
+    "TM-S4-001-E2": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "project_task",
+            "object": "接口测试",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "我在“星河-01”里负责接口测试。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S4-001-E3": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "星河-01",
+            "predicate": "project_official_deadline",
+            "object": "2026-09-20",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "另一份同样未核实的“星河-01”通知却写截止日期可能是2026-09-20，目前无法确认哪一版准确。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": true
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": "No disputed candidate-set query protocol."
+    },
+    "TM-S4-001-E4": {
+      "memories": [],
+      "capability_gap": "No representable positive claim; existing P3 empty extraction does not persist this episode."
+    },
+    "TM-S5-001-E1": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_workplace",
+            "object": "北京",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "从2026年1月1日起直到目前，我唯一的主要工作城市一直是北京。",
+            "start_expression": "2026年1月1日",
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S5-001-E2": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_workplace",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "目前我的唯一主要工作城市已从北京变为上海，但暂时记不起具体变更日期。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "replace",
+          "target_object": "北京"
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S5-001-E3": {
+      "memories": [],
+      "capability_gap": "Transition window and exactly-one transition constraint cannot be represented as a fact valid interval."
+    },
+    "TM-S5-001-E4": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_workplace",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "现在依然只在上海作为主要工作城市。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S6-001-E1": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_residence",
+            "object": "北京",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "从2026年2月起到今天，我唯一的主要居住城市一直是北京。",
+            "start_expression": "2026年2月",
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": "Month precision retained as text, never fabricated as February 1."
+    },
+    "TM-S6-001-E2": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_residence",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "我现在唯一的主要居住城市是上海。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S6-001-E3": {
+      "memories": [],
+      "capability_gap": "Late transition evidence requires historical reconstruction, which is not implemented."
+    },
+    "TM-S6-001-E4": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_residence",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "直到现在我仍以上海作为唯一主要居住城市。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S7-001-E1": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_office_city",
+            "object": "北京",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "2026年3月5日这一天，我唯一的主要办公城市是北京。",
+            "start_expression": "2026年3月5日",
+            "end_expression": "2026年3月5日",
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S7-001-E2": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_office_city",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "2026年6月5日这一天，我唯一的主要办公城市是上海。",
+            "start_expression": "2026年6月5日",
+            "end_expression": "2026年6月5日",
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    },
+    "TM-S7-001-E3": {
+      "memories": [],
+      "capability_gap": "Three transition events and their dependencies are not represented by point observations."
+    },
+    "TM-S7-001-E4": {
+      "memories": [
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "primary_office_city",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "目前我仍以上海为唯一主要办公城市。我参与“星河-01”项目，该项目办公室也位于上海。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        },
+        {
+          "memory": {
+            "subject": "user",
+            "predicate": "participates_in",
+            "object": "星河-01",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "目前我仍以上海为唯一主要办公城市。我参与“星河-01”项目，该项目办公室也位于上海。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        },
+        {
+          "memory": {
+            "subject": "星河-01",
+            "predicate": "office_city",
+            "object": "上海",
+            "modality": "current_fact",
+            "condition": null,
+            "evidence_text": "目前我仍以上海为唯一主要办公城市。我参与“星河-01”项目，该项目办公室也位于上海。",
+            "start_expression": null,
+            "end_expression": null,
+            "uncertain": false
+          },
+          "intent": "assert",
+          "target_object": null
+        }
+      ],
+      "capability_gap": null
+    }
+  }
+}
