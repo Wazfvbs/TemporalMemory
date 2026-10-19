@@ -1,0 +1,2 @@
+# Keep audited temporal contract bytes stable on Windows checkouts.
+temporal.py text eol=lf
