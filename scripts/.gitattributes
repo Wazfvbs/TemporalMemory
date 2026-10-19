@@ -1,1 +1,4 @@
 verify_temporal_semantics.py text eol=lf
+run_state_memory.py text eol=lf
+query_state_memory.py text eol=lf
+verify_state_integration.py text eol=lf

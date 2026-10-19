@@ -1,6 +1,6 @@
 # Phase 5 — 实验评估
 
-更新时间：2026-10-20 · 文档修订 r18。本文统一维护 P5 的能力边界、数据与评分协议、扩展设计、实施计划、实际审计结果、审查入口与用户裁定。第 14–21 节保留当时的验收与真实失败；第 22 节记录用户确认的共享时间判定方案及第一阶段离线实施。此前各节的数值保留其历史版本含义。
+更新时间：2026-10-20 · 文档修订 r19。本文统一维护 P5 的能力边界、数据与评分协议、扩展设计、实施计划、实际审计结果、审查入口与用户裁定。第 14–22 节保留当时的验收与真实失败；第 23 节记录第一阶段发布及共享时间语义第二阶段的主状态入口接入。此前各节的数值保留其历史版本含义。
 
 需求入口：[PROJECT.md](PROJECT.md)；进度：[TASKS.md](../TASKS.md)；开发历史：[DEVLOG.md](DEVLOG.md)。
 
@@ -28,6 +28,7 @@
 - [20. 断言 v3 分层修复与离线重放](#layered-repairs)
 - [21. 断言 v3 单轮真实测试](#layered-live-validation)
 - [22. 共享时间语义：第一阶段契约与旁路判定](#shared-temporal-stage1)
+- [23. 共享时间语义：第二阶段主状态入口与裁定留存](#shared-temporal-stage2)
 
 <a id="status"></a>
 
@@ -40,11 +41,11 @@
 | 已确认 | Track A 审核兼容子集主实验；Track B 保留全部 S1–S7 的能力诊断 |
 | 已确认 | 沿用 B0/B2/Ours；消融仅关闭图路径时间检查，B2/Ours 共用写入 |
 | 已完成 | 原数据独立校验、来源哈希锁、能力分析、最小无 gold 输入与结果评分框架 |
-| 已验证 | 新时间旁路全量 516 项通过；第 21 节真实测试当时全量 484 项、233 历史文件、60 条预测与 12 个更新决策的记录保留 |
+| 已验证 | 第二阶段全量 543 项通过；第一阶段 516 项、第 21 节真实测试当时 484 项及真实调用/预测记录保留 |
 | 用户裁定已记录 | 用户明确采纳全部 AI 建议：33 通过、32 修订、16 暂缓；冻结 19 查询的答案/拒答/来源可见性范围，不等于 81 项全通过或独立人工审核 |
 | 已实施 | B0/B2/Ours/路径时间消融、持久化逐事件回放、受限查询解析、独立状态及路径核验；S3/S5/S7 扩展仍未实施 |
 | 已完成开发预跑 | 原 7 场景两轮 184 请求；三场景回归 44、断言 v2 验证 37、断言 v3 测试 51，累计 316。早期 0 调用只指各次离线阶段 |
-| 当前工作 | 共享时间判定第一阶段：版本化旁路注释、latest_known/strict_history 共享内核和已存真实断言回放；主写入/查询/P4 尚未接入，旧真实成绩与失败保留，见第 22 节 |
+| 当前工作 | state-v1 主状态查询、写入时裁定、追加式注释/裁定与冻结输入重放已离线验收；P4 尚未接入。旧基线、真实成绩与失败保留，见第 23 节 |
 | 待确认 | 正式 validation/test 付费预算、独立人工审核安排及具体统计推断口径 |
 
 统一虚拟环境为 `.venv`，Python 3.12.13。正式实验、独立人工审核及待修订协议尚未完成，原始 ZIP、标准答案和 P4 核心逻辑保持原样。原 20 查询未批准草案、原 AI 初审和离线包均保留历史状态，以本节及第 13 节为当前裁定。
@@ -1590,3 +1591,91 @@ E4 两次领域拒绝：第一次 object 是正确实体 ID，但证据把 `星�
 2. 后续让图检索使用共享资格判定，保留 P4 兼容入口。两条分别最新的观察不证明在同一历史期间同时有效，不能直接组成确定时序路径。
 3. 当前只覆盖有限明确句式和既有单迁移规则；确切终止句式、更正/撤回、多次迁移、通用模糊时间和依赖失效仍未完整支持，不能把缺少支持当作事实否定。
 4. S1 抽取/子模态和 S2 实体引用问题不属于此次时间判定修复。新协议的原生案例与旧成绩分开验收；正式实验及真实 API 仍需另行确认范围和预算。
+
+<a id="shared-temporal-stage2"></a>
+
+## 23. 共享时间语义：第二阶段主状态入口与裁定留存
+
+### 23.1 第一阶段发布与本阶段范围
+
+用户验收第一阶段并授权上传、进入第二阶段。已提交并推送 `472e316d133e504e78d869c4ead7411260544a53` 至 origin/main，远端引用核验一致。提交的 5 个实现/测试文件字节与第一阶段报告一致；局部 `.gitattributes` 固定其 LF，未改原有根属性文件或已冻结源码。
+
+第二阶段使用**显式 state-v1 主状态入口**，复用第一阶段原样的共享内核、注释规则、Qwen/BGE 抽象和断言 v3 模型契约。新增主状态管理器、SQLite 扩展和可执行入口；原 `build_pipeline`、旧诊断命令、六类动作实现及 B0/B2/Ours 均保留为既有实验的兼容版本。此次没有真实 API、正式 validation/test 或新基线分数。
+
+### 23.2 接入链路与存储边界
+
+```text
+build_state_pipeline / run_state_memory
+  → 原 LayeredMemoryPipeline：原文与模型回复留存、严格校验、断言追加
+  → StateStore：同事务追加来源绑定的时间注释
+  → StateMemoryManager：原写入边界 + state-storage-v1 保守门槛
+  → 共享 TemporalResolver：latest_known / strict_history
+  → 追加 StateDecision：实际记录时间、规则指纹、完整可见输入、答案及证据
+```
+
+**存储操作与状态选择分开记录**：
+
+- 对状态型事实，原 SUPERSEDE 若会按新起点自动截断旧截止日，新版本返回 CONFIRM，保留原候选和旧区间；共享裁定仍可依据可靠观察/迁移选出新状态。CONFIRM 没有被改名为“更新成功”，实际状态结果查看独立 decision。
+- StateStore 也拒绝混用旧写入器重新引入事实的隐式 SUPERSEDE。计划取消仍按原动作处理，不能当作事实成立。
+- 旧 facts/revisions 是兼容存储投影，不是 state-v1 的当前状态。新管理器的 inherited accepted/at 明确报错，提示使用 query_state/preview_state；旧 MemoryManager 的原接口不改，避免静默改变旧实验语义。
+- 多值属性沿用原存储策略；主状态接口本轮仍只覆盖已配置的单值事实属性。没有新增通用推理、实体解析或模态修正。
+
+SQLite 保持 user_version=2，新增独立版本为 1 的 temporal_state_extension，以及 temporal_annotations、state_decisions、state_decision_inputs。新表均禁止 UPDATE/DELETE；未改原表或旧行。StateStore 的实例化是显式加法扩展入口；旧库应先复制，再选择扩展。仅有旧事实、缺少断言的数据库不会被伪造为已有完整时间注释。
+
+来源/断言继续独立提交。批量旧操作与自动状态裁定在同一事务提交；裁定写入失败时二者一起回滚，已独立留存的原文、断言和失败回复保留。重复请求不增加模型调用或重复裁定。
+
+### 23.3 查询、迟到证据与实际裁定重放
+
+| 入口 | 含义 |
+| --- | --- |
+| manager.query_state(request) | 运行共享判定并追加实际裁定，返回 StateDecision |
+| manager.preview_state(request) | 同一套规则的只读查询，不补注释、不回退旧 valid_to |
+| store.replay_decision(decision) | 使用当时冻结的完整输入集，重现实际保存的裁定 |
+| store.annotate_existing(user_id) | 显式补注释，created_at 为实际生成时间，不回填旧 known_at |
+| query_state_memory --decision | 从只读数据库重放实际裁定，不解释为今天重新计算的当前答案 |
+
+第一阶段的 reanalysis/recorded 语义保留：前者重析截止前可见证据；后者还限制注释当时已存在。**真正还原过去采用的判断使用保存的 StateDecision**，不把新规则重析冒充实际旧答复。
+
+StateDecision 保存完整可见属性输入，包括未选中的竞争断言及当时缺少注释的输入；答案实际引用与预算仍单独计算。新证据可产生新裁定，但旧裁定不改变。写入时拒绝遗漏竞争输入、隐藏现有注释、伪造答案或使用其他用户/未来来源。重放检查来源、注释、预算、规则指纹以及完整答案；规则实现发生变化时要求使用归档版本。
+
+系统物理时间可用 UTC，日级有效日期沿用来源日历；主入口将 latest 参照的同一物理时刻转换到来源 offset，避免 UTC 午夜前后误把新观察当未来。范围内可用事实的来源日历混合时，本轮明确报查询错误，不猜跨日规则；未知条件或不适用模态不影响当前属性的日历判断。查询错误、持久化错误和语义 UNKNOWN 分开。
+
+### 23.4 离线验收与前后差异
+
+- 新增 **27 项测试**；最终完整 **543 passed（76.10 秒）**，包括旧记忆、P4、旧评测以及第一阶段 32 项测试。早期验收修正了 Mock 夹具遗漏候选兼容数组的问题，未放宽真实来源或输出校验。
+- 保存真实断言经**实际主状态管理器与 SQLite**回放：7 注释、9 个结构化查询、7 个逐事件探针，均与第一阶段支持状态/答案/证据/假设一致；所有 16 个保存裁定重开数据库后复现，未来引用 0。
+- 本次回放没有重新调用模型或重用旧关系回复构造新的写入成绩。S2 Q3 为上海，Q4 迁移当天有支持，未观察的 Q2 历史仍 UNKNOWN；S6 获知迟到证据前 UNKNOWN、之后有界推导，旧截止答案不变。
+- 可执行 Mock 示例实际经过两轮抽取/关系校验：4 次 Mock 调用，旧存储动作 ADD/CONFIRM；最新为上海、4/12 UNKNOWN、迁移当天上海，旧 valid_to 仍 null，5 条自动/查询裁定保存。它不是新真实模型结果。
+- 第二阶段开始时锁定的 218 个既有非文档文件中，**215 个原始工作区文件字节不变**；其余 3 个为 scripts/contracts/tests 的局部 Git 属性文件，仅追加新文件换行规则。旧业务代码、第一阶段内核、数据、gold、19 题和各版报告均未改。API 新增 **0**，累计真实请求仍为 316。
+
+交付：
+
+- 实现：`contracts/state.py`、`storage/state.py`、`memory/state.py`、`providers/state.py`，均位于 `src/temporal_memory/`。
+- 命令：`scripts/run_state_memory.py`、`scripts/query_state_memory.py`、`scripts/verify_state_integration.py`。
+- 测试/示例：`tests/test_state_integration.py`、[state_v1.json](../data/samples/state_v1.json)。
+- [主状态回放及完整裁定](../experiments/reports/phase5_temporal_state_stage2_v1.json)、[Mock 写入/查询结果](../experiments/reports/phase5_temporal_state_stage2_mock_v1.json)、[215 文件锁](../experiments/reports/phase5_temporal_state_stage2_inputs_v1.json)。
+- JUnit：`runs/temporal-state-stage2-final.xml`；新运行库：`runs/phase5-temporal-state-stage2-final/` 和 `runs/state-v1-demo-stage2-final/`，按忽略规则保留本地。
+
+### 23.5 查收与使用
+
+```powershell
+# 新目录执行，无 .env / GPU / 真实 API
+.\.venv\Scripts\python.exe -X utf8 scripts/run_state_memory.py --input data/samples/state_v1.json --output runs/state-demo-review
+
+# 重放已存真实断言，不调用模型；干净检出可用，输出目录须为新目录
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_state_integration.py --output runs/state-replay-review
+
+.\.venv\Scripts\python.exe -X utf8 -m pytest tests/test_state_integration.py -q
+```
+
+示例输出 `report.json` 的 events 展示旧存储操作，queries 展示新主状态答案及 decision_id；用 `scripts/query_state_memory.py --db <state.sqlite3> --decision <decision_id>` 可只读复核。`--request <JSON>` 可提交 TemporalRequest；evaluated_at 可省略为实际查询时间，interpretation 和 known_as_of 需明确。已有 HTTP/本地服务后续可通过 build_state_pipeline 复用，但本轮没有执行。
+
+**历史字节锁与 Git 检出的区别**：`--lock experiments/reports/phase5_temporal_state_stage2_inputs_v1.json` 用于核验原始工作区的 215 份历史文件，不是任意 Git 检出行尾的通用锁。发布检查发现旧文件存在混合行尾：默认 Windows 导出 48 份字节不同，固定 LF 导出仍有 10 份不同；全部仅为 CRLF/LF 差异。未重写旧文件、哈希或报告来通过检查。新增与第一阶段 13 个实现/测试文件的检出哈希一致，独立检出仅凭公开文件、使用该检出自身 src 成功回放 9 查询/7 探针；此检出诊断不声称验证了原工作区的全量历史字节锁。数据 ZIP 及既有评测语义不变，实际裁定依赖的共享规则已固定行尾。
+
+### 23.6 遗留与第三阶段图谱建议
+
+1. **原 P4 未切换**。下一阶段新增明确版本的图适配器，以共享裁定支持决定边的可用性，不能继续只凭 retired_at 判断当前资格，也不能把观察覆盖截止投影为真实终止。
+2. 严格日期路径须逐边满足日期、条件、known_as_of 和共同支持；分别“最新”的两条观察不证明同时成立，latest 路径保留认知关联/不确定标签，不自动作为世界状态或因果结论。
+3. 图边、派生支持和原始证据依赖均须可追溯，中间事实计入预算。明确区分事实预算与断言预算，再冻结图适配协议；保留旧 P4/基线入口和来源，完成旧观察退出、迟到证据、预算和路径时序回归后再接入。
+4. 关系模型仍使用兼容事实投影作为候选，state-v1 当前状态不直接采用其 active 标签作为有效性证据。本轮不声称新的关系模型端到端效果；若随后改变模型候选上下文，应单独冻结输入回归，不能重用旧关系回复伪装新成绩。
+5. 有限日期句式、混合日历、确切终止、更正/撤回、多次迁移和通用依赖失效的限制保留；S1 抽取子模态、S2 实体引用亦未由此次接入修复。图谱接入和新真实 API 均留待后续阶段确认，不扩大本次范围。

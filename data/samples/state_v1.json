@@ -1,0 +1,36 @@
+{
+  "version": "state-demo-v1",
+  "description": "Offline Mock fixture. Queries contain no expected answers; episode times are replayed evidence times.",
+  "episodes": [
+    {
+      "episode_id": "state-demo-e1", "user_id": "demo", "source_type": "synthetic_demo",
+      "source_text": "从2026-01-01开始，我现在住北京。",
+      "recorded_at": "2026-03-01T10:00:00+08:00", "created_at": "2026-03-01T10:00:00+08:00"
+    },
+    {
+      "episode_id": "state-demo-e2", "user_id": "demo", "source_type": "synthetic_demo",
+      "source_text": "从2026-05-13开始，我的主要居住城市由北京变为上海。",
+      "recorded_at": "2026-06-01T10:00:00+08:00", "created_at": "2026-06-01T10:00:00+08:00"
+    }
+  ],
+  "mock_replies": [
+    "{\"memories\":[{\"subject\":\"user\",\"predicate\":\"primary_residence\",\"object\":\"北京\",\"modality\":\"current_fact\",\"condition\":null,\"evidence_text\":\"从2026-01-01开始，我现在住北京。\",\"start_expression\":\"2026-01-01\",\"end_expression\":null,\"uncertain\":false,\"polarity\":\"affirmed\",\"condition_scope\":\"unconditional\",\"uncertainty_dimensions\":[],\"current_observation\":true,\"observation_evidence\":\"从2026-01-01开始，我现在住北京。\",\"transition\":null}]}",
+    "{\"intent\":\"assert\",\"retain\":true,\"uncertain\":false,\"target_fact_id\":null,\"evidence_text\":null,\"relations\":[],\"compatibility\":[],\"retention_reason\":\"durable_assertion\"}",
+    "{\"memories\":[{\"subject\":\"user\",\"predicate\":\"primary_residence\",\"object\":\"上海\",\"modality\":\"current_fact\",\"condition\":null,\"evidence_text\":\"从2026-05-13开始，我的主要居住城市由北京变为上海。\",\"start_expression\":\"2026-05-13\",\"end_expression\":null,\"uncertain\":false,\"polarity\":\"affirmed\",\"condition_scope\":\"unconditional\",\"uncertainty_dimensions\":[],\"current_observation\":false,\"observation_evidence\":null,\"transition\":{\"previous_object\":\"北京\",\"new_object\":\"上海\",\"change_expression\":\"由北京变为上海\",\"event_date_expression\":\"2026-05-13\",\"evidence_text\":\"从2026-05-13开始，我的主要居住城市由北京变为上海。\",\"single_change_evidence\":null,\"scope_start_expression\":null,\"scope_end_expression\":null,\"constraint_evidence\":null}}]}",
+    "{\"intent\":\"replace\",\"retain\":true,\"uncertain\":false,\"target_fact_id\":\"fact_de0c8a2ed4ed5a94b376bb97813dc839\",\"evidence_text\":\"从2026-05-13开始，我的主要居住城市由北京变为上海。\",\"relations\":[{\"fact_id\":\"fact_de0c8a2ed4ed5a94b376bb97813dc839\",\"relation\":\"contradictory\"}],\"compatibility\":[{\"fact_id\":\"fact_de0c8a2ed4ed5a94b376bb97813dc839\",\"same_assertion\":false,\"can_coexist\":false,\"evidence_text\":\"从2026-05-13开始，我的主要居住城市由北京变为上海。\"}],\"retention_reason\":\"valuable_update\"}"
+  ],
+  "queries": [
+    {
+      "user_id": "demo", "subject": "user", "predicate": "primary_residence", "mode": "latest_known",
+      "known_as_of": "2026-06-01T10:00:00+08:00", "reference_at": "2026-06-01T10:00:00+08:00", "interpretation": "reanalysis"
+    },
+    {
+      "user_id": "demo", "subject": "user", "predicate": "primary_residence", "mode": "strict_history",
+      "known_as_of": "2026-06-01T10:00:00+08:00", "valid_on": "2026-04-12", "interpretation": "reanalysis"
+    },
+    {
+      "user_id": "demo", "subject": "user", "predicate": "primary_residence", "mode": "strict_history",
+      "known_as_of": "2026-06-01T10:00:00+08:00", "valid_on": "2026-05-13", "interpretation": "reanalysis"
+    }
+  ]
+}

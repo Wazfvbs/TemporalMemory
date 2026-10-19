@@ -1,0 +1,3 @@
+# The unchanged temporal metadata file is part of the stage 2 input hash lock.
+.gitattributes text eol=lf
+*/.gitattributes text eol=lf

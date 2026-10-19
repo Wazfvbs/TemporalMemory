@@ -1,0 +1,1043 @@
+{
+  "version": "state-memory-run-v1",
+  "mode": "mock_reanalysis",
+  "new_model_calls": 0,
+  "mock_chat_calls": 4,
+  "formal_experiment": false,
+  "events": [
+    {
+      "episode_id": "state-demo-e1",
+      "status": "applied",
+      "storage_operations": [
+        {
+          "event": {
+            "action": "ADD",
+            "reason": "完整属性扫描未发现相关事实，新增独立信息",
+            "affected_fact_ids": [],
+            "update_id": "state-demo-e1:000",
+            "new_fact_id": "fact_de0c8a2ed4ed5a94b376bb97813dc839",
+            "model_version": "fixture-chat@unverified",
+            "created_at": "2026-03-01T10:00:00+08:00",
+            "approved": true
+          },
+          "accepted_fact_id": "fact_de0c8a2ed4ed5a94b376bb97813dc839",
+          "policy_version": "state-storage-v1",
+          "policy_config": {
+            "single_valued_predicates": [
+              "primary_workplace",
+              "primary_office_city",
+              "primary_residence",
+              "certificate_award_year",
+              "project_official_deadline"
+            ],
+            "multi_valued_predicates": [
+              "project_task",
+              "office_city",
+              "likes_language",
+              "training_plan",
+              "uses_language",
+              "participates_in"
+            ],
+            "version": "state-storage-v1"
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "state-demo-e2",
+      "status": "applied",
+      "storage_operations": [
+        {
+          "event": {
+            "action": "CONFIRM",
+            "reason": "状态选择由独立时间裁定记录；旧 SUPERSEDE 会补写历史结束日，保留断言和旧区间等待明确边界",
+            "affected_fact_ids": [
+              "fact_de0c8a2ed4ed5a94b376bb97813dc839"
+            ],
+            "update_id": "state-demo-e2:000",
+            "new_fact_id": null,
+            "model_version": "fixture-chat@unverified",
+            "created_at": "2026-06-01T10:00:00+08:00",
+            "approved": false
+          },
+          "accepted_fact_id": null,
+          "policy_version": "state-storage-v1",
+          "policy_config": {
+            "single_valued_predicates": [
+              "primary_workplace",
+              "primary_office_city",
+              "primary_residence",
+              "certificate_award_year",
+              "project_official_deadline"
+            ],
+            "multi_valued_predicates": [
+              "project_task",
+              "office_city",
+              "likes_language",
+              "training_plan",
+              "uses_language",
+              "participates_in"
+            ],
+            "version": "state-storage-v1"
+          }
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "status": "ok",
+      "decision": {
+        "version": "state-decision-v1",
+        "decision_id": "state_125067a97d2148a3a51613634d95b638",
+        "recorded_at": "2026-10-19T16:54:07.745504Z",
+        "engine_sha256": "9ef7670c7c6f6e434dd0ff5723e4a879729fe3d0c3df46c65ac36749419e1157",
+        "policy_config": {
+          "single_valued_predicates": [
+            "primary_workplace",
+            "primary_office_city",
+            "primary_residence",
+            "certificate_award_year",
+            "project_official_deadline"
+          ],
+          "multi_valued_predicates": [
+            "project_task",
+            "office_city",
+            "training_plan",
+            "likes_language",
+            "uses_language",
+            "participates_in"
+          ],
+          "version": "state-storage-v1"
+        },
+        "evidence_budget": 3,
+        "context_char_budget": 8000,
+        "inputs": [
+          {
+            "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+            "assertion_sha256": "9677f47298e6c4918ee26fa38ea26058509d07eed1aa29f0be59c44ecd41fbfe",
+            "annotation_sha256": "32f77157f6febdd87810875699579a3463b2ddd603b5f412c3db5e3f2cefaa1c"
+          },
+          {
+            "assertion_id": "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1",
+            "assertion_sha256": "0e44a6462df02f80289d23ab8797a9688d82bc94a871a2f65df2751abb1d6dbc",
+            "annotation_sha256": "39f9bb321cd1297bd67d766eab0660ffaf959b19bfc4e631e661b2bbc6023e25"
+          }
+        ],
+        "resolution": {
+          "version": "temporal-resolution-v1",
+          "rule_version": "temporal-resolver-v1",
+          "request": {
+            "user_id": "demo",
+            "subject": "user",
+            "predicate": "primary_residence",
+            "mode": "latest_known",
+            "known_as_of": "2026-06-01T10:00:00+08:00",
+            "evaluated_at": "2026-10-19T16:54:07.740985Z",
+            "interpretation": "reanalysis",
+            "reference_at": "2026-06-01T10:00:00+08:00",
+            "valid_on": null,
+            "condition": null,
+            "satisfied_conditions": []
+          },
+          "status": "supported",
+          "value": "上海",
+          "supports": [
+            {
+              "kind": "asserted_start",
+              "value": "上海",
+              "polarity": "affirmed",
+              "from_day": "2026-05-13",
+              "through_day": "2026-05-13",
+              "assertion_ids": [
+                "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+              ]
+            },
+            {
+              "kind": "transition",
+              "value": "上海",
+              "polarity": "affirmed",
+              "from_day": "2026-05-13",
+              "through_day": "2026-05-13",
+              "assertion_ids": [
+                "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+              ]
+            }
+          ],
+          "assertion_ids": [
+            "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+          ],
+          "episode_ids": [
+            "state-demo-e2"
+          ],
+          "assumptions": [
+            "latest_known_is_defeasible_and_not_proof_of_current_validity"
+          ],
+          "gaps": []
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "decision": {
+        "version": "state-decision-v1",
+        "decision_id": "state_dca6df5426a24dec8c7aa87eb528aed2",
+        "recorded_at": "2026-10-19T16:54:07.772520Z",
+        "engine_sha256": "9ef7670c7c6f6e434dd0ff5723e4a879729fe3d0c3df46c65ac36749419e1157",
+        "policy_config": {
+          "single_valued_predicates": [
+            "primary_workplace",
+            "primary_office_city",
+            "primary_residence",
+            "certificate_award_year",
+            "project_official_deadline"
+          ],
+          "multi_valued_predicates": [
+            "project_task",
+            "office_city",
+            "training_plan",
+            "likes_language",
+            "uses_language",
+            "participates_in"
+          ],
+          "version": "state-storage-v1"
+        },
+        "evidence_budget": 3,
+        "context_char_budget": 8000,
+        "inputs": [
+          {
+            "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+            "assertion_sha256": "9677f47298e6c4918ee26fa38ea26058509d07eed1aa29f0be59c44ecd41fbfe",
+            "annotation_sha256": "32f77157f6febdd87810875699579a3463b2ddd603b5f412c3db5e3f2cefaa1c"
+          },
+          {
+            "assertion_id": "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1",
+            "assertion_sha256": "0e44a6462df02f80289d23ab8797a9688d82bc94a871a2f65df2751abb1d6dbc",
+            "annotation_sha256": "39f9bb321cd1297bd67d766eab0660ffaf959b19bfc4e631e661b2bbc6023e25"
+          }
+        ],
+        "resolution": {
+          "version": "temporal-resolution-v1",
+          "rule_version": "temporal-resolver-v1",
+          "request": {
+            "user_id": "demo",
+            "subject": "user",
+            "predicate": "primary_residence",
+            "mode": "strict_history",
+            "known_as_of": "2026-06-01T10:00:00+08:00",
+            "evaluated_at": "2026-10-19T16:54:07.769079Z",
+            "interpretation": "reanalysis",
+            "reference_at": null,
+            "valid_on": "2026-04-12",
+            "condition": null,
+            "satisfied_conditions": []
+          },
+          "status": "unknown",
+          "value": null,
+          "supports": [
+            {
+              "kind": "asserted_start",
+              "value": "上海",
+              "polarity": "affirmed",
+              "from_day": "2026-05-13",
+              "through_day": "2026-05-13",
+              "assertion_ids": [
+                "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+              ]
+            },
+            {
+              "kind": "transition",
+              "value": "上海",
+              "polarity": "affirmed",
+              "from_day": "2026-05-13",
+              "through_day": "2026-05-13",
+              "assertion_ids": [
+                "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "value": "北京",
+              "polarity": "affirmed",
+              "from_day": "2026-03-01",
+              "through_day": "2026-03-01",
+              "assertion_ids": [
+                "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256"
+              ]
+            },
+            {
+              "kind": "asserted_start",
+              "value": "北京",
+              "polarity": "affirmed",
+              "from_day": "2026-01-01",
+              "through_day": "2026-01-01",
+              "assertion_ids": [
+                "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256"
+              ]
+            }
+          ],
+          "assertion_ids": [
+            "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+            "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+          ],
+          "episode_ids": [
+            "state-demo-e1",
+            "state-demo-e2"
+          ],
+          "assumptions": [],
+          "gaps": [
+            "no_evidence_covers_requested_day",
+            "unknown_bounds_do_not_imply_continuity"
+          ]
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "decision": {
+        "version": "state-decision-v1",
+        "decision_id": "state_58dd108f80934ce99fec012464cff451",
+        "recorded_at": "2026-10-19T16:54:07.797628Z",
+        "engine_sha256": "9ef7670c7c6f6e434dd0ff5723e4a879729fe3d0c3df46c65ac36749419e1157",
+        "policy_config": {
+          "single_valued_predicates": [
+            "primary_workplace",
+            "primary_office_city",
+            "primary_residence",
+            "certificate_award_year",
+            "project_official_deadline"
+          ],
+          "multi_valued_predicates": [
+            "project_task",
+            "office_city",
+            "training_plan",
+            "likes_language",
+            "uses_language",
+            "participates_in"
+          ],
+          "version": "state-storage-v1"
+        },
+        "evidence_budget": 3,
+        "context_char_budget": 8000,
+        "inputs": [
+          {
+            "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+            "assertion_sha256": "9677f47298e6c4918ee26fa38ea26058509d07eed1aa29f0be59c44ecd41fbfe",
+            "annotation_sha256": "32f77157f6febdd87810875699579a3463b2ddd603b5f412c3db5e3f2cefaa1c"
+          },
+          {
+            "assertion_id": "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1",
+            "assertion_sha256": "0e44a6462df02f80289d23ab8797a9688d82bc94a871a2f65df2751abb1d6dbc",
+            "annotation_sha256": "39f9bb321cd1297bd67d766eab0660ffaf959b19bfc4e631e661b2bbc6023e25"
+          }
+        ],
+        "resolution": {
+          "version": "temporal-resolution-v1",
+          "rule_version": "temporal-resolver-v1",
+          "request": {
+            "user_id": "demo",
+            "subject": "user",
+            "predicate": "primary_residence",
+            "mode": "strict_history",
+            "known_as_of": "2026-06-01T10:00:00+08:00",
+            "evaluated_at": "2026-10-19T16:54:07.794109Z",
+            "interpretation": "reanalysis",
+            "reference_at": null,
+            "valid_on": "2026-05-13",
+            "condition": null,
+            "satisfied_conditions": []
+          },
+          "status": "supported",
+          "value": "上海",
+          "supports": [
+            {
+              "kind": "asserted_start",
+              "value": "上海",
+              "polarity": "affirmed",
+              "from_day": "2026-05-13",
+              "through_day": "2026-05-13",
+              "assertion_ids": [
+                "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+              ]
+            },
+            {
+              "kind": "transition",
+              "value": "上海",
+              "polarity": "affirmed",
+              "from_day": "2026-05-13",
+              "through_day": "2026-05-13",
+              "assertion_ids": [
+                "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+              ]
+            }
+          ],
+          "assertion_ids": [
+            "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+          ],
+          "episode_ids": [
+            "state-demo-e2"
+          ],
+          "assumptions": [],
+          "gaps": []
+        }
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "version": "state-decision-v1",
+      "decision_id": "update_state_b1c86a472be1d7cc27951e549bb822cdb6fd436db0c241b8811db2bb6581c9fb",
+      "recorded_at": "2026-10-19T16:54:07.602450Z",
+      "engine_sha256": "9ef7670c7c6f6e434dd0ff5723e4a879729fe3d0c3df46c65ac36749419e1157",
+      "policy_config": {
+        "single_valued_predicates": [
+          "primary_workplace",
+          "primary_office_city",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "project_task",
+          "office_city",
+          "likes_language",
+          "training_plan",
+          "uses_language",
+          "participates_in"
+        ],
+        "version": "state-storage-v1"
+      },
+      "evidence_budget": 3,
+      "context_char_budget": 8000,
+      "inputs": [
+        {
+          "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+          "assertion_sha256": "9677f47298e6c4918ee26fa38ea26058509d07eed1aa29f0be59c44ecd41fbfe",
+          "annotation_sha256": "32f77157f6febdd87810875699579a3463b2ddd603b5f412c3db5e3f2cefaa1c"
+        }
+      ],
+      "resolution": {
+        "version": "temporal-resolution-v1",
+        "rule_version": "temporal-resolver-v1",
+        "request": {
+          "user_id": "demo",
+          "subject": "user",
+          "predicate": "primary_residence",
+          "mode": "latest_known",
+          "known_as_of": "2026-03-01T10:00:00+08:00",
+          "evaluated_at": "2026-10-19T16:54:07.600926Z",
+          "interpretation": "reanalysis",
+          "reference_at": "2026-03-01T10:00:00+08:00",
+          "valid_on": null,
+          "condition": null,
+          "satisfied_conditions": []
+        },
+        "status": "supported",
+        "value": "北京",
+        "supports": [
+          {
+            "kind": "observation",
+            "value": "北京",
+            "polarity": "affirmed",
+            "from_day": "2026-03-01",
+            "through_day": "2026-03-01",
+            "assertion_ids": [
+              "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256"
+            ]
+          }
+        ],
+        "assertion_ids": [
+          "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256"
+        ],
+        "episode_ids": [
+          "state-demo-e1"
+        ],
+        "assumptions": [
+          "latest_known_is_defeasible_and_not_proof_of_current_validity"
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "version": "state-decision-v1",
+      "decision_id": "update_state_3ab1733bf15c10ec82f062a886403bbb375456b1bf1a99d9f547097dd2361bd8",
+      "recorded_at": "2026-10-19T16:54:07.712760Z",
+      "engine_sha256": "9ef7670c7c6f6e434dd0ff5723e4a879729fe3d0c3df46c65ac36749419e1157",
+      "policy_config": {
+        "single_valued_predicates": [
+          "primary_workplace",
+          "primary_office_city",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "project_task",
+          "office_city",
+          "likes_language",
+          "training_plan",
+          "uses_language",
+          "participates_in"
+        ],
+        "version": "state-storage-v1"
+      },
+      "evidence_budget": 3,
+      "context_char_budget": 8000,
+      "inputs": [
+        {
+          "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+          "assertion_sha256": "9677f47298e6c4918ee26fa38ea26058509d07eed1aa29f0be59c44ecd41fbfe",
+          "annotation_sha256": "32f77157f6febdd87810875699579a3463b2ddd603b5f412c3db5e3f2cefaa1c"
+        },
+        {
+          "assertion_id": "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1",
+          "assertion_sha256": "0e44a6462df02f80289d23ab8797a9688d82bc94a871a2f65df2751abb1d6dbc",
+          "annotation_sha256": "39f9bb321cd1297bd67d766eab0660ffaf959b19bfc4e631e661b2bbc6023e25"
+        }
+      ],
+      "resolution": {
+        "version": "temporal-resolution-v1",
+        "rule_version": "temporal-resolver-v1",
+        "request": {
+          "user_id": "demo",
+          "subject": "user",
+          "predicate": "primary_residence",
+          "mode": "latest_known",
+          "known_as_of": "2026-06-01T10:00:00+08:00",
+          "evaluated_at": "2026-10-19T16:54:07.709743Z",
+          "interpretation": "reanalysis",
+          "reference_at": "2026-06-01T10:00:00+08:00",
+          "valid_on": null,
+          "condition": null,
+          "satisfied_conditions": []
+        },
+        "status": "supported",
+        "value": "上海",
+        "supports": [
+          {
+            "kind": "asserted_start",
+            "value": "上海",
+            "polarity": "affirmed",
+            "from_day": "2026-05-13",
+            "through_day": "2026-05-13",
+            "assertion_ids": [
+              "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+            ]
+          },
+          {
+            "kind": "transition",
+            "value": "上海",
+            "polarity": "affirmed",
+            "from_day": "2026-05-13",
+            "through_day": "2026-05-13",
+            "assertion_ids": [
+              "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+            ]
+          }
+        ],
+        "assertion_ids": [
+          "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+        ],
+        "episode_ids": [
+          "state-demo-e2"
+        ],
+        "assumptions": [
+          "latest_known_is_defeasible_and_not_proof_of_current_validity"
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "version": "state-decision-v1",
+      "decision_id": "state_125067a97d2148a3a51613634d95b638",
+      "recorded_at": "2026-10-19T16:54:07.745504Z",
+      "engine_sha256": "9ef7670c7c6f6e434dd0ff5723e4a879729fe3d0c3df46c65ac36749419e1157",
+      "policy_config": {
+        "single_valued_predicates": [
+          "primary_workplace",
+          "primary_office_city",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "project_task",
+          "office_city",
+          "likes_language",
+          "training_plan",
+          "uses_language",
+          "participates_in"
+        ],
+        "version": "state-storage-v1"
+      },
+      "evidence_budget": 3,
+      "context_char_budget": 8000,
+      "inputs": [
+        {
+          "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+          "assertion_sha256": "9677f47298e6c4918ee26fa38ea26058509d07eed1aa29f0be59c44ecd41fbfe",
+          "annotation_sha256": "32f77157f6febdd87810875699579a3463b2ddd603b5f412c3db5e3f2cefaa1c"
+        },
+        {
+          "assertion_id": "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1",
+          "assertion_sha256": "0e44a6462df02f80289d23ab8797a9688d82bc94a871a2f65df2751abb1d6dbc",
+          "annotation_sha256": "39f9bb321cd1297bd67d766eab0660ffaf959b19bfc4e631e661b2bbc6023e25"
+        }
+      ],
+      "resolution": {
+        "version": "temporal-resolution-v1",
+        "rule_version": "temporal-resolver-v1",
+        "request": {
+          "user_id": "demo",
+          "subject": "user",
+          "predicate": "primary_residence",
+          "mode": "latest_known",
+          "known_as_of": "2026-06-01T10:00:00+08:00",
+          "evaluated_at": "2026-10-19T16:54:07.740985Z",
+          "interpretation": "reanalysis",
+          "reference_at": "2026-06-01T10:00:00+08:00",
+          "valid_on": null,
+          "condition": null,
+          "satisfied_conditions": []
+        },
+        "status": "supported",
+        "value": "上海",
+        "supports": [
+          {
+            "kind": "asserted_start",
+            "value": "上海",
+            "polarity": "affirmed",
+            "from_day": "2026-05-13",
+            "through_day": "2026-05-13",
+            "assertion_ids": [
+              "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+            ]
+          },
+          {
+            "kind": "transition",
+            "value": "上海",
+            "polarity": "affirmed",
+            "from_day": "2026-05-13",
+            "through_day": "2026-05-13",
+            "assertion_ids": [
+              "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+            ]
+          }
+        ],
+        "assertion_ids": [
+          "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+        ],
+        "episode_ids": [
+          "state-demo-e2"
+        ],
+        "assumptions": [
+          "latest_known_is_defeasible_and_not_proof_of_current_validity"
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "version": "state-decision-v1",
+      "decision_id": "state_dca6df5426a24dec8c7aa87eb528aed2",
+      "recorded_at": "2026-10-19T16:54:07.772520Z",
+      "engine_sha256": "9ef7670c7c6f6e434dd0ff5723e4a879729fe3d0c3df46c65ac36749419e1157",
+      "policy_config": {
+        "single_valued_predicates": [
+          "primary_workplace",
+          "primary_office_city",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "project_task",
+          "office_city",
+          "likes_language",
+          "training_plan",
+          "uses_language",
+          "participates_in"
+        ],
+        "version": "state-storage-v1"
+      },
+      "evidence_budget": 3,
+      "context_char_budget": 8000,
+      "inputs": [
+        {
+          "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+          "assertion_sha256": "9677f47298e6c4918ee26fa38ea26058509d07eed1aa29f0be59c44ecd41fbfe",
+          "annotation_sha256": "32f77157f6febdd87810875699579a3463b2ddd603b5f412c3db5e3f2cefaa1c"
+        },
+        {
+          "assertion_id": "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1",
+          "assertion_sha256": "0e44a6462df02f80289d23ab8797a9688d82bc94a871a2f65df2751abb1d6dbc",
+          "annotation_sha256": "39f9bb321cd1297bd67d766eab0660ffaf959b19bfc4e631e661b2bbc6023e25"
+        }
+      ],
+      "resolution": {
+        "version": "temporal-resolution-v1",
+        "rule_version": "temporal-resolver-v1",
+        "request": {
+          "user_id": "demo",
+          "subject": "user",
+          "predicate": "primary_residence",
+          "mode": "strict_history",
+          "known_as_of": "2026-06-01T10:00:00+08:00",
+          "evaluated_at": "2026-10-19T16:54:07.769079Z",
+          "interpretation": "reanalysis",
+          "reference_at": null,
+          "valid_on": "2026-04-12",
+          "condition": null,
+          "satisfied_conditions": []
+        },
+        "status": "unknown",
+        "value": null,
+        "supports": [
+          {
+            "kind": "asserted_start",
+            "value": "上海",
+            "polarity": "affirmed",
+            "from_day": "2026-05-13",
+            "through_day": "2026-05-13",
+            "assertion_ids": [
+              "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+            ]
+          },
+          {
+            "kind": "transition",
+            "value": "上海",
+            "polarity": "affirmed",
+            "from_day": "2026-05-13",
+            "through_day": "2026-05-13",
+            "assertion_ids": [
+              "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+            ]
+          },
+          {
+            "kind": "observation",
+            "value": "北京",
+            "polarity": "affirmed",
+            "from_day": "2026-03-01",
+            "through_day": "2026-03-01",
+            "assertion_ids": [
+              "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256"
+            ]
+          },
+          {
+            "kind": "asserted_start",
+            "value": "北京",
+            "polarity": "affirmed",
+            "from_day": "2026-01-01",
+            "through_day": "2026-01-01",
+            "assertion_ids": [
+              "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256"
+            ]
+          }
+        ],
+        "assertion_ids": [
+          "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+          "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+        ],
+        "episode_ids": [
+          "state-demo-e1",
+          "state-demo-e2"
+        ],
+        "assumptions": [],
+        "gaps": [
+          "no_evidence_covers_requested_day",
+          "unknown_bounds_do_not_imply_continuity"
+        ]
+      }
+    },
+    {
+      "version": "state-decision-v1",
+      "decision_id": "state_58dd108f80934ce99fec012464cff451",
+      "recorded_at": "2026-10-19T16:54:07.797628Z",
+      "engine_sha256": "9ef7670c7c6f6e434dd0ff5723e4a879729fe3d0c3df46c65ac36749419e1157",
+      "policy_config": {
+        "single_valued_predicates": [
+          "primary_workplace",
+          "primary_office_city",
+          "primary_residence",
+          "certificate_award_year",
+          "project_official_deadline"
+        ],
+        "multi_valued_predicates": [
+          "project_task",
+          "office_city",
+          "likes_language",
+          "training_plan",
+          "uses_language",
+          "participates_in"
+        ],
+        "version": "state-storage-v1"
+      },
+      "evidence_budget": 3,
+      "context_char_budget": 8000,
+      "inputs": [
+        {
+          "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+          "assertion_sha256": "9677f47298e6c4918ee26fa38ea26058509d07eed1aa29f0be59c44ecd41fbfe",
+          "annotation_sha256": "32f77157f6febdd87810875699579a3463b2ddd603b5f412c3db5e3f2cefaa1c"
+        },
+        {
+          "assertion_id": "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1",
+          "assertion_sha256": "0e44a6462df02f80289d23ab8797a9688d82bc94a871a2f65df2751abb1d6dbc",
+          "annotation_sha256": "39f9bb321cd1297bd67d766eab0660ffaf959b19bfc4e631e661b2bbc6023e25"
+        }
+      ],
+      "resolution": {
+        "version": "temporal-resolution-v1",
+        "rule_version": "temporal-resolver-v1",
+        "request": {
+          "user_id": "demo",
+          "subject": "user",
+          "predicate": "primary_residence",
+          "mode": "strict_history",
+          "known_as_of": "2026-06-01T10:00:00+08:00",
+          "evaluated_at": "2026-10-19T16:54:07.794109Z",
+          "interpretation": "reanalysis",
+          "reference_at": null,
+          "valid_on": "2026-05-13",
+          "condition": null,
+          "satisfied_conditions": []
+        },
+        "status": "supported",
+        "value": "上海",
+        "supports": [
+          {
+            "kind": "asserted_start",
+            "value": "上海",
+            "polarity": "affirmed",
+            "from_day": "2026-05-13",
+            "through_day": "2026-05-13",
+            "assertion_ids": [
+              "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+            ]
+          },
+          {
+            "kind": "transition",
+            "value": "上海",
+            "polarity": "affirmed",
+            "from_day": "2026-05-13",
+            "through_day": "2026-05-13",
+            "assertion_ids": [
+              "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+            ]
+          }
+        ],
+        "assertion_ids": [
+          "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1"
+        ],
+        "episode_ids": [
+          "state-demo-e2"
+        ],
+        "assumptions": [],
+        "gaps": []
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+      "episode_id": "state-demo-e1",
+      "user_id": "demo",
+      "known_at": "2026-03-01T10:00:00+08:00",
+      "memory": {
+        "valid_from": "2026-01-01",
+        "valid_to": null,
+        "fact_id": "fact_de0c8a2ed4ed5a94b376bb97813dc839",
+        "subject": "user",
+        "predicate": "primary_residence",
+        "object": "北京",
+        "modality": "current_fact",
+        "condition": null,
+        "recorded_at": "2026-03-01T10:00:00+08:00",
+        "retired_at": null,
+        "status": "current",
+        "source_episode_id": "state-demo-e1",
+        "confidence": null,
+        "supersedes_fact_id": null
+      },
+      "evidence": {
+        "evidence_text": "从2026-01-01开始，我现在住北京。",
+        "start_expression": "2026-01-01",
+        "end_expression": null,
+        "earliest_start": "2026-01-01",
+        "latest_start": "2026-01-01",
+        "earliest_end": null,
+        "latest_end": null
+      },
+      "content_status": "explicit",
+      "model_uncertain": false,
+      "polarity": "affirmed",
+      "condition_scope": "unconditional",
+      "uncertainty_dimensions": [],
+      "current_observation": true,
+      "observation_evidence": "从2026-01-01开始，我现在住北京。",
+      "transition": null,
+      "protocol_version": "assertion-memory-v3",
+      "raw_memory": {
+        "subject": "user",
+        "predicate": "primary_residence",
+        "object": "北京",
+        "modality": "current_fact",
+        "condition": null,
+        "evidence_text": "从2026-01-01开始，我现在住北京。",
+        "start_expression": "2026-01-01",
+        "end_expression": null,
+        "uncertain": false,
+        "polarity": "affirmed",
+        "condition_scope": "unconditional",
+        "uncertainty_dimensions": [],
+        "current_observation": true,
+        "observation_evidence": "从2026-01-01开始，我现在住北京。",
+        "transition": null
+      },
+      "validation_issues": [],
+      "resolutions": [],
+      "observation_origin": "model",
+      "observation_time": "2026-03-01T10:00:00+08:00",
+      "transition_origin": "none"
+    },
+    {
+      "assertion_id": "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1",
+      "episode_id": "state-demo-e2",
+      "user_id": "demo",
+      "known_at": "2026-06-01T10:00:00+08:00",
+      "memory": {
+        "valid_from": "2026-05-13",
+        "valid_to": null,
+        "fact_id": "fact_b71a5c8a263f525d8da0a1dbac23da4f",
+        "subject": "user",
+        "predicate": "primary_residence",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "recorded_at": "2026-06-01T10:00:00+08:00",
+        "retired_at": null,
+        "status": "current",
+        "source_episode_id": "state-demo-e2",
+        "confidence": null,
+        "supersedes_fact_id": null
+      },
+      "evidence": {
+        "evidence_text": "从2026-05-13开始，我的主要居住城市由北京变为上海。",
+        "start_expression": "2026-05-13",
+        "end_expression": null,
+        "earliest_start": "2026-05-13",
+        "latest_start": "2026-05-13",
+        "earliest_end": null,
+        "latest_end": null
+      },
+      "content_status": "explicit",
+      "model_uncertain": false,
+      "polarity": "affirmed",
+      "condition_scope": "unconditional",
+      "uncertainty_dimensions": [],
+      "current_observation": false,
+      "observation_evidence": null,
+      "transition": {
+        "previous_object": "北京",
+        "new_object": "上海",
+        "change_expression": "由北京变为上海",
+        "evidence_text": "从2026-05-13开始，我的主要居住城市由北京变为上海。",
+        "single_change_evidence": null,
+        "scope_start_expression": null,
+        "scope_end_expression": null,
+        "event_date_expression": "2026-05-13",
+        "constraint_evidence": null
+      },
+      "protocol_version": "assertion-memory-v3",
+      "raw_memory": {
+        "subject": "user",
+        "predicate": "primary_residence",
+        "object": "上海",
+        "modality": "current_fact",
+        "condition": null,
+        "evidence_text": "从2026-05-13开始，我的主要居住城市由北京变为上海。",
+        "start_expression": "2026-05-13",
+        "end_expression": null,
+        "uncertain": false,
+        "polarity": "affirmed",
+        "condition_scope": "unconditional",
+        "uncertainty_dimensions": [],
+        "current_observation": false,
+        "observation_evidence": null,
+        "transition": {
+          "previous_object": "北京",
+          "new_object": "上海",
+          "change_expression": "由北京变为上海",
+          "event_date_expression": "2026-05-13",
+          "evidence_text": "从2026-05-13开始，我的主要居住城市由北京变为上海。",
+          "single_change_evidence": null,
+          "scope_start_expression": null,
+          "scope_end_expression": null,
+          "constraint_evidence": null
+        }
+      },
+      "validation_issues": [],
+      "resolutions": [],
+      "observation_origin": "none",
+      "observation_time": null,
+      "transition_origin": "model"
+    }
+  ],
+  "annotations": [
+    {
+      "version": "temporal-annotation-v1",
+      "rule_version": "source-time-v1",
+      "assertion_id": "assertion_0772ea8e6bae60862abe67a4d9a0317daea51e6d8ab9fcfae2f6da087fb90256",
+      "assertion_sha256": "9677f47298e6c4918ee26fa38ea26058509d07eed1aa29f0be59c44ecd41fbfe",
+      "episode_sha256": "1df654d151b2538d61fc7c53ab3e2a7e2664ccdab0b64afba96ec2ce449907c1",
+      "evidence_known_at": "2026-03-01T10:00:00+08:00",
+      "created_at": "2026-10-19T16:54:07.554229Z",
+      "observed_at": "2026-03-01T10:00:00+08:00",
+      "asserted_on": null,
+      "asserted_start": "2026-01-01",
+      "coverage_start": null,
+      "coverage_through": null,
+      "transition_on": null,
+      "previous_object": null,
+      "notes": [
+        "observation_is_not_onset_or_termination"
+      ]
+    },
+    {
+      "version": "temporal-annotation-v1",
+      "rule_version": "source-time-v1",
+      "assertion_id": "assertion_da3bde40255fd9296a816376a884c6404f9629195e6b8b643f89c211893320d1",
+      "assertion_sha256": "0e44a6462df02f80289d23ab8797a9688d82bc94a871a2f65df2751abb1d6dbc",
+      "episode_sha256": "570fd49d030c982a803d4cd278e67ec36999c1ba317ab0cead6f6b1b9c7387b8",
+      "evidence_known_at": "2026-06-01T10:00:00+08:00",
+      "created_at": "2026-10-19T16:54:07.670506Z",
+      "observed_at": null,
+      "asserted_on": null,
+      "asserted_start": "2026-05-13",
+      "coverage_start": null,
+      "coverage_through": null,
+      "transition_on": "2026-05-13",
+      "previous_object": "北京",
+      "notes": [
+        "transition_does_not_fill_unobserved_history"
+      ]
+    }
+  ],
+  "legacy_fact_projection": [
+    {
+      "valid_from": "2026-01-01",
+      "valid_to": null,
+      "fact_id": "fact_de0c8a2ed4ed5a94b376bb97813dc839",
+      "subject": "user",
+      "predicate": "primary_residence",
+      "object": "北京",
+      "modality": "current_fact",
+      "condition": null,
+      "recorded_at": "2026-03-01T10:00:00+08:00",
+      "retired_at": null,
+      "status": "current",
+      "source_episode_id": "state-demo-e1",
+      "confidence": null,
+      "supersedes_fact_id": null
+    }
+  ]
+}

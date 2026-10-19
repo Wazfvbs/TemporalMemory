@@ -1,1 +1,2 @@
 test_temporal_semantics.py text eol=lf
+test_state_integration.py text eol=lf
