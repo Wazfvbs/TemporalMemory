@@ -36,6 +36,8 @@ class QueryReply(StrictRecord):
     evidence_event_ids: tuple[str, ...] = ()
     error_code: str | None = None
     calls: tuple[CallObservation, ...] = ()
+    explanation: str | None = None
+    uncertainty_reason: Literal["insufficient_evidence", "conflicting_evidence", "unresolved_evidence"] | None = None
 
     @model_validator(mode="after")
     def well_formed_answer(self):
@@ -46,6 +48,10 @@ class QueryReply(StrictRecord):
             raise ValueError("failed/unsupported execution cannot contain a semantic answer")
         if len(self.evidence_event_ids) != len(set(self.evidence_event_ids)):
             raise ValueError("duplicate evidence citations")
+        if (self.explanation is None) != (self.uncertainty_reason is None):
+            raise ValueError("UNKNOWN explanation and reason must be supplied together")
+        if self.explanation is not None and (self.status != "ok" or self.answer_kind != "UNKNOWN"):
+            raise ValueError("only a semantic UNKNOWN may have an uncertainty explanation")
         return self
 
 

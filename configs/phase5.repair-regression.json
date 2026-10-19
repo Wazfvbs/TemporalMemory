@@ -1,0 +1,17 @@
+{
+  "version": "phase5-repair-live-regression-v1",
+  "archive_sha256": "09bcdb380315288bc4f77a8eaa87c8834aa9db838916773bb5385d6accc3c369",
+  "split": "dev",
+  "scenario_ids": ["TM-S1-001", "TM-S2-001", "TM-S6-001"],
+  "fact_budget": 3,
+  "context_chars": 8000,
+  "max_actual_calls": 80,
+  "max_api_failures": 6,
+  "max_wall_seconds": 1800,
+  "max_attempts": 2,
+  "timeout_seconds": 90,
+  "formal_experiment": false,
+  "price_configuration": null,
+  "authorization": "开始真实回归",
+  "authorization_date": "2026-10-19"
+}

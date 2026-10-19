@@ -24,6 +24,7 @@ from temporal_memory.storage import SQLiteStore
 from temporal_memory.evaluation.inputs import requests_from_scenario
 from temporal_memory.evaluation.protocol import parse_query
 from temporal_memory.evaluation.runner import QueryPrediction
+from temporal_memory.evaluation.unknown import explain_unknown
 
 
 VARIANTS = ("B0", "B2", "Ours", "Ours_no_path_time")
@@ -223,10 +224,17 @@ def answer_case(store, user, case, variant, dense, *, fact_budget, context_chars
         else:
             selected, budget = retrieve(store, user, query, spec, variant, dense, fact_budget=fact_budget, context_chars=context_chars)
             kind, value, ids, paths = compose(query, spec, selected, variant)
+            if kind == "UNKNOWN":
+                explanation = explain_unknown(store, user, query, spec, selected, records_at(store, user, query),
+                    fact_budget=fact_budget, context_chars=context_chars)
+                trace["unknown_explanation"] = explanation
+                ids = tuple(explanation["event_ids"])
             if not set(ids) <= set(citation_map):
                 raise ValueError("answer provenance exceeds visible evidence")
             payload = {"status": "ok", "answer_kind": kind, "value": value,
                        "evidence_event_ids": tuple(citation_map[e] for e in ids)}
+            if kind == "UNKNOWN":
+                payload.update(explanation=explanation["message"], uncertainty_reason=explanation["category"])
             trace.update(selected=[r.context() for r in selected], paths=paths, budget=budget)
     except ModelCallError as error:
         payload = {"status": failure_status(error.code), "error_code": error.code}
@@ -308,7 +316,7 @@ def run_scenario(row, config, embedding, *, output: Path, ledger, chat=None, fix
                     with ledger.scope("extraction"):
                         extraction = LLMExtractor(generator, config.predicates, subjects=subjects).extract(episode)
                     pipeline = ModelMemoryPipeline(manager, FixedExtraction(extraction),
-                        ScopedAnalyzer(LLMSemanticAnalyzer(generator), ledger),
+                        ScopedAnalyzer(LLMSemanticAnalyzer(generator, config.policy), ledger),
                         DenseSemanticRetriever(embedding, top_k=config.top_k, query_instruction=config.query_instruction))
                     with ledger.scope("write_retrieval"):
                         prepared = pipeline.prepare(episode, processed_at=instant)

@@ -8,7 +8,10 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from pathlib import Path
 
 from temporal_memory.evaluation.data import ArchiveDataset, strict_loads
-from temporal_memory.evaluation.experiment import VARIANTS
+from temporal_memory.evaluation.experiment import VARIANTS, EvidenceRecord, records_at
+from temporal_memory.evaluation.unknown import audit_unknown_explanation
+from temporal_memory.evaluation.protocol import parse_query
+from temporal_memory.contracts import MemoryFact
 from temporal_memory.evaluation.pilot import write_json
 from temporal_memory.evaluation.runner import QueryPrediction
 from temporal_memory.evaluation.scoring import _aggregate, fraction, percentile, score_queries, summarize_calls
@@ -58,6 +61,22 @@ def score_run(run):
                 for q in t["retrieval"][variant]:
                     paths_returned.extend(audit_retrieval(q, cases[q["query_id"]], store,
                         fact_budget=frozen["pilot"]["fact_budget"], context_chars=frozen["pilot"]["context_chars"]))
+                    prediction = next(p for p in predictions if p.query_id == q["query_id"])
+                    if "unknown_explanation" in q:
+                        query, source_map = cases[q["query_id"]].model_input()
+                        user = "actor_" + sha256(t["scenario_id"].encode()).hexdigest()[:16]
+                        selected_records = tuple(EvidenceRecord(
+                            MemoryFact.model_validate_json(json.dumps(r["fact"])), tuple(r["event_ids"]), r["revision"]
+                        ) for r in q["selected"])
+                        checked = audit_unknown_explanation(q["unknown_explanation"], query, parse_query(query), store, user,
+                            all_records=records_at(store, user, query), selected=selected_records,
+                            fact_budget=frozen["pilot"]["fact_budget"], context_chars=frozen["pilot"]["context_chars"])
+                        if (prediction.status != "ok" or prediction.answer_kind != "UNKNOWN"
+                                or prediction.explanation != checked["message"]
+                                or set(prediction.evidence_event_ids) != {source_map[e] for e in checked["event_ids"]}):
+                            raise ValueError("UNKNOWN prediction disagrees with persisted explanation")
+                    elif prediction.explanation is not None:
+                        raise ValueError("UNKNOWN explanation trace is missing")
         temporal = Counter(p["temporal_state"] for p in paths_returned)
         shared_writes = all(len(set(item.values())) == 1 and next(iter(item.values())) ==
             sha256(json.dumps(cp["versioned"], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
