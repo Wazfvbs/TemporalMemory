@@ -2,9 +2,27 @@
 
 《基于时序知识图谱与语义推理的 Agent 动态记忆演化系统》
 
-TemporalMemory 是一个面向中文单用户场景的独立研究原型，目标是把对话中的动态事实整理为带时间、来源和版本的记忆，并支持有证据路径的有限图查询。当前已完成 **Phase 0–4**，开展了 P5 开发诊断，并提供本地审查工作台。当前暂停业务开发，优先审查现有结果；正式效果评估和 Phase 6 服务尚未完成。
+TemporalMemory 是一个面向中文单用户场景的独立研究原型，目标是把对话中的动态事实整理为带时间、来源和版本的记忆，并支持有证据路径的有限图查询。当前已完成 **Phase 0–4**、P5 协议、开发回归和断言 v3 单轮真实测试。真实测试部分通过，正式效果评估和 Phase 6 服务尚未完成。
 
 需求依据：[docs/PROJECT.md](docs/PROJECT.md)。阶段任务见 [TASKS.md](TASKS.md)，架构边界见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
+最新 [断言 v3 真实测试](docs/PHASE5.md#layered-live-validation)：51 请求（Qwen 29、BGE 22），接口失败/截断 0，12/12 原文留存，10 消息候选完整通过、1 部分保留、1 拒绝；源事实仍有遗漏。原 11 题范围内 B0 **7/11**、B2/Ours **9/11**，后两者答案和证据充分均 9/11。S6 独立历史视图已真实生成有界证明，主基线未混入该结果；S1 漏抽项目语言/偏好子模态、S2 实体引用和独立观察视图问题保留，图路径仍 0。**484 passed**，233 历史文件及 49 业务源码核验不变；详见 [报告](experiments/reports/phase5_layered_live_validation_v1.json)。这是开发诊断，不宣称算法优势。
+
+此前 [断言 v3 离线修复](docs/PHASE5.md#layered-repairs) 保留分层校验、retain 防误丢弃、受约束实体与独立时间字段的验收。全部 16 份旧回复逐条重放，12 消息最后回复为 11 完整/1 部分、14 条断言；三个误 IGNORE 改为 CONFIRM，469 测试、230 历史文件不变。旧 [离线报告](experiments/reports/phase5_layered_repairs_v1.json) 和 [公开夹具](experiments/fixtures/assertion_v3/saved_replies_v1.json) 不改，可无 API 查收：
+
+```powershell
+.\.venv\Scripts\python scripts/verify_layered_repairs.py --output runs/layered-review-next
+```
+
+上次 [真实验证](docs/PHASE5.md#assertion-live-validation) 仍保留原结果：37 次请求（Qwen 25、BGE 12），12/12 原文留存、8/12 消息通过抽取；B0/B2/Ours 在当轮批准范围内均 7/11，版本化答案及证据充分仅 5/11。不能用本轮离线修复改写这些分数或宣称算法优势，详见 [原报告](experiments/reports/phase5_assertion_live_validation_v1.json)。
+
+此前离线修复见 [PHASE5 第 18 节](docs/PHASE5.md#assertion-repairs)：显式 `assertion-v2` 保存原文与失败回复、独立判断多值兼容、分开当前自述和有界历史推导。原入口和 P4 图谱继续可用，新能力未混入旧成绩。可复现离线查收：
+
+```powershell
+.\.venv\Scripts\python scripts/run_assertion_memory.py --input experiments/fixtures/assertion_v2/s6.json --output runs/assertion-review-next
+```
+
+输出须为新目录，查看其 `report.json` 的原文处理、断言、已接纳事实、每次回复及查询证据。该入口仅使用人工 Mock，未读取 `.env`；旧审批网页和分发包仍为原快照。
 
 ## 本地开发
 
@@ -68,7 +86,7 @@ Phase 1 提供 `temporal_memory.contracts` 中的严格、不可原地修改的�
 .\.venv\Scripts\python scripts/score_phase5_run.py --run runs/phase5/my-structured-run
 ```
 
-输出目录须为新目录；其中使用显式 Mock embedding，不作为真实 BGE 质量实验。真实入口仅允许有调用上限的 5–10 个 dev 场景，费用未知时不报告金额。
+输出目录须为新目录；其中使用显式 Mock embedding，不作为真实 BGE 质量实验。普通真实入口允许有调用上限的 5–10 个 dev 场景；已授权单轮 S1/S2/S6 使用独立严格配置，费用未知时不报告金额。
 
 ## 审查工作台
 
@@ -86,7 +104,17 @@ Phase 1 提供 `temporal_memory.contracts` 中的严格、不可原地修改的�
 
 **当前裁定**：用户已采纳全部 AI 建议，保留通过/修订/暂缓，冻结 19 查询的限定答案范围。真实 v2 旧输出离线复评为 B0 14/19，B2/Ours/消融均 11/19，新增模型调用 0；不是正式实验。网页可查看裁定及复评；原 AI 报告和 v1 离线包保留历史状态，详见 [用户裁定](docs/PHASE5.md#ratification)。动作 F1、完整状态指标及付费批量仍未批准。
 
-**V3 评测验收**：已按用户确认的四项规则完成协议旁路与离线回归，新增 54 项人工/Mock 测试，完整 **304 passed**。原答案、预测和 P4 算法保持不变；模态、未知条件、替代充分证据和获知时间分别核验。真实 v2 的 31 条策略执行与原规则一致，但仍有抽取/最终状态错误；19 题答案比例未变。查阅 [协议差异、失败案例与修复预算](docs/PHASE5.md#reliable-v3) 和 [新版诊断报告](experiments/reports/phase5_protocol_v3_regression.json)。本轮模型调用 0，阶段 C 仅为修复计划。
+**V3 评测验收（A/B 历史记录）**：按用户确认的四项规则完成旁路与离线回归，当时新增 54 项测试、完整 304 passed。原答案、预测和 P4 算法保持不变；真实 v2 31 条策略执行与原规则一致，仍有抽取/最终状态错误，19 题答案比例未变。详见 [协议与验收](docs/PHASE5.md#reliable-v3) 和 [诊断报告](experiments/reports/phase5_protocol_v3_regression.json)。
+
+**阶段 C 最小修复**：新增 37 项测试，完整 **341 passed**。已修订事实/计划与兼容关系 Prompt、受限模态防错、UNKNOWN 的已知证据/缺口解释及截断重试；未修改六动作、V3/gold、19 题范围、图谱或 SQLite 版本逻辑。旧答案冻结重放中证据支持改善，不能据此声称新模型准确率或图谱优势；S1/S2 真实恢复率仍待调用验证。本轮 API 调用 0，报告与预算见 [PHASE5 第 15 节](docs/PHASE5.md#minimal-repairs)。
+
+**随后真实回归**：S1/S2/S6 单轮 44 请求（Qwen 28、BGE 16），2 次传输错误、0 截断，已知 32,860 Token，费用未知。11 道范围内批准题 B0 7/11，B2/Ours/消融各 5/11，比旧同范围各少对 1 题；S1 共存未修复，S2 抽出事实但原文校验失败，S6 已批准答案及证据 3/3。全 15 题、全 dev 304 分母及未支持结果保留，不宣称算法优势。全量 353 项测试及随后 5 项新增审计测试通过；详见 [真实回归报告](docs/PHASE5.md#live-regression)。
+
+**逐字段审查**：[PHASE5 第 17 节](docs/PHASE5.md#decision-review) 提供 S1 完整决策字段/Prompt/规则门槛、S2 六次抽取请求及失败位置、S6 全断言留存的新要求与未实施设计；审查材料不改旧模型输出、评分、数据库或图谱。
+
+```powershell
+.\.venv\Scripts\python scripts/verify_minimal_repairs.py --output runs/phase5-minimal-repairs-next
+```
 
 ## 目录
 
