@@ -8,9 +8,16 @@ from temporal_memory.contracts.inference import GenerationSettings, ModelInfo
 
 
 class ModelCallError(RuntimeError):
-    def __init__(self, code: str, *, retryable: bool = False) -> None:
+    def __init__(self, code: str, *, retryable: bool = False, category: str | None = None,
+                 http_status: int | None = None, response_content: str | None = None,
+                 finish_reason: str | None = None, prompt_tokens: int | None = None,
+                 completion_tokens: int | None = None) -> None:
         self.code = code
         self.retryable = retryable
+        self.category, self.http_status = category, http_status
+        self.response_content = response_content
+        self.finish_reason = finish_reason
+        self.prompt_tokens, self.completion_tokens = prompt_tokens, completion_tokens
         super().__init__(code)
 
 

@@ -1,0 +1,53 @@
+{
+  "version": "manual-assertion-probe-v1",
+  "description": "Synthetic failure injection; historical failed bytes were unavailable",
+  "episodes": [
+    {
+      "episode_id": "office-failed",
+      "source_text": "从2026-01-01起直到现在，我唯一的主要办公城市是北京。",
+      "user_id": "s2-probe",
+      "source_type": "offline-diagnostic",
+      "recorded_at": "2026-03-01T10:00:00+08:00",
+      "created_at": "2026-03-01T10:00:00+08:00"
+    },
+    {
+      "episode_id": "office-change",
+      "source_text": "从2026-05-10开始，我的唯一主要办公城市由北京变为上海。",
+      "user_id": "s2-probe",
+      "source_type": "offline-diagnostic",
+      "recorded_at": "2026-06-01T10:00:00+08:00",
+      "created_at": "2026-06-01T10:00:00+08:00"
+    },
+    {
+      "episode_id": "office-now",
+      "source_text": "确认一下，我现在的唯一主要办公城市仍是上海。",
+      "user_id": "s2-probe",
+      "source_type": "offline-diagnostic",
+      "recorded_at": "2026-07-01T10:00:00+08:00",
+      "created_at": "2026-07-01T10:00:00+08:00"
+    },
+    {
+      "episode_id": "office-project-failed",
+      "source_text": "“星河-01”项目办公室也设在上海，我正在参与该项目。",
+      "user_id": "s2-probe",
+      "source_type": "offline-diagnostic",
+      "recorded_at": "2026-08-01T10:00:00+08:00",
+      "created_at": "2026-08-01T10:00:00+08:00"
+    }
+  ],
+  "mock_replies": [
+    {
+      "code": "transport_error",
+      "retryable": true,
+      "category": "TimeoutError"
+    },
+    "{\"memories\": [{\"subject\": \"user\", \"predicate\": \"primary_office_city\", \"object\": \"北京市\", \"modality\": \"current_fact\", \"condition\": null, \"evidence_text\": \"从2026-01-01起直到现在，我唯一的主要办公城市是北京。\", \"start_expression\": null, \"end_expression\": null, \"uncertain\": false, \"polarity\": \"affirmed\", \"condition_scope\": \"unconditional\", \"uncertainty_dimensions\": [], \"current_observation\": false, \"observation_evidence\": null, \"transition\": null}]}",
+    "{\"memories\": [{\"subject\": \"user\", \"predicate\": \"primary_office_city\", \"object\": \"上海\", \"modality\": \"current_fact\", \"condition\": null, \"evidence_text\": \"从2026-05-10开始，我的唯一主要办公城市由北京变为上海。\", \"start_expression\": \"2026-05-10\", \"end_expression\": null, \"uncertain\": false, \"polarity\": \"affirmed\", \"condition_scope\": \"unconditional\", \"uncertainty_dimensions\": [], \"current_observation\": false, \"observation_evidence\": null, \"transition\": null}]}",
+    "{\"intent\": \"replace\", \"retain\": true, \"uncertain\": false, \"target_fact_id\": null, \"evidence_text\": \"从2026-05-10开始，我的唯一主要办公城市由北京变为上海。\", \"relations\": [], \"compatibility\": []}",
+    "{\"memories\": [{\"subject\": \"user\", \"predicate\": \"primary_office_city\", \"object\": \"上海\", \"modality\": \"current_fact\", \"condition\": null, \"evidence_text\": \"确认一下，我现在的唯一主要办公城市仍是上海。\", \"start_expression\": null, \"end_expression\": null, \"uncertain\": false, \"polarity\": \"affirmed\", \"condition_scope\": \"unconditional\", \"uncertainty_dimensions\": [], \"current_observation\": true, \"observation_evidence\": \"确认一下，我现在的唯一主要办公城市仍是上海。\", \"transition\": null}]}",
+    "{\"intent\": \"assert\", \"retain\": true, \"uncertain\": false, \"target_fact_id\": null, \"evidence_text\": null, \"relations\": [], \"compatibility\": []}",
+    "{\"memories\": [{\"subject\": \"星河-01\", \"predicate\": \"office_city\", \"object\": \"上海\", \"modality\": \"current_fact\", \"condition\": null, \"evidence_text\": \"“星河-01”项目办公室也设在上海，我正在参与该项目。\", \"start_expression\": null, \"end_expression\": null, \"uncertain\": false, \"polarity\": \"affirmed\", \"condition_scope\": \"unconditional\", \"uncertainty_dimensions\": [], \"current_observation\": false, \"observation_evidence\": null, \"transition\": null}]}",
+    "{\"memories\": [{\"subject\": \"user\", \"predicate\": \"office_city\", \"object\": \"上海\", \"modality\": \"current_fact\", \"condition\": null, \"evidence_text\": \"“星河-01”项目办公室也设在上海，我正在参与该项目。\", \"start_expression\": null, \"end_expression\": null, \"uncertain\": false, \"polarity\": \"affirmed\", \"condition_scope\": \"unconditional\", \"uncertainty_dimensions\": [], \"current_observation\": false, \"observation_evidence\": null, \"transition\": null}, {\"subject\": \"user\", \"predicate\": \"participates_in\", \"object\": \"星河01\", \"modality\": \"current_fact\", \"condition\": null, \"evidence_text\": \"“星河-01”项目办公室也设在上海，我正在参与该项目。\", \"start_expression\": null, \"end_expression\": null, \"uncertain\": false, \"polarity\": \"affirmed\", \"condition_scope\": \"unconditional\", \"uncertainty_dimensions\": [], \"current_observation\": false, \"observation_evidence\": null, \"transition\": null}]}"
+  ],
+  "queries": []
+}

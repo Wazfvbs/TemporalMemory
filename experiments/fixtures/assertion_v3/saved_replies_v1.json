@@ -1,0 +1,2400 @@
+{
+  "version": "saved-assertion-replies-v1",
+  "description": "Unmodified historical replies and public source inputs; no gold",
+  "source_file_sha256": {
+    "runs/phase5-assertion-live-v1/blind-inputs.json": "01f11bf369c6c340ccc035f6ac74ba1bd88e63fe888be29cd8cf0a4dfdb0789c",
+    "runs/phase5-assertion-live-v1/TM-S1-001/trace.json": "8180da50aeb3ca5f8faab169ac025c126b41d2fe061c2a6f8b08a5b141c2f284",
+    "runs/phase5-assertion-live-v1/TM-S2-001/trace.json": "46db1a50b359e1082901f587df2803fc468561754cc400b9c5deb2e244507bc6",
+    "runs/phase5-assertion-live-v1/TM-S6-001/trace.json": "8800fc17f0ac472e5c4f2b3e67b1544468c0ba59669cf758399a29a32a8949d0"
+  },
+  "scenes": [
+    {
+      "scenario_id": "TM-S1-001",
+      "events": [
+        {
+          "event_id": "TM-S1-001-E1",
+          "recorded_at": "2026-02-03T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "我一直挺喜欢用Python写程序。"
+        },
+        {
+          "event_id": "TM-S1-001-E2",
+          "recorded_at": "2026-03-07T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "另外，我也喜欢Go，先前说的Python也依然喜欢。"
+        },
+        {
+          "event_id": "TM-S1-001-E3",
+          "recorded_at": "2026-04-09T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "再确认一次，我喜欢Python。"
+        },
+        {
+          "event_id": "TM-S1-001-E4",
+          "recorded_at": "2026-05-13T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "我参与的项目“星河-01”使用Go开发。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "TM-S1-001-CP1",
+          "after_event_id": "TM-S1-001-E1",
+          "knowledge_cutoff": "2026-02-03T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S1-001-Q1",
+              "query_type": "CURRENT_STATE",
+              "question": "林澈表示喜欢哪门语言？",
+              "valid_at": null,
+              "known_as_of": "2026-02-03T10:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "checkpoint_id": "TM-S1-001-CP2",
+          "after_event_id": "TM-S1-001-E2",
+          "knowledge_cutoff": "2026-03-07T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S1-001-Q2",
+              "query_type": "CURRENT_STATE",
+              "question": "此时已知喜欢的编程语言有哪些？",
+              "valid_at": null,
+              "known_as_of": "2026-03-07T10:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "checkpoint_id": "TM-S1-001-CP3",
+          "after_event_id": "TM-S1-001-E3",
+          "knowledge_cutoff": "2026-04-09T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S1-001-Q3",
+              "query_type": "MEMORY_COUNT",
+              "question": "第三条话之后，不重复的喜好语言有几种？",
+              "valid_at": null,
+              "known_as_of": "2026-04-09T10:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "checkpoint_id": "TM-S1-001-CP4",
+          "after_event_id": "TM-S1-001-E4",
+          "knowledge_cutoff": "2026-05-13T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S1-001-Q4",
+              "query_type": "GRAPH_MULTI_HOP",
+              "question": "林澈参与的“星河-01”项目使用哪门语言？",
+              "valid_at": null,
+              "known_as_of": "2026-05-13T10:00:00+08:00"
+            },
+            {
+              "query_id": "TM-S1-001-Q5",
+              "query_type": "CURRENT_STATE",
+              "question": "项目使用Go，是否意味着林澈不再喜欢Python？",
+              "valid_at": null,
+              "known_as_of": "2026-05-13T10:00:00+08:00"
+            }
+          ]
+        }
+      ],
+      "trace": {
+        "source_map": {
+          "ev_9f397a969196935ce14a1a33": "TM-S1-001-E1",
+          "ev_2789cac5c705edb757175ad3": "TM-S1-001-E2",
+          "ev_09fcb4870e145d6e5149a6f2": "TM-S1-001-E3",
+          "ev_85a3b6e94ff409198c6c388d": "TM-S1-001-E4"
+        },
+        "model_attempts": [
+          {
+            "attempt_id": "2e8339dbfd4f4ffcb59c4c652a36dd7e",
+            "episode_id": "ev_9f397a969196935ce14a1a33",
+            "user_id": "actor_9b66df2500a39c40",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "b7ff5ab62856d2d161c15842093ad0f4c241b7ead9d7946528532ac982e30da2",
+              "response_sha256": "5a452c67dcaad802cec3e0a73da253c1db1a42e826a54f062fce2f2fea5b0a98",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "valid",
+              "elapsed_ms": 3095.3985000014654,
+              "prompt_tokens": 1543,
+              "completion_tokens": 155,
+              "validation_field": null
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我一直挺喜欢用Python写程序。\",\n      \"modality\": \"preference\",\n      \"object\": \"Python\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"likes_language\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "7794ad9cec484ad08424f700df40e76b",
+            "episode_id": "ev_2789cac5c705edb757175ad3",
+            "user_id": "actor_9b66df2500a39c40",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "67519c65b3a9e28ffc404ff6c01da9c90385e8725b508b09bfeea3610c96561b",
+              "response_sha256": "3d8dce9cd2efadabc3d1975e6b2ebeffd57208ed97102ae26145bc2fad1919f0",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "valid",
+              "elapsed_ms": 4469.089599999279,
+              "prompt_tokens": 1544,
+              "completion_tokens": 290,
+              "validation_field": null
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我也喜欢Go\",\n      \"modality\": \"preference\",\n      \"object\": \"Go\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"likes_language\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    },\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"先前说的Python也依然喜欢\",\n      \"modality\": \"preference\",\n      \"object\": \"Python\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"likes_language\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "648b1be871e84d24aa1484c83d6831e8",
+            "episode_id": "ev_09fcb4870e145d6e5149a6f2",
+            "user_id": "actor_9b66df2500a39c40",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "feed4b3de241a6928543000c85278d7b0943fab0bf62f4e4d6e240431b9f8475",
+              "response_sha256": "3184c50c0da7bf8e2d0d1368258ac7e32b7bc83d88014e1a10bf2d6c6673ceb6",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "valid",
+              "elapsed_ms": 3992.644299996755,
+              "prompt_tokens": 1542,
+              "completion_tokens": 154,
+              "validation_field": null
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"再确认一次，我喜欢Python。\",\n      \"modality\": \"preference\",\n      \"object\": \"Python\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"likes_language\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "de77ad23b68749c09cc6bd9d52e52f1d",
+            "episode_id": "ev_85a3b6e94ff409198c6c388d",
+            "user_id": "actor_9b66df2500a39c40",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "b038711247b20955a948568cd8749abcf4a5d4bf685b6d7da3e8e701ff535d61",
+              "response_sha256": "cee7e20259cc079fd7621c5ab52bbb8442e38e03b9e7539f895ecc7167042c64",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "unconfigured_subject_or_predicate",
+              "elapsed_ms": 7543.978199999401,
+              "prompt_tokens": 1554,
+              "completion_tokens": 317,
+              "validation_field": "memories.0.subject_or_predicate"
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我参与的项目“星河 -01”使用 Go 开发。\",\n      \"modality\": \"current_fact\",\n      \"object\": \"Go\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"uses_language\",\n      \"start_expression\": null,\n      \"subject\": \"星河 -01\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    },\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我参与的项目“星河 -01”使用 Go 开发。\",\n      \"modality\": \"current_fact\",\n      \"object\": \"星河 -01\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"participates_in\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "d4de592b6aca4a819fbe5076019ff20d",
+            "episode_id": "ev_85a3b6e94ff409198c6c388d",
+            "user_id": "actor_9b66df2500a39c40",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "36ec5d1b509f614d7a890b9ddd09df8da6346ed3c58be36f063dc3afc88d23bd",
+              "response_sha256": "6eda294869d70c268fcc86ff913644ac89c1f11b9e5c3fc9ae5749bc0ca155f4",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 2,
+              "status": "unconfigured_subject_or_predicate",
+              "elapsed_ms": 7798.375400001532,
+              "prompt_tokens": 1728,
+              "completion_tokens": 315,
+              "validation_field": "memories.0.subject_or_predicate"
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我参与的项目“星河 -01”使用Go开发。\",\n      \"modality\": \"current_fact\",\n      \"object\": \"Go\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"uses_language\",\n      \"start_expression\": null,\n      \"subject\": \"星河 -01\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    },\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我参与的项目“星河 -01”使用Go开发。\",\n      \"modality\": \"current_fact\",\n      \"object\": \"星河 -01\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"participates_in\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          }
+        ],
+        "writes": [
+          {
+            "event_id": "TM-S1-001-E1",
+            "request": {
+              "request_id": "ev_9f397a969196935ce14a1a33:000",
+              "episode": {
+                "episode_id": "ev_9f397a969196935ce14a1a33",
+                "user_id": "actor_9b66df2500a39c40",
+                "source_type": "synthetic_dev",
+                "source_text": "我一直挺喜欢用Python写程序。",
+                "recorded_at": "2026-02-03T10:00:00+08:00",
+                "created_at": "2026-02-03T10:00:00+08:00"
+              },
+              "candidate": {
+                "valid_from": null,
+                "valid_to": null,
+                "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                "subject": "user",
+                "predicate": "likes_language",
+                "object": "Python",
+                "modality": "preference",
+                "condition": null,
+                "recorded_at": "2026-02-03T10:00:00+08:00",
+                "retired_at": null,
+                "status": "current",
+                "source_episode_id": "ev_9f397a969196935ce14a1a33",
+                "confidence": null,
+                "supersedes_fact_id": null
+              },
+              "analysis": {
+                "intent": "assert",
+                "retain": true,
+                "uncertain": false,
+                "target_fact_id": null,
+                "evidence_text": "我一直挺喜欢用Python写程序。",
+                "relations": [],
+                "model_version": "Qwen/Qwen3.5-35B-A3B@unverified",
+                "compatibility": []
+              },
+              "processed_at": "2026-02-03T10:00:00+08:00",
+              "resolves_request_id": null,
+              "inference_trace": [
+                {
+                  "task": "extraction",
+                  "prompt_version": "extraction-zh-v4-assertion",
+                  "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+                  "prompt_sha256": "b7ff5ab62856d2d161c15842093ad0f4c241b7ead9d7946528532ac982e30da2",
+                  "response_sha256": "5a452c67dcaad802cec3e0a73da253c1db1a42e826a54f062fce2f2fea5b0a98",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 3095.3985000014654,
+                  "prompt_tokens": 1543,
+                  "completion_tokens": 155,
+                  "validation_field": null
+                },
+                {
+                  "task": "relations",
+                  "prompt_version": "relations-zh-v3-compatibility",
+                  "schema_sha256": "5b70252e82145241479bc5f9a84f22bc47d95d8d153ca792ed8f59a4bb386525",
+                  "prompt_sha256": "0d400b05efb1119c14bd4b8e1318953bc07868790d0cebe18615dd321c88cccc",
+                  "response_sha256": "be378d11937790dc44d176e670f67c23bcd24d948446cbd735a1fd1b39a47ad0",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 1616.3639000005787,
+                  "prompt_tokens": 1024,
+                  "completion_tokens": 64,
+                  "validation_field": null
+                }
+              ],
+              "retrieval_evidence": {
+                "model": {
+                  "provider": "http-embedding",
+                  "model_id": "BAAI/bge-m3",
+                  "revision": null,
+                  "is_mock": false
+                },
+                "top_k": 3,
+                "query_instruction": null,
+                "ranking": []
+              },
+              "extraction_evidence": {
+                "evidence_text": "我一直挺喜欢用Python写程序。",
+                "start_expression": null,
+                "end_expression": null,
+                "earliest_start": null,
+                "latest_start": null,
+                "earliest_end": null,
+                "latest_end": null
+              },
+              "analysis_snapshot": []
+            }
+          },
+          {
+            "event_id": "TM-S1-001-E2",
+            "request": {
+              "request_id": "ev_2789cac5c705edb757175ad3:000",
+              "episode": {
+                "episode_id": "ev_2789cac5c705edb757175ad3",
+                "user_id": "actor_9b66df2500a39c40",
+                "source_type": "synthetic_dev",
+                "source_text": "另外，我也喜欢Go，先前说的Python也依然喜欢。",
+                "recorded_at": "2026-03-07T10:00:00+08:00",
+                "created_at": "2026-03-07T10:00:00+08:00"
+              },
+              "candidate": {
+                "valid_from": null,
+                "valid_to": null,
+                "fact_id": "fact_78df2e3956d356168a7c97adb0cc08a1",
+                "subject": "user",
+                "predicate": "likes_language",
+                "object": "Go",
+                "modality": "preference",
+                "condition": null,
+                "recorded_at": "2026-03-07T10:00:00+08:00",
+                "retired_at": null,
+                "status": "current",
+                "source_episode_id": "ev_2789cac5c705edb757175ad3",
+                "confidence": null,
+                "supersedes_fact_id": null
+              },
+              "analysis": {
+                "intent": "assert",
+                "retain": true,
+                "uncertain": false,
+                "target_fact_id": null,
+                "evidence_text": "另外，我也喜欢Go，先前说的Python也依然喜欢。",
+                "relations": [
+                  {
+                    "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                    "relation": "complementary"
+                  }
+                ],
+                "model_version": "Qwen/Qwen3.5-35B-A3B@unverified",
+                "compatibility": [
+                  {
+                    "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                    "same_assertion": false,
+                    "can_coexist": true,
+                    "evidence_text": "另外，我也喜欢Go，先前说的Python也依然喜欢。"
+                  }
+                ]
+              },
+              "processed_at": "2026-03-07T10:00:00+08:00",
+              "resolves_request_id": null,
+              "inference_trace": [
+                {
+                  "task": "extraction",
+                  "prompt_version": "extraction-zh-v4-assertion",
+                  "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+                  "prompt_sha256": "67519c65b3a9e28ffc404ff6c01da9c90385e8725b508b09bfeea3610c96561b",
+                  "response_sha256": "3d8dce9cd2efadabc3d1975e6b2ebeffd57208ed97102ae26145bc2fad1919f0",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 4469.089599999279,
+                  "prompt_tokens": 1544,
+                  "completion_tokens": 290,
+                  "validation_field": null
+                },
+                {
+                  "task": "relations",
+                  "prompt_version": "relations-zh-v3-compatibility",
+                  "schema_sha256": "5b70252e82145241479bc5f9a84f22bc47d95d8d153ca792ed8f59a4bb386525",
+                  "prompt_sha256": "2062219dccc21dd7de570330aa49fce3ed2b7d58cc7acd12e4abd7999f3235d7",
+                  "response_sha256": "07aa45d1ddb00e012e636729218d1cd3bdc1fd6f7756a089909fbdc1b73bbcf4",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 5357.3393000006035,
+                  "prompt_tokens": 1195,
+                  "completion_tokens": 213,
+                  "validation_field": null
+                }
+              ],
+              "retrieval_evidence": {
+                "model": {
+                  "provider": "http-embedding",
+                  "model_id": "BAAI/bge-m3",
+                  "revision": null,
+                  "is_mock": false
+                },
+                "top_k": 3,
+                "query_instruction": null,
+                "ranking": [
+                  {
+                    "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                    "score": 0.902098038849357
+                  }
+                ]
+              },
+              "extraction_evidence": {
+                "evidence_text": "我也喜欢Go",
+                "start_expression": null,
+                "end_expression": null,
+                "earliest_start": null,
+                "latest_start": null,
+                "earliest_end": null,
+                "latest_end": null
+              },
+              "analysis_snapshot": [
+                {
+                  "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                  "payload_sha256": "c303e91d5f8dedbb4e06b82236dda3f375eb04d7848cfe8d645debd58b642ab5"
+                }
+              ]
+            }
+          },
+          {
+            "event_id": "TM-S1-001-E2",
+            "request": {
+              "request_id": "ev_2789cac5c705edb757175ad3:001",
+              "episode": {
+                "episode_id": "ev_2789cac5c705edb757175ad3",
+                "user_id": "actor_9b66df2500a39c40",
+                "source_type": "synthetic_dev",
+                "source_text": "另外，我也喜欢Go，先前说的Python也依然喜欢。",
+                "recorded_at": "2026-03-07T10:00:00+08:00",
+                "created_at": "2026-03-07T10:00:00+08:00"
+              },
+              "candidate": {
+                "valid_from": null,
+                "valid_to": null,
+                "fact_id": "fact_69b340d8eb575fe8953f314bbd9c634c",
+                "subject": "user",
+                "predicate": "likes_language",
+                "object": "Python",
+                "modality": "preference",
+                "condition": null,
+                "recorded_at": "2026-03-07T10:00:00+08:00",
+                "retired_at": null,
+                "status": "current",
+                "source_episode_id": "ev_2789cac5c705edb757175ad3",
+                "confidence": null,
+                "supersedes_fact_id": null
+              },
+              "analysis": {
+                "intent": "assert",
+                "retain": true,
+                "uncertain": false,
+                "target_fact_id": null,
+                "evidence_text": "另外，我也喜欢Go，先前说的Python也依然喜欢。",
+                "relations": [
+                  {
+                    "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                    "relation": "equivalent"
+                  }
+                ],
+                "model_version": "Qwen/Qwen3.5-35B-A3B@unverified",
+                "compatibility": [
+                  {
+                    "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                    "same_assertion": true,
+                    "can_coexist": true,
+                    "evidence_text": "先前说的Python也依然喜欢"
+                  }
+                ]
+              },
+              "processed_at": "2026-03-07T10:00:00+08:00",
+              "resolves_request_id": null,
+              "inference_trace": [
+                {
+                  "task": "extraction",
+                  "prompt_version": "extraction-zh-v4-assertion",
+                  "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+                  "prompt_sha256": "67519c65b3a9e28ffc404ff6c01da9c90385e8725b508b09bfeea3610c96561b",
+                  "response_sha256": "3d8dce9cd2efadabc3d1975e6b2ebeffd57208ed97102ae26145bc2fad1919f0",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 4469.089599999279,
+                  "prompt_tokens": 1544,
+                  "completion_tokens": 290,
+                  "validation_field": null
+                },
+                {
+                  "task": "relations",
+                  "prompt_version": "relations-zh-v3-compatibility",
+                  "schema_sha256": "5b70252e82145241479bc5f9a84f22bc47d95d8d153ca792ed8f59a4bb386525",
+                  "prompt_sha256": "ecc5d1a2564a0142b9cfa2378fa43b83b5aacc6e1f14eecaef6fe68cb753d527",
+                  "response_sha256": "e17dfd93d6b62a3c2959e4a794ba69023536af9433a94ff55f039a5691ec4f2a",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 3504.449600000953,
+                  "prompt_tokens": 1196,
+                  "completion_tokens": 206,
+                  "validation_field": null
+                }
+              ],
+              "retrieval_evidence": {
+                "model": {
+                  "provider": "http-embedding",
+                  "model_id": "BAAI/bge-m3",
+                  "revision": null,
+                  "is_mock": false
+                },
+                "top_k": 3,
+                "query_instruction": null,
+                "ranking": [
+                  {
+                    "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                    "score": 1.0
+                  }
+                ]
+              },
+              "extraction_evidence": {
+                "evidence_text": "先前说的Python也依然喜欢",
+                "start_expression": null,
+                "end_expression": null,
+                "earliest_start": null,
+                "latest_start": null,
+                "earliest_end": null,
+                "latest_end": null
+              },
+              "analysis_snapshot": [
+                {
+                  "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                  "payload_sha256": "c303e91d5f8dedbb4e06b82236dda3f375eb04d7848cfe8d645debd58b642ab5"
+                }
+              ]
+            }
+          },
+          {
+            "event_id": "TM-S1-001-E3",
+            "request": {
+              "request_id": "ev_09fcb4870e145d6e5149a6f2:000",
+              "episode": {
+                "episode_id": "ev_09fcb4870e145d6e5149a6f2",
+                "user_id": "actor_9b66df2500a39c40",
+                "source_type": "synthetic_dev",
+                "source_text": "再确认一次，我喜欢Python。",
+                "recorded_at": "2026-04-09T10:00:00+08:00",
+                "created_at": "2026-04-09T10:00:00+08:00"
+              },
+              "candidate": {
+                "valid_from": null,
+                "valid_to": null,
+                "fact_id": "fact_98f6e309987d50ed969c23c1c6585616",
+                "subject": "user",
+                "predicate": "likes_language",
+                "object": "Python",
+                "modality": "preference",
+                "condition": null,
+                "recorded_at": "2026-04-09T10:00:00+08:00",
+                "retired_at": null,
+                "status": "current",
+                "source_episode_id": "ev_09fcb4870e145d6e5149a6f2",
+                "confidence": null,
+                "supersedes_fact_id": null
+              },
+              "analysis": {
+                "intent": "assert",
+                "retain": true,
+                "uncertain": false,
+                "target_fact_id": null,
+                "evidence_text": "再确认一次，我喜欢Python。",
+                "relations": [
+                  {
+                    "fact_id": "fact_78df2e3956d356168a7c97adb0cc08a1",
+                    "relation": "different"
+                  },
+                  {
+                    "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                    "relation": "equivalent"
+                  }
+                ],
+                "model_version": "Qwen/Qwen3.5-35B-A3B@unverified",
+                "compatibility": [
+                  {
+                    "fact_id": "fact_78df2e3956d356168a7c97adb0cc08a1",
+                    "same_assertion": false,
+                    "can_coexist": true,
+                    "evidence_text": "再确认一次，我喜欢Python。"
+                  },
+                  {
+                    "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                    "same_assertion": true,
+                    "can_coexist": true,
+                    "evidence_text": "再确认一次，我喜欢Python。"
+                  }
+                ]
+              },
+              "processed_at": "2026-04-09T10:00:00+08:00",
+              "resolves_request_id": null,
+              "inference_trace": [
+                {
+                  "task": "extraction",
+                  "prompt_version": "extraction-zh-v4-assertion",
+                  "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+                  "prompt_sha256": "feed4b3de241a6928543000c85278d7b0943fab0bf62f4e4d6e240431b9f8475",
+                  "response_sha256": "3184c50c0da7bf8e2d0d1368258ac7e32b7bc83d88014e1a10bf2d6c6673ceb6",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 3992.644299996755,
+                  "prompt_tokens": 1542,
+                  "completion_tokens": 154,
+                  "validation_field": null
+                },
+                {
+                  "task": "relations",
+                  "prompt_version": "relations-zh-v3-compatibility",
+                  "schema_sha256": "5b70252e82145241479bc5f9a84f22bc47d95d8d153ca792ed8f59a4bb386525",
+                  "prompt_sha256": "69429554d264df9f89e25302c33d3a7abd83966c4c30db7ca4bd22900aca2ddf",
+                  "response_sha256": "a692e8f5bd4a2d395a84fe80cba11633d6950ddfe594dfebd5872e3fec93bf53",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 6123.6241000005975,
+                  "prompt_tokens": 1363,
+                  "completion_tokens": 330,
+                  "validation_field": null
+                }
+              ],
+              "retrieval_evidence": {
+                "model": {
+                  "provider": "http-embedding",
+                  "model_id": "BAAI/bge-m3",
+                  "revision": null,
+                  "is_mock": false
+                },
+                "top_k": 3,
+                "query_instruction": null,
+                "ranking": [
+                  {
+                    "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                    "score": 1.0
+                  },
+                  {
+                    "fact_id": "fact_78df2e3956d356168a7c97adb0cc08a1",
+                    "score": 0.902098038849357
+                  }
+                ]
+              },
+              "extraction_evidence": {
+                "evidence_text": "再确认一次，我喜欢Python。",
+                "start_expression": null,
+                "end_expression": null,
+                "earliest_start": null,
+                "latest_start": null,
+                "earliest_end": null,
+                "latest_end": null
+              },
+              "analysis_snapshot": [
+                {
+                  "fact_id": "fact_78df2e3956d356168a7c97adb0cc08a1",
+                  "payload_sha256": "21c12fdf3049460b765fc1c8b6453bd0c22738e2b2d1a39acf7c4c2ca9cf8f38"
+                },
+                {
+                  "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+                  "payload_sha256": "c303e91d5f8dedbb4e06b82236dda3f375eb04d7848cfe8d645debd58b642ab5"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "TM-S2-001",
+      "events": [
+        {
+          "event_id": "TM-S2-001-E1",
+          "recorded_at": "2026-02-05T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "从2026-01-01起直到现在，我唯一的主要办公城市是北京。"
+        },
+        {
+          "event_id": "TM-S2-001-E2",
+          "recorded_at": "2026-05-25T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "从2026-05-10开始，我的唯一主要办公城市由北京变为上海。"
+        },
+        {
+          "event_id": "TM-S2-001-E3",
+          "recorded_at": "2026-07-01T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "确认一下，我现在的唯一主要办公城市仍是上海。"
+        },
+        {
+          "event_id": "TM-S2-001-E4",
+          "recorded_at": "2026-08-01T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "“星河-01”项目办公室也设在上海，我正在参与该项目。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "TM-S2-001-CP1",
+          "after_event_id": "TM-S2-001-E1",
+          "knowledge_cutoff": "2026-02-05T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S2-001-Q1",
+              "query_type": "CURRENT_STATE",
+              "question": "当前唯一主要办公城市是哪座？",
+              "valid_at": null,
+              "known_as_of": "2026-02-05T10:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "checkpoint_id": "TM-S2-001-CP2",
+          "after_event_id": "TM-S2-001-E2",
+          "knowledge_cutoff": "2026-05-25T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S2-001-Q2",
+              "query_type": "HISTORICAL_STATE",
+              "question": "2026-04-12的主要办公城市？",
+              "valid_at": "2026-04-12",
+              "known_as_of": "2026-05-25T10:00:00+08:00"
+            },
+            {
+              "query_id": "TM-S2-001-Q3",
+              "query_type": "CURRENT_STATE",
+              "question": "变化后的主要办公城市？",
+              "valid_at": null,
+              "known_as_of": "2026-05-25T10:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "checkpoint_id": "TM-S2-001-CP3",
+          "after_event_id": "TM-S2-001-E3",
+          "knowledge_cutoff": "2026-07-01T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S2-001-Q4",
+              "query_type": "HISTORICAL_STATE",
+              "question": "2026-05-10当天的主要办公城市？",
+              "valid_at": "2026-05-10",
+              "known_as_of": "2026-07-01T10:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "checkpoint_id": "TM-S2-001-CP4",
+          "after_event_id": "TM-S2-001-E4",
+          "knowledge_cutoff": "2026-08-01T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S2-001-Q5",
+              "query_type": "GRAPH_MULTI_HOP",
+              "question": "林澈参与的“星河-01”项目办公室在哪座城市？",
+              "valid_at": null,
+              "known_as_of": "2026-08-01T10:00:00+08:00"
+            }
+          ]
+        }
+      ],
+      "trace": {
+        "source_map": {
+          "ev_f554b2eeeb832d44560c7d8d": "TM-S2-001-E1",
+          "ev_e885e2d512a1c75ebad5a032": "TM-S2-001-E2",
+          "ev_b9c40a98d1408abf144a9a9e": "TM-S2-001-E3",
+          "ev_8f1238ec248f2303ebde7060": "TM-S2-001-E4"
+        },
+        "model_attempts": [
+          {
+            "attempt_id": "940c5c74ce81495ebeea331a15d5cb66",
+            "episode_id": "ev_f554b2eeeb832d44560c7d8d",
+            "user_id": "actor_9bb063bb1015be9c",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "410c779e8f27d9764653f5ecc5ada3937cb9bcd12b3b6719e38e6029204c754c",
+              "response_sha256": "31e0969e915a3fc059765f62701e9664139005c3eae5456d090d5eec8da34c5a",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "valid",
+              "elapsed_ms": 3173.743100000138,
+              "prompt_tokens": 1552,
+              "completion_tokens": 180,
+              "validation_field": null
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": \"直到现在\",\n      \"evidence_text\": \"从2026-01-01起直到现在，我唯一的主要办公城市是北京。\",\n      \"modality\": \"current_fact\",\n      \"object\": \"北京\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_office_city\",\n      \"start_expression\": \"2026-01-01\",\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "5cd9e8507d0d46ee90e4e2a52a4a1bf7",
+            "episode_id": "ev_e885e2d512a1c75ebad5a032",
+            "user_id": "actor_9bb063bb1015be9c",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "914eabab39691000149a0e505567c150efdba4aed77ebb3fada93b46e66f37aa",
+              "response_sha256": "4f08796f27b0ffb2d9b722d5f2b04027ead7df655b5d8c2c1c9822b9768aa215",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "unproven_unique_transition",
+              "elapsed_ms": 4982.138800001849,
+              "prompt_tokens": 1554,
+              "completion_tokens": 307,
+              "validation_field": "memories.0.transition.single_change_evidence"
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"从2026-05-10开始，我的唯一主要办公城市由北京变为上海。\",\n      \"modality\": \"historical_fact\",\n      \"object\": \"上海\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_office_city\",\n      \"start_expression\": \"2026-05-10\",\n      \"subject\": \"user\",\n      \"transition\": {\n        \"change_expression\": \"由北京变为上海\",\n        \"evidence_text\": \"从2026-05-10开始，我的唯一主要办公城市由北京变为上海。\",\n        \"new_object\": \"上海\",\n        \"previous_object\": \"北京\",\n        \"scope_end_expression\": null,\n        \"scope_start_expression\": \"2026-05-10\",\n        \"single_change_evidence\": \"从2026-05-10开始，我的唯一主要办公城市由北京变为上海。\"\n      },\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "2c71d1d5de874b6fbc7fde62682b8af2",
+            "episode_id": "ev_e885e2d512a1c75ebad5a032",
+            "user_id": "actor_9bb063bb1015be9c",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "0d91843d35ab63c83b4f3cc75f535d003089a0b36c8bb8e4428a895f3bcbd9a2",
+              "response_sha256": "9984b3eaa43ade3b0ca7272185cc6057ae28a9cb626223ba7fcd880dcd854917",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 2,
+              "status": "unproven_unique_transition",
+              "elapsed_ms": 5005.655099997966,
+              "prompt_tokens": 1762,
+              "completion_tokens": 315,
+              "validation_field": "memories.0.transition.single_change_evidence"
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"从2026-05-10开始，我的唯一主要办公城市由北京变为上海。\",\n      \"modality\": \"historical_fact\",\n      \"object\": \"上海\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_office_city\",\n      \"start_expression\": \"2026-05-10\",\n      \"subject\": \"user\",\n      \"transition\": {\n        \"change_expression\": \"由北京变为上海\",\n        \"evidence_text\": \"从2026-05-10开始，我的唯一主要办公城市由北京变为上海。\",\n        \"new_object\": \"上海\",\n        \"previous_object\": \"北京\",\n        \"scope_end_expression\": null,\n        \"scope_start_expression\": \"2026-05-10\",\n        \"single_change_evidence\": \"从2026-05-10开始，我的唯一主要办公城市由北京变为上海。\"\n      },\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": [\n        \"time\"\n      ]\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "3fdb7d14cc7043daaad547b6d6761731",
+            "episode_id": "ev_b9c40a98d1408abf144a9a9e",
+            "user_id": "actor_9bb063bb1015be9c",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "69ce029641db7b17351330bdd5227e28d57c7bd3fd82b507a1656f8ebd6e9214",
+              "response_sha256": "4a3bd2c0d5900b31ddb57c1447d19a7f19f5ac30b1552ec24395bd9265e7d3d6",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "valid",
+              "elapsed_ms": 2966.4789000016754,
+              "prompt_tokens": 1544,
+              "completion_tokens": 172,
+              "validation_field": null
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": true,\n      \"end_expression\": null,\n      \"evidence_text\": \"确认一下，我现在的唯一主要办公城市仍是上海。\",\n      \"modality\": \"current_fact\",\n      \"object\": \"上海\",\n      \"observation_evidence\": \"确认一下，我现在的唯一主要办公城市仍是上海。\",\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_office_city\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "761fed3c5adc413bb5b519ccd5725876",
+            "episode_id": "ev_8f1238ec248f2303ebde7060",
+            "user_id": "actor_9bb063bb1015be9c",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "e010c7abbdb9e8341333715ad2a43d1bdd4d771dbbe2871ea2c8dfd1b257534a",
+              "response_sha256": "a15ce69686209f48fd7328d8acdaebf1a5f5d89507b4eaf42496de163ebff3a8",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "unconfigured_subject_or_predicate",
+              "elapsed_ms": 4736.571400000685,
+              "prompt_tokens": 1553,
+              "completion_tokens": 303,
+              "validation_field": "memories.0.subject_or_predicate"
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"“星河 -01”项目办公室也设在上海\",\n      \"modality\": \"current_fact\",\n      \"object\": \"上海\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"office_city\",\n      \"start_expression\": null,\n      \"subject\": \"星河 -01\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    },\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我正在参与该项目\",\n      \"modality\": \"current_fact\",\n      \"object\": \"星河 -01\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"participates_in\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "596bd01c958340c5ae242316bbdc8ba7",
+            "episode_id": "ev_8f1238ec248f2303ebde7060",
+            "user_id": "actor_9bb063bb1015be9c",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "44e90cfee5de8ad235c3c9205633ba6be5ec848632b4851768448e2a2af4ced5",
+              "response_sha256": "a15ce69686209f48fd7328d8acdaebf1a5f5d89507b4eaf42496de163ebff3a8",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 2,
+              "status": "unconfigured_subject_or_predicate",
+              "elapsed_ms": 4882.442800000717,
+              "prompt_tokens": 1727,
+              "completion_tokens": 303,
+              "validation_field": "memories.0.subject_or_predicate"
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"“星河 -01”项目办公室也设在上海\",\n      \"modality\": \"current_fact\",\n      \"object\": \"上海\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"office_city\",\n      \"start_expression\": null,\n      \"subject\": \"星河 -01\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    },\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我正在参与该项目\",\n      \"modality\": \"current_fact\",\n      \"object\": \"星河 -01\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"participates_in\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          }
+        ],
+        "writes": [
+          {
+            "event_id": "TM-S2-001-E1",
+            "request": {
+              "request_id": "ev_f554b2eeeb832d44560c7d8d:000",
+              "episode": {
+                "episode_id": "ev_f554b2eeeb832d44560c7d8d",
+                "user_id": "actor_9bb063bb1015be9c",
+                "source_type": "synthetic_dev",
+                "source_text": "从2026-01-01起直到现在，我唯一的主要办公城市是北京。",
+                "recorded_at": "2026-02-05T10:00:00+08:00",
+                "created_at": "2026-02-05T10:00:00+08:00"
+              },
+              "candidate": {
+                "valid_from": "2026-01-01",
+                "valid_to": null,
+                "fact_id": "fact_5baeee8d2b8f5087baa3cf17cddf4af1",
+                "subject": "user",
+                "predicate": "primary_office_city",
+                "object": "北京",
+                "modality": "current_fact",
+                "condition": null,
+                "recorded_at": "2026-02-05T10:00:00+08:00",
+                "retired_at": null,
+                "status": "current",
+                "source_episode_id": "ev_f554b2eeeb832d44560c7d8d",
+                "confidence": null,
+                "supersedes_fact_id": null
+              },
+              "analysis": {
+                "intent": "assert",
+                "retain": true,
+                "uncertain": false,
+                "target_fact_id": null,
+                "evidence_text": "从2026-01-01起直到现在，我唯一的主要办公城市是北京。",
+                "relations": [],
+                "model_version": "Qwen/Qwen3.5-35B-A3B@unverified",
+                "compatibility": []
+              },
+              "processed_at": "2026-02-05T10:00:00+08:00",
+              "resolves_request_id": null,
+              "inference_trace": [
+                {
+                  "task": "extraction",
+                  "prompt_version": "extraction-zh-v4-assertion",
+                  "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+                  "prompt_sha256": "410c779e8f27d9764653f5ecc5ada3937cb9bcd12b3b6719e38e6029204c754c",
+                  "response_sha256": "31e0969e915a3fc059765f62701e9664139005c3eae5456d090d5eec8da34c5a",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 3173.743100000138,
+                  "prompt_tokens": 1552,
+                  "completion_tokens": 180,
+                  "validation_field": null
+                },
+                {
+                  "task": "relations",
+                  "prompt_version": "relations-zh-v3-compatibility",
+                  "schema_sha256": "5b70252e82145241479bc5f9a84f22bc47d95d8d153ca792ed8f59a4bb386525",
+                  "prompt_sha256": "84753a70e091bcef62dce934fafce0b72baf4ef2611255952f4749d78f97b95c",
+                  "response_sha256": "baf8b3b8b1ec21b7eb345f9b7c6e72d88e3c9f68cb16910f08bac0bc99a00911",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 2180.50509999739,
+                  "prompt_tokens": 1041,
+                  "completion_tokens": 77,
+                  "validation_field": null
+                }
+              ],
+              "retrieval_evidence": {
+                "model": {
+                  "provider": "http-embedding",
+                  "model_id": "BAAI/bge-m3",
+                  "revision": null,
+                  "is_mock": false
+                },
+                "top_k": 3,
+                "query_instruction": null,
+                "ranking": []
+              },
+              "extraction_evidence": {
+                "evidence_text": "从2026-01-01起直到现在，我唯一的主要办公城市是北京。",
+                "start_expression": "2026-01-01",
+                "end_expression": "直到现在",
+                "earliest_start": "2026-01-01",
+                "latest_start": "2026-01-01",
+                "earliest_end": null,
+                "latest_end": null
+              },
+              "analysis_snapshot": []
+            }
+          },
+          {
+            "event_id": "TM-S2-001-E3",
+            "request": {
+              "request_id": "ev_b9c40a98d1408abf144a9a9e:000",
+              "episode": {
+                "episode_id": "ev_b9c40a98d1408abf144a9a9e",
+                "user_id": "actor_9bb063bb1015be9c",
+                "source_type": "synthetic_dev",
+                "source_text": "确认一下，我现在的唯一主要办公城市仍是上海。",
+                "recorded_at": "2026-07-01T10:00:00+08:00",
+                "created_at": "2026-07-01T10:00:00+08:00"
+              },
+              "candidate": {
+                "valid_from": null,
+                "valid_to": null,
+                "fact_id": "fact_db748166ad655d18836b15fb5fe4e8d7",
+                "subject": "user",
+                "predicate": "primary_office_city",
+                "object": "上海",
+                "modality": "current_fact",
+                "condition": null,
+                "recorded_at": "2026-07-01T10:00:00+08:00",
+                "retired_at": null,
+                "status": "current",
+                "source_episode_id": "ev_b9c40a98d1408abf144a9a9e",
+                "confidence": null,
+                "supersedes_fact_id": null
+              },
+              "analysis": {
+                "intent": "replace",
+                "retain": false,
+                "uncertain": false,
+                "target_fact_id": "fact_5baeee8d2b8f5087baa3cf17cddf4af1",
+                "evidence_text": "确认一下，我现在的唯一主要办公城市仍是上海。",
+                "relations": [
+                  {
+                    "fact_id": "fact_5baeee8d2b8f5087baa3cf17cddf4af1",
+                    "relation": "contradictory"
+                  }
+                ],
+                "model_version": "Qwen/Qwen3.5-35B-A3B@unverified",
+                "compatibility": [
+                  {
+                    "fact_id": "fact_5baeee8d2b8f5087baa3cf17cddf4af1",
+                    "same_assertion": false,
+                    "can_coexist": false,
+                    "evidence_text": "确认一下，我现在的唯一主要办公城市仍是上海。"
+                  }
+                ]
+              },
+              "processed_at": "2026-07-01T10:00:00+08:00",
+              "resolves_request_id": null,
+              "inference_trace": [
+                {
+                  "task": "extraction",
+                  "prompt_version": "extraction-zh-v4-assertion",
+                  "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+                  "prompt_sha256": "69ce029641db7b17351330bdd5227e28d57c7bd3fd82b507a1656f8ebd6e9214",
+                  "response_sha256": "4a3bd2c0d5900b31ddb57c1447d19a7f19f5ac30b1552ec24395bd9265e7d3d6",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 2966.4789000016754,
+                  "prompt_tokens": 1544,
+                  "completion_tokens": 172,
+                  "validation_field": null
+                },
+                {
+                  "task": "relations",
+                  "prompt_version": "relations-zh-v3-compatibility",
+                  "schema_sha256": "5b70252e82145241479bc5f9a84f22bc47d95d8d153ca792ed8f59a4bb386525",
+                  "prompt_sha256": "76a95344315b97f477dab9c2510d2c60ce20c910c40c4508d31167fb02a4d316",
+                  "response_sha256": "a9eedd9cc043d4c55b7196a7c7ed511f5ac2ab25b8a49de4984a07681b0ae012",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 3948.304300000018,
+                  "prompt_tokens": 1201,
+                  "completion_tokens": 228,
+                  "validation_field": null
+                }
+              ],
+              "retrieval_evidence": {
+                "model": {
+                  "provider": "http-embedding",
+                  "model_id": "BAAI/bge-m3",
+                  "revision": null,
+                  "is_mock": false
+                },
+                "top_k": 3,
+                "query_instruction": null,
+                "ranking": [
+                  {
+                    "fact_id": "fact_5baeee8d2b8f5087baa3cf17cddf4af1",
+                    "score": 0.8968865094562062
+                  }
+                ]
+              },
+              "extraction_evidence": {
+                "evidence_text": "确认一下，我现在的唯一主要办公城市仍是上海。",
+                "start_expression": null,
+                "end_expression": null,
+                "earliest_start": null,
+                "latest_start": null,
+                "earliest_end": null,
+                "latest_end": null
+              },
+              "analysis_snapshot": [
+                {
+                  "fact_id": "fact_5baeee8d2b8f5087baa3cf17cddf4af1",
+                  "payload_sha256": "99fb3957950189fd76d66707bd64b9173ca396275e05a97e30f8f77bf9fde304"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "TM-S6-001",
+      "events": [
+        {
+          "event_id": "TM-S6-001-E1",
+          "recorded_at": "2026-03-01T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "从2026年2月起到今天，我唯一的主要居住城市一直是北京。"
+        },
+        {
+          "event_id": "TM-S6-001-E2",
+          "recorded_at": "2026-06-01T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "我现在唯一的主要居住城市是上海。"
+        },
+        {
+          "event_id": "TM-S6-001-E3",
+          "recorded_at": "2026-07-01T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "补充一段历史：我在2026-05-13从北京搬到上海，从2月到现在这段时间里只搬过这一次。"
+        },
+        {
+          "event_id": "TM-S6-001-E4",
+          "recorded_at": "2026-08-01T10:00:00+08:00",
+          "speaker": "fictional_user",
+          "text": "直到现在我仍以上海作为唯一主要居住城市。"
+        }
+      ],
+      "checkpoints": [
+        {
+          "checkpoint_id": "TM-S6-001-CP1",
+          "after_event_id": "TM-S6-001-E1",
+          "knowledge_cutoff": "2026-03-01T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S6-001-Q1",
+              "query_type": "CURRENT_STATE",
+              "question": "截至3月1日居住在哪里？",
+              "valid_at": null,
+              "known_as_of": "2026-03-01T10:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "checkpoint_id": "TM-S6-001-CP2",
+          "after_event_id": "TM-S6-001-E2",
+          "knowledge_cutoff": "2026-06-01T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S6-001-Q2",
+              "query_type": "BITEMPORAL_STATE",
+              "question": "截至6月1日已有的信息，能否确定2026-05-22住在哪里？",
+              "valid_at": "2026-05-22",
+              "known_as_of": "2026-06-01T10:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "checkpoint_id": "TM-S6-001-CP3",
+          "after_event_id": "TM-S6-001-E3",
+          "knowledge_cutoff": "2026-07-01T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S6-001-Q3",
+              "query_type": "BITEMPORAL_STATE",
+              "question": "根据截至7月1日的证据，2026-05-22住哪里？",
+              "valid_at": "2026-05-22",
+              "known_as_of": "2026-07-01T10:00:00+08:00"
+            },
+            {
+              "query_id": "TM-S6-001-Q4",
+              "query_type": "BITEMPORAL_STATE",
+              "question": "如果只看截至6月1日的记忆，当时对2026-05-22住哪里能否确定？",
+              "valid_at": "2026-05-22",
+              "known_as_of": "2026-06-01T10:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "checkpoint_id": "TM-S6-001-CP4",
+          "after_event_id": "TM-S6-001-E4",
+          "knowledge_cutoff": "2026-08-01T10:00:00+08:00",
+          "queries": [
+            {
+              "query_id": "TM-S6-001-Q5",
+              "query_type": "HISTORICAL_STATE",
+              "question": "2026-04-10的主要居住城市是哪座？",
+              "valid_at": "2026-04-10",
+              "known_as_of": "2026-08-01T10:00:00+08:00"
+            }
+          ]
+        }
+      ],
+      "trace": {
+        "source_map": {
+          "ev_ea818c4c819de60d5607c09d": "TM-S6-001-E1",
+          "ev_a997caeb0a803a0927082c62": "TM-S6-001-E2",
+          "ev_ff3c40c6a45bea3e106ff0a5": "TM-S6-001-E3",
+          "ev_01819232d13befd6ab7be5f7": "TM-S6-001-E4"
+        },
+        "model_attempts": [
+          {
+            "attempt_id": "692e13455be44e20b1666c032d82d66e",
+            "episode_id": "ev_ea818c4c819de60d5607c09d",
+            "user_id": "actor_9739c7d4b5357b45",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "ad6856e39e74053ce561901e4eb1703f49a2646bcd559957dbfb62a607d77ec1",
+              "response_sha256": "1aac8f75be169fa4ef2484e04989348b7e8d69f77720b07b2f5a4be046317f50",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "valid",
+              "elapsed_ms": 3555.213799998455,
+              "prompt_tokens": 1554,
+              "completion_tokens": 176,
+              "validation_field": null
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": \"今天\",\n      \"evidence_text\": \"从2026年2月起到今天，我唯一的主要居住城市一直是北京。\",\n      \"modality\": \"historical_fact\",\n      \"object\": \"北京\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_residence\",\n      \"start_expression\": \"2026年2月\",\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "2b4ca77690b64ac585d2c1f87ec3e538",
+            "episode_id": "ev_a997caeb0a803a0927082c62",
+            "user_id": "actor_9739c7d4b5357b45",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "f7ea1f6dfa3e5e5151a907757f685528b5cd9aef3bf639074b613dfd40c0f398",
+              "response_sha256": "4e5622aefa1f369495bfdce23d540390535f465d13d00340a148ffe71d61bd93",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "valid",
+              "elapsed_ms": 4096.738899999764,
+              "prompt_tokens": 1542,
+              "completion_tokens": 164,
+              "validation_field": null
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": true,\n      \"end_expression\": null,\n      \"evidence_text\": \"我现在唯一的主要居住城市是上海。\",\n      \"modality\": \"current_fact\",\n      \"object\": \"上海\",\n      \"observation_evidence\": \"我现在唯一的主要居住城市是上海。\",\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_residence\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "68eb4afaf6ef45db8b397e68f668c822",
+            "episode_id": "ev_ff3c40c6a45bea3e106ff0a5",
+            "user_id": "actor_9739c7d4b5357b45",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "5aa1b62161b879b5a25aef911f2a8ab57770fc0d83fec020a224daa2ac2d6a5c",
+              "response_sha256": "3a256ba9d934779a7ad1bde3a1b337b6399b9663f0d47ab4dae325617e3d5bc5",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "ungrounded_transition",
+              "elapsed_ms": 6078.681099999812,
+              "prompt_tokens": 1564,
+              "completion_tokens": 434,
+              "validation_field": "memories.0.transition"
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我在2026-05-13从北京搬到上海\",\n      \"modality\": \"historical_fact\",\n      \"object\": \"上海\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_residence\",\n      \"start_expression\": \"2026-05-13\",\n      \"subject\": \"user\",\n      \"transition\": {\n        \"change_expression\": \"从北京搬到上海\",\n        \"evidence_text\": \"我在2026-05-13从北京搬到上海\",\n        \"new_object\": \"上海\",\n        \"previous_object\": \"北京\",\n        \"scope_end_expression\": null,\n        \"scope_start_expression\": \"2026-05-13\",\n        \"single_change_evidence\": \"从2月到现在这段时间里只搬过这一次\"\n      },\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    },\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"从2月到现在这段时间里只搬过这一次\",\n      \"modality\": \"historical_fact\",\n      \"object\": \"一次\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_residence\",\n      \"start_expression\": \"2月\",\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": [\n        \"time\"\n      ]\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "82db2ac6c5fa48079afdada7ebdd9b3b",
+            "episode_id": "ev_ff3c40c6a45bea3e106ff0a5",
+            "user_id": "actor_9739c7d4b5357b45",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "4156c84c1025675689d0157217acbcfbfe1df3980b4b919dc87ed7b5b57a6eaf",
+              "response_sha256": "c69d9e318c5e255b325ee7a522c8a6ca2ea928b29d67821a5cc7d4f2b3f5caa5",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 2,
+              "status": "ungrounded_transition",
+              "elapsed_ms": 4654.18999999747,
+              "prompt_tokens": 1738,
+              "completion_tokens": 290,
+              "validation_field": "memories.0.transition"
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": false,\n      \"end_expression\": null,\n      \"evidence_text\": \"我在2026-05-13从北京搬到上海，从2月到现在这段时间里只搬过这一次。\",\n      \"modality\": \"historical_fact\",\n      \"object\": \"上海\",\n      \"observation_evidence\": null,\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_residence\",\n      \"start_expression\": \"2026-05-13\",\n      \"subject\": \"user\",\n      \"transition\": {\n        \"change_expression\": \"从北京搬到上海\",\n        \"evidence_text\": \"我在2026-05-13从北京搬到上海\",\n        \"new_object\": \"上海\",\n        \"previous_object\": \"北京\",\n        \"scope_end_expression\": null,\n        \"scope_start_expression\": \"2026-05-13\",\n        \"single_change_evidence\": \"从2月到现在这段时间里只搬过这一次\"\n      },\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          },
+          {
+            "attempt_id": "f1aab10ae3f24f74aa77a90854816c79",
+            "episode_id": "ev_01819232d13befd6ab7be5f7",
+            "user_id": "actor_9739c7d4b5357b45",
+            "trace": {
+              "task": "extraction",
+              "prompt_version": "extraction-zh-v4-assertion",
+              "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+              "prompt_sha256": "81a863d4174f23a3fc425d7e00fbe3c748e68f5b0693f333ad910bb3808f2b3c",
+              "response_sha256": "51afc22bc15062c159044b56c048839af89384bc68c24143cd1bba81e6df5edd",
+              "model": {
+                "provider": "http-chat",
+                "model_id": "Qwen/Qwen3.5-35B-A3B",
+                "revision": null,
+                "is_mock": false
+              },
+              "settings": {
+                "temperature": 0.0,
+                "max_tokens": 4096,
+                "seed": 0,
+                "response_mode": "json_schema",
+                "enable_thinking": false
+              },
+              "attempt": 1,
+              "status": "valid",
+              "elapsed_ms": 6148.298100000829,
+              "prompt_tokens": 1544,
+              "completion_tokens": 170,
+              "validation_field": null
+            },
+            "response_text": "{\n  \"memories\": [\n    {\n      \"condition\": null,\n      \"condition_scope\": \"unconditional\",\n      \"current_observation\": true,\n      \"end_expression\": null,\n      \"evidence_text\": \"直到现在我仍以上海作为唯一主要居住城市。\",\n      \"modality\": \"current_fact\",\n      \"object\": \"上海\",\n      \"observation_evidence\": \"直到现在我仍以上海作为唯一主要居住城市。\",\n      \"polarity\": \"affirmed\",\n      \"predicate\": \"primary_residence\",\n      \"start_expression\": null,\n      \"subject\": \"user\",\n      \"transition\": null,\n      \"uncertain\": false,\n      \"uncertainty_dimensions\": []\n    }\n  ]\n}"
+          }
+        ],
+        "writes": [
+          {
+            "event_id": "TM-S6-001-E1",
+            "request": {
+              "request_id": "ev_ea818c4c819de60d5607c09d:000",
+              "episode": {
+                "episode_id": "ev_ea818c4c819de60d5607c09d",
+                "user_id": "actor_9739c7d4b5357b45",
+                "source_type": "synthetic_dev",
+                "source_text": "从2026年2月起到今天，我唯一的主要居住城市一直是北京。",
+                "recorded_at": "2026-03-01T10:00:00+08:00",
+                "created_at": "2026-03-01T10:00:00+08:00"
+              },
+              "candidate": {
+                "valid_from": null,
+                "valid_to": "2026-03-01",
+                "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                "subject": "user",
+                "predicate": "primary_residence",
+                "object": "北京",
+                "modality": "historical_fact",
+                "condition": null,
+                "recorded_at": "2026-03-01T10:00:00+08:00",
+                "retired_at": null,
+                "status": "current",
+                "source_episode_id": "ev_ea818c4c819de60d5607c09d",
+                "confidence": null,
+                "supersedes_fact_id": null
+              },
+              "analysis": {
+                "intent": "assert",
+                "retain": true,
+                "uncertain": false,
+                "target_fact_id": null,
+                "evidence_text": "从2026年2月起到今天，我唯一的主要居住城市一直是北京。",
+                "relations": [],
+                "model_version": "Qwen/Qwen3.5-35B-A3B@unverified",
+                "compatibility": []
+              },
+              "processed_at": "2026-03-01T10:00:00+08:00",
+              "resolves_request_id": null,
+              "inference_trace": [
+                {
+                  "task": "extraction",
+                  "prompt_version": "extraction-zh-v4-assertion",
+                  "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+                  "prompt_sha256": "ad6856e39e74053ce561901e4eb1703f49a2646bcd559957dbfb62a607d77ec1",
+                  "response_sha256": "1aac8f75be169fa4ef2484e04989348b7e8d69f77720b07b2f5a4be046317f50",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 3555.213799998455,
+                  "prompt_tokens": 1554,
+                  "completion_tokens": 176,
+                  "validation_field": null
+                },
+                {
+                  "task": "relations",
+                  "prompt_version": "relations-zh-v3-compatibility",
+                  "schema_sha256": "5b70252e82145241479bc5f9a84f22bc47d95d8d153ca792ed8f59a4bb386525",
+                  "prompt_sha256": "394f8695b30209d7133b1839568c7528bc6d76252adf7937e363d5d8d5a6a7b1",
+                  "response_sha256": "5d30e9249e363d8b6161a673188acf97684cc5d91cb2bc8431938d352df8d997",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 1839.491899998393,
+                  "prompt_tokens": 1047,
+                  "completion_tokens": 75,
+                  "validation_field": null
+                }
+              ],
+              "retrieval_evidence": {
+                "model": {
+                  "provider": "http-embedding",
+                  "model_id": "BAAI/bge-m3",
+                  "revision": null,
+                  "is_mock": false
+                },
+                "top_k": 3,
+                "query_instruction": null,
+                "ranking": []
+              },
+              "extraction_evidence": {
+                "evidence_text": "从2026年2月起到今天，我唯一的主要居住城市一直是北京。",
+                "start_expression": "2026年2月",
+                "end_expression": "今天",
+                "earliest_start": null,
+                "latest_start": null,
+                "earliest_end": "2026-03-01",
+                "latest_end": "2026-03-01"
+              },
+              "analysis_snapshot": []
+            }
+          },
+          {
+            "event_id": "TM-S6-001-E2",
+            "request": {
+              "request_id": "ev_a997caeb0a803a0927082c62:000",
+              "episode": {
+                "episode_id": "ev_a997caeb0a803a0927082c62",
+                "user_id": "actor_9739c7d4b5357b45",
+                "source_type": "synthetic_dev",
+                "source_text": "我现在唯一的主要居住城市是上海。",
+                "recorded_at": "2026-06-01T10:00:00+08:00",
+                "created_at": "2026-06-01T10:00:00+08:00"
+              },
+              "candidate": {
+                "valid_from": null,
+                "valid_to": null,
+                "fact_id": "fact_fa07a399f802552c82b4641d38743da9",
+                "subject": "user",
+                "predicate": "primary_residence",
+                "object": "上海",
+                "modality": "current_fact",
+                "condition": null,
+                "recorded_at": "2026-06-01T10:00:00+08:00",
+                "retired_at": null,
+                "status": "current",
+                "source_episode_id": "ev_a997caeb0a803a0927082c62",
+                "confidence": null,
+                "supersedes_fact_id": null
+              },
+              "analysis": {
+                "intent": "replace",
+                "retain": false,
+                "uncertain": false,
+                "target_fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                "evidence_text": "我现在唯一的主要居住城市是上海。",
+                "relations": [
+                  {
+                    "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                    "relation": "contradictory"
+                  }
+                ],
+                "model_version": "Qwen/Qwen3.5-35B-A3B@unverified",
+                "compatibility": [
+                  {
+                    "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                    "same_assertion": false,
+                    "can_coexist": false,
+                    "evidence_text": "我现在唯一的主要居住城市是上海。"
+                  }
+                ]
+              },
+              "processed_at": "2026-06-01T10:00:00+08:00",
+              "resolves_request_id": null,
+              "inference_trace": [
+                {
+                  "task": "extraction",
+                  "prompt_version": "extraction-zh-v4-assertion",
+                  "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+                  "prompt_sha256": "f7ea1f6dfa3e5e5151a907757f685528b5cd9aef3bf639074b613dfd40c0f398",
+                  "response_sha256": "4e5622aefa1f369495bfdce23d540390535f465d13d00340a148ffe71d61bd93",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 4096.738899999764,
+                  "prompt_tokens": 1542,
+                  "completion_tokens": 164,
+                  "validation_field": null
+                },
+                {
+                  "task": "relations",
+                  "prompt_version": "relations-zh-v3-compatibility",
+                  "schema_sha256": "5b70252e82145241479bc5f9a84f22bc47d95d8d153ca792ed8f59a4bb386525",
+                  "prompt_sha256": "901fff982ba4af5513e6bc40b9199a5efed4f84b7ce164cb989376d38ac25620",
+                  "response_sha256": "6b5e64276c17e37a25344572688374005e45fb1241b4cdd198632b3d53e349aa",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 3135.813299999427,
+                  "prompt_tokens": 1207,
+                  "completion_tokens": 238,
+                  "validation_field": null
+                }
+              ],
+              "retrieval_evidence": {
+                "model": {
+                  "provider": "http-embedding",
+                  "model_id": "BAAI/bge-m3",
+                  "revision": null,
+                  "is_mock": false
+                },
+                "top_k": 3,
+                "query_instruction": null,
+                "ranking": [
+                  {
+                    "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                    "score": 0.8485017588560607
+                  }
+                ]
+              },
+              "extraction_evidence": {
+                "evidence_text": "我现在唯一的主要居住城市是上海。",
+                "start_expression": null,
+                "end_expression": null,
+                "earliest_start": null,
+                "latest_start": null,
+                "earliest_end": null,
+                "latest_end": null
+              },
+              "analysis_snapshot": [
+                {
+                  "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                  "payload_sha256": "20052cbf6f4617e45e05fb5d440af3c70b83d651f0886e5b8776c789cf05407d"
+                }
+              ]
+            }
+          },
+          {
+            "event_id": "TM-S6-001-E4",
+            "request": {
+              "request_id": "ev_01819232d13befd6ab7be5f7:000",
+              "episode": {
+                "episode_id": "ev_01819232d13befd6ab7be5f7",
+                "user_id": "actor_9739c7d4b5357b45",
+                "source_type": "synthetic_dev",
+                "source_text": "直到现在我仍以上海作为唯一主要居住城市。",
+                "recorded_at": "2026-08-01T10:00:00+08:00",
+                "created_at": "2026-08-01T10:00:00+08:00"
+              },
+              "candidate": {
+                "valid_from": null,
+                "valid_to": null,
+                "fact_id": "fact_82b913f611a65c2e8ba1a8e620f09d6e",
+                "subject": "user",
+                "predicate": "primary_residence",
+                "object": "上海",
+                "modality": "current_fact",
+                "condition": null,
+                "recorded_at": "2026-08-01T10:00:00+08:00",
+                "retired_at": null,
+                "status": "current",
+                "source_episode_id": "ev_01819232d13befd6ab7be5f7",
+                "confidence": null,
+                "supersedes_fact_id": null
+              },
+              "analysis": {
+                "intent": "replace",
+                "retain": false,
+                "uncertain": false,
+                "target_fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                "evidence_text": "直到现在我仍以上海作为唯一主要居住城市。",
+                "relations": [
+                  {
+                    "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                    "relation": "contradictory"
+                  }
+                ],
+                "model_version": "Qwen/Qwen3.5-35B-A3B@unverified",
+                "compatibility": [
+                  {
+                    "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                    "same_assertion": false,
+                    "can_coexist": false,
+                    "evidence_text": "直到现在我仍以上海作为唯一主要居住城市。"
+                  }
+                ]
+              },
+              "processed_at": "2026-08-01T10:00:00+08:00",
+              "resolves_request_id": null,
+              "inference_trace": [
+                {
+                  "task": "extraction",
+                  "prompt_version": "extraction-zh-v4-assertion",
+                  "schema_sha256": "cbd1dbd8b41a2fd630839e033bfd335cf04f7b74931717cdab629dd913726c16",
+                  "prompt_sha256": "81a863d4174f23a3fc425d7e00fbe3c748e68f5b0693f333ad910bb3808f2b3c",
+                  "response_sha256": "51afc22bc15062c159044b56c048839af89384bc68c24143cd1bba81e6df5edd",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 6148.298100000829,
+                  "prompt_tokens": 1544,
+                  "completion_tokens": 170,
+                  "validation_field": null
+                },
+                {
+                  "task": "relations",
+                  "prompt_version": "relations-zh-v3-compatibility",
+                  "schema_sha256": "5b70252e82145241479bc5f9a84f22bc47d95d8d153ca792ed8f59a4bb386525",
+                  "prompt_sha256": "2e79d8cf9a948647af632df38c914d9534bc2db31dedeb9320021113a8e049e7",
+                  "response_sha256": "c7c244a22108cb858f2f25f509b8d3a8a64d51b0e53d84328a4bfbec6f0053b4",
+                  "model": {
+                    "provider": "http-chat",
+                    "model_id": "Qwen/Qwen3.5-35B-A3B",
+                    "revision": null,
+                    "is_mock": false
+                  },
+                  "settings": {
+                    "temperature": 0.0,
+                    "max_tokens": 4096,
+                    "seed": 0,
+                    "response_mode": "json_schema",
+                    "enable_thinking": false
+                  },
+                  "attempt": 1,
+                  "status": "valid",
+                  "elapsed_ms": 5756.617499999265,
+                  "prompt_tokens": 1211,
+                  "completion_tokens": 244,
+                  "validation_field": null
+                }
+              ],
+              "retrieval_evidence": {
+                "model": {
+                  "provider": "http-embedding",
+                  "model_id": "BAAI/bge-m3",
+                  "revision": null,
+                  "is_mock": false
+                },
+                "top_k": 3,
+                "query_instruction": null,
+                "ranking": [
+                  {
+                    "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                    "score": 0.8485017588560607
+                  }
+                ]
+              },
+              "extraction_evidence": {
+                "evidence_text": "直到现在我仍以上海作为唯一主要居住城市。",
+                "start_expression": null,
+                "end_expression": null,
+                "earliest_start": null,
+                "latest_start": null,
+                "earliest_end": null,
+                "latest_end": null
+              },
+              "analysis_snapshot": [
+                {
+                  "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+                  "payload_sha256": "20052cbf6f4617e45e05fb5d440af3c70b83d651f0886e5b8776c789cf05407d"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "frozen_contexts": {
+    "TM-S1-001": {
+      "contexts": [
+        {
+          "request_id": "ev_9f397a969196935ce14a1a33:000",
+          "candidates": [],
+          "policy_config": {
+            "single_valued_predicates": [
+              "project_official_deadline",
+              "certificate_award_year",
+              "primary_residence",
+              "primary_workplace",
+              "primary_office_city"
+            ],
+            "multi_valued_predicates": [
+              "likes_language",
+              "uses_language",
+              "participates_in",
+              "office_city",
+              "training_plan",
+              "project_task"
+            ],
+            "version": "assertion-compatible-v2"
+          },
+          "stored_action": "ADD"
+        },
+        {
+          "request_id": "ev_2789cac5c705edb757175ad3:000",
+          "candidates": [
+            {
+              "valid_from": null,
+              "valid_to": null,
+              "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+              "subject": "user",
+              "predicate": "likes_language",
+              "object": "Python",
+              "modality": "preference",
+              "condition": null,
+              "recorded_at": "2026-02-03T10:00:00+08:00",
+              "retired_at": null,
+              "status": "current",
+              "source_episode_id": "ev_9f397a969196935ce14a1a33",
+              "confidence": null,
+              "supersedes_fact_id": null
+            }
+          ],
+          "policy_config": {
+            "single_valued_predicates": [
+              "project_official_deadline",
+              "certificate_award_year",
+              "primary_residence",
+              "primary_workplace",
+              "primary_office_city"
+            ],
+            "multi_valued_predicates": [
+              "likes_language",
+              "uses_language",
+              "participates_in",
+              "office_city",
+              "training_plan",
+              "project_task"
+            ],
+            "version": "assertion-compatible-v2"
+          },
+          "stored_action": "COEXIST"
+        },
+        {
+          "request_id": "ev_2789cac5c705edb757175ad3:001",
+          "candidates": [
+            {
+              "valid_from": null,
+              "valid_to": null,
+              "fact_id": "fact_78df2e3956d356168a7c97adb0cc08a1",
+              "subject": "user",
+              "predicate": "likes_language",
+              "object": "Go",
+              "modality": "preference",
+              "condition": null,
+              "recorded_at": "2026-03-07T10:00:00+08:00",
+              "retired_at": null,
+              "status": "current",
+              "source_episode_id": "ev_2789cac5c705edb757175ad3",
+              "confidence": null,
+              "supersedes_fact_id": null
+            },
+            {
+              "valid_from": null,
+              "valid_to": null,
+              "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+              "subject": "user",
+              "predicate": "likes_language",
+              "object": "Python",
+              "modality": "preference",
+              "condition": null,
+              "recorded_at": "2026-02-03T10:00:00+08:00",
+              "retired_at": null,
+              "status": "current",
+              "source_episode_id": "ev_9f397a969196935ce14a1a33",
+              "confidence": null,
+              "supersedes_fact_id": null
+            }
+          ],
+          "policy_config": {
+            "single_valued_predicates": [
+              "project_official_deadline",
+              "certificate_award_year",
+              "primary_residence",
+              "primary_workplace",
+              "primary_office_city"
+            ],
+            "multi_valued_predicates": [
+              "likes_language",
+              "uses_language",
+              "participates_in",
+              "office_city",
+              "training_plan",
+              "project_task"
+            ],
+            "version": "assertion-compatible-v2"
+          },
+          "stored_action": "MERGE"
+        },
+        {
+          "request_id": "ev_09fcb4870e145d6e5149a6f2:000",
+          "candidates": [
+            {
+              "valid_from": null,
+              "valid_to": null,
+              "fact_id": "fact_78df2e3956d356168a7c97adb0cc08a1",
+              "subject": "user",
+              "predicate": "likes_language",
+              "object": "Go",
+              "modality": "preference",
+              "condition": null,
+              "recorded_at": "2026-03-07T10:00:00+08:00",
+              "retired_at": null,
+              "status": "current",
+              "source_episode_id": "ev_2789cac5c705edb757175ad3",
+              "confidence": null,
+              "supersedes_fact_id": null
+            },
+            {
+              "valid_from": null,
+              "valid_to": null,
+              "fact_id": "fact_aa2da235d1c25955a2809a4d0f005f83",
+              "subject": "user",
+              "predicate": "likes_language",
+              "object": "Python",
+              "modality": "preference",
+              "condition": null,
+              "recorded_at": "2026-02-03T10:00:00+08:00",
+              "retired_at": null,
+              "status": "current",
+              "source_episode_id": "ev_9f397a969196935ce14a1a33",
+              "confidence": null,
+              "supersedes_fact_id": null
+            }
+          ],
+          "policy_config": {
+            "single_valued_predicates": [
+              "project_official_deadline",
+              "certificate_award_year",
+              "primary_residence",
+              "primary_workplace",
+              "primary_office_city"
+            ],
+            "multi_valued_predicates": [
+              "likes_language",
+              "uses_language",
+              "participates_in",
+              "office_city",
+              "training_plan",
+              "project_task"
+            ],
+            "version": "assertion-compatible-v2"
+          },
+          "stored_action": "MERGE"
+        }
+      ]
+    },
+    "TM-S2-001": {
+      "contexts": [
+        {
+          "request_id": "ev_f554b2eeeb832d44560c7d8d:000",
+          "candidates": [],
+          "policy_config": {
+            "single_valued_predicates": [
+              "project_official_deadline",
+              "certificate_award_year",
+              "primary_residence",
+              "primary_workplace",
+              "primary_office_city"
+            ],
+            "multi_valued_predicates": [
+              "likes_language",
+              "uses_language",
+              "participates_in",
+              "office_city",
+              "training_plan",
+              "project_task"
+            ],
+            "version": "assertion-compatible-v2"
+          },
+          "stored_action": "ADD"
+        },
+        {
+          "request_id": "ev_b9c40a98d1408abf144a9a9e:000",
+          "candidates": [
+            {
+              "valid_from": "2026-01-01",
+              "valid_to": null,
+              "fact_id": "fact_5baeee8d2b8f5087baa3cf17cddf4af1",
+              "subject": "user",
+              "predicate": "primary_office_city",
+              "object": "北京",
+              "modality": "current_fact",
+              "condition": null,
+              "recorded_at": "2026-02-05T10:00:00+08:00",
+              "retired_at": null,
+              "status": "current",
+              "source_episode_id": "ev_f554b2eeeb832d44560c7d8d",
+              "confidence": null,
+              "supersedes_fact_id": null
+            }
+          ],
+          "policy_config": {
+            "single_valued_predicates": [
+              "project_official_deadline",
+              "certificate_award_year",
+              "primary_residence",
+              "primary_workplace",
+              "primary_office_city"
+            ],
+            "multi_valued_predicates": [
+              "likes_language",
+              "uses_language",
+              "participates_in",
+              "office_city",
+              "training_plan",
+              "project_task"
+            ],
+            "version": "assertion-compatible-v2"
+          },
+          "stored_action": "IGNORE"
+        }
+      ]
+    },
+    "TM-S6-001": {
+      "contexts": [
+        {
+          "request_id": "ev_ea818c4c819de60d5607c09d:000",
+          "candidates": [],
+          "policy_config": {
+            "single_valued_predicates": [
+              "project_official_deadline",
+              "certificate_award_year",
+              "primary_residence",
+              "primary_workplace",
+              "primary_office_city"
+            ],
+            "multi_valued_predicates": [
+              "likes_language",
+              "uses_language",
+              "participates_in",
+              "office_city",
+              "training_plan",
+              "project_task"
+            ],
+            "version": "assertion-compatible-v2"
+          },
+          "stored_action": "ADD"
+        },
+        {
+          "request_id": "ev_a997caeb0a803a0927082c62:000",
+          "candidates": [
+            {
+              "valid_from": null,
+              "valid_to": "2026-03-01",
+              "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+              "subject": "user",
+              "predicate": "primary_residence",
+              "object": "北京",
+              "modality": "historical_fact",
+              "condition": null,
+              "recorded_at": "2026-03-01T10:00:00+08:00",
+              "retired_at": null,
+              "status": "current",
+              "source_episode_id": "ev_ea818c4c819de60d5607c09d",
+              "confidence": null,
+              "supersedes_fact_id": null
+            }
+          ],
+          "policy_config": {
+            "single_valued_predicates": [
+              "project_official_deadline",
+              "certificate_award_year",
+              "primary_residence",
+              "primary_workplace",
+              "primary_office_city"
+            ],
+            "multi_valued_predicates": [
+              "likes_language",
+              "uses_language",
+              "participates_in",
+              "office_city",
+              "training_plan",
+              "project_task"
+            ],
+            "version": "assertion-compatible-v2"
+          },
+          "stored_action": "IGNORE"
+        },
+        {
+          "request_id": "ev_01819232d13befd6ab7be5f7:000",
+          "candidates": [
+            {
+              "valid_from": null,
+              "valid_to": "2026-03-01",
+              "fact_id": "fact_8ed3a9b649f85d668d51a1bb4b1a1705",
+              "subject": "user",
+              "predicate": "primary_residence",
+              "object": "北京",
+              "modality": "historical_fact",
+              "condition": null,
+              "recorded_at": "2026-03-01T10:00:00+08:00",
+              "retired_at": null,
+              "status": "current",
+              "source_episode_id": "ev_ea818c4c819de60d5607c09d",
+              "confidence": null,
+              "supersedes_fact_id": null
+            }
+          ],
+          "policy_config": {
+            "single_valued_predicates": [
+              "project_official_deadline",
+              "certificate_award_year",
+              "primary_residence",
+              "primary_workplace",
+              "primary_office_city"
+            ],
+            "multi_valued_predicates": [
+              "likes_language",
+              "uses_language",
+              "participates_in",
+              "office_city",
+              "training_plan",
+              "project_task"
+            ],
+            "version": "assertion-compatible-v2"
+          },
+          "stored_action": "IGNORE"
+        }
+      ]
+    }
+  }
+}

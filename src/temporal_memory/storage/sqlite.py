@@ -31,11 +31,11 @@ class SQLiteStore:
         self._connection.execute("PRAGMA busy_timeout = 5000")
         schema_version = self._connection.execute("PRAGMA user_version").fetchone()[0]
         if read_only:
-            if schema_version != 1:
+            if schema_version not in {1, 2}:
                 self.close()
-                raise ValueError("read-only access requires a TemporalMemory schema v1 database")
+                raise ValueError("read-only access requires a TemporalMemory schema v1/v2 database")
             return
-        if schema_version not in {0, 1}:
+        if schema_version not in {0, 1, 2}:
             self.close()
             raise ValueError("unsupported database schema version")
         self._connection.executescript("""
@@ -90,8 +90,9 @@ class SQLiteStore:
                 update_id TEXT NOT NULL REFERENCES updates(update_id),
                 PRIMARY KEY(fact_id, episode_id)
             );
-            PRAGMA user_version = 1;
         """)
+        if schema_version == 0:
+            self._connection.execute("PRAGMA user_version = 1")
         for table in ("facts", "updates", "fact_revisions", "fact_sources"):
             for operation in ("UPDATE", "DELETE"):
                 self._connection.execute(

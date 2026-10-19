@@ -1,0 +1,86 @@
+{
+  "version": "manual-assertion-probe-v1",
+  "description": "Bounded single-transition capability; no gold scoring or real extraction claim",
+  "episodes": [
+    {
+      "episode_id": "residence-early",
+      "source_text": "从2026年2月起到今天，我唯一的主要居住城市一直是北京。",
+      "user_id": "s6-probe",
+      "source_type": "offline-diagnostic",
+      "recorded_at": "2026-03-01T10:00:00+08:00",
+      "created_at": "2026-03-01T10:00:00+08:00"
+    },
+    {
+      "episode_id": "residence-now",
+      "source_text": "我现在唯一的主要居住城市是上海。",
+      "user_id": "s6-probe",
+      "source_type": "offline-diagnostic",
+      "recorded_at": "2026-06-01T10:00:00+08:00",
+      "created_at": "2026-06-01T10:00:00+08:00"
+    },
+    {
+      "episode_id": "residence-late",
+      "source_text": "补充一段历史：我在2026-05-13从北京搬到上海，从2月到现在这段时间里只搬过这一次。",
+      "user_id": "s6-probe",
+      "source_type": "offline-diagnostic",
+      "recorded_at": "2026-07-01T10:00:00+08:00",
+      "created_at": "2026-07-01T10:00:00+08:00"
+    }
+  ],
+  "mock_replies": [
+    "{\"memories\": [{\"subject\": \"user\", \"predicate\": \"primary_residence\", \"object\": \"北京\", \"modality\": \"current_fact\", \"condition\": null, \"evidence_text\": \"从2026年2月起到今天，我唯一的主要居住城市一直是北京。\", \"start_expression\": \"2026年2月\", \"end_expression\": \"今天\", \"uncertain\": false, \"polarity\": \"affirmed\", \"condition_scope\": \"unconditional\", \"uncertainty_dimensions\": [\"time\"], \"current_observation\": true, \"observation_evidence\": \"从2026年2月起到今天，我唯一的主要居住城市一直是北京。\", \"transition\": null}]}",
+    "{\"intent\": \"assert\", \"retain\": true, \"uncertain\": false, \"target_fact_id\": null, \"evidence_text\": null, \"relations\": [], \"compatibility\": []}",
+    "{\"memories\": [{\"subject\": \"user\", \"predicate\": \"primary_residence\", \"object\": \"上海\", \"modality\": \"current_fact\", \"condition\": null, \"evidence_text\": \"我现在唯一的主要居住城市是上海。\", \"start_expression\": null, \"end_expression\": null, \"uncertain\": false, \"polarity\": \"affirmed\", \"condition_scope\": \"unconditional\", \"uncertainty_dimensions\": [\"time\"], \"current_observation\": true, \"observation_evidence\": \"我现在唯一的主要居住城市是上海。\", \"transition\": null}]}",
+    "{\"intent\": \"replace\", \"retain\": true, \"uncertain\": false, \"target_fact_id\": \"fact_2d1e818788ad5f8e939659eb45b86efc\", \"evidence_text\": \"我现在唯一的主要居住城市是上海。\", \"relations\": [{\"fact_id\": \"fact_2d1e818788ad5f8e939659eb45b86efc\", \"relation\": \"different\"}], \"compatibility\": [{\"fact_id\": \"fact_2d1e818788ad5f8e939659eb45b86efc\", \"same_assertion\": null, \"can_coexist\": null, \"evidence_text\": null}]}",
+    "{\"memories\": [{\"subject\": \"user\", \"predicate\": \"primary_residence\", \"object\": \"上海\", \"modality\": \"historical_fact\", \"condition\": null, \"evidence_text\": \"补充一段历史：我在2026-05-13从北京搬到上海，从2月到现在这段时间里只搬过这一次。\", \"start_expression\": \"2026-05-13\", \"end_expression\": null, \"uncertain\": false, \"polarity\": \"affirmed\", \"condition_scope\": \"unconditional\", \"uncertainty_dimensions\": [\"time\"], \"current_observation\": false, \"observation_evidence\": null, \"transition\": {\"previous_object\": \"北京\", \"new_object\": \"上海\", \"change_expression\": \"2026-05-13\", \"evidence_text\": \"补充一段历史：我在2026-05-13从北京搬到上海，从2月到现在这段时间里只搬过这一次。\", \"single_change_evidence\": \"只搬过这一次\", \"scope_start_expression\": \"2月\", \"scope_end_expression\": \"现在\"}}]}",
+    "{\"intent\": \"replace\", \"retain\": true, \"uncertain\": false, \"target_fact_id\": \"fact_2d1e818788ad5f8e939659eb45b86efc\", \"evidence_text\": \"补充一段历史：我在2026-05-13从北京搬到上海，从2月到现在这段时间里只搬过这一次。\", \"relations\": [{\"fact_id\": \"fact_2d1e818788ad5f8e939659eb45b86efc\", \"relation\": \"different\"}], \"compatibility\": [{\"fact_id\": \"fact_2d1e818788ad5f8e939659eb45b86efc\", \"same_assertion\": null, \"can_coexist\": null, \"evidence_text\": null}]}"
+  ],
+  "queries": [
+    {
+      "user_id": "s6-probe",
+      "subject": "user",
+      "predicate": "primary_residence",
+      "kind": "latest_observation",
+      "known_as_of": "2026-03-01T10:00:00+08:00"
+    },
+    {
+      "user_id": "s6-probe",
+      "subject": "user",
+      "predicate": "primary_residence",
+      "kind": "latest_observation",
+      "known_as_of": "2026-06-01T10:00:00+08:00"
+    },
+    {
+      "user_id": "s6-probe",
+      "subject": "user",
+      "predicate": "primary_residence",
+      "kind": "history",
+      "known_as_of": "2026-06-01T10:00:00+08:00",
+      "valid_on": "2026-05-22"
+    },
+    {
+      "user_id": "s6-probe",
+      "subject": "user",
+      "predicate": "primary_residence",
+      "kind": "history",
+      "known_as_of": "2026-07-01T10:00:00+08:00",
+      "valid_on": "2026-05-22"
+    },
+    {
+      "user_id": "s6-probe",
+      "subject": "user",
+      "predicate": "primary_residence",
+      "kind": "history",
+      "known_as_of": "2026-08-01T10:00:00+08:00",
+      "valid_on": "2026-04-10"
+    },
+    {
+      "user_id": "s6-probe",
+      "subject": "user",
+      "predicate": "primary_residence",
+      "kind": "history",
+      "known_as_of": "2026-08-01T10:00:00+08:00",
+      "valid_on": "2026-07-02"
+    }
+  ]
+}

@@ -50,6 +50,10 @@ class ProviderSettings(StrictRecord):
 
 
 class RuntimeSettings(StrictRecord):
+    memory_protocol: Literal["legacy-v1", "assertion-v2", "assertion-v3"] = "legacy-v1"
+    subjects: tuple[str, ...] = ("user",)
+    entity_object_predicates: tuple[str, ...] = ()
+    object_kinds: dict[str, Literal["place"]] = Field(default_factory=dict)
     chat: ProviderSettings
     embedding: ProviderSettings
     predicates: dict[str, str] = Field(min_length=1)
@@ -151,10 +155,28 @@ def json_boolean(value: str) -> bool:
 
 
 def build_pipeline(store, config: RuntimeSettings, chat, embedding):
+    if config.memory_protocol == "assertion-v3":
+        from temporal_memory.extraction.layered import LayeredExtractor, LayeredMemoryPipeline
+        from temporal_memory.memory.retention import RetentionAnalyzer, RetentionMemoryManager
+        generator = StructuredGenerator(chat, max_attempts=config.max_attempts, detailed_feedback=True)
+        policy = PolicyConfig.model_validate(config.policy.model_dump() | {"version": "assertion-retention-v3"})
+        return LayeredMemoryPipeline(RetentionMemoryManager(store, policy),
+            LayeredExtractor(generator, config.predicates, subjects=config.subjects,
+                             entity_object_predicates=config.entity_object_predicates, object_kinds=config.object_kinds), RetentionAnalyzer(generator, policy),
+            DenseSemanticRetriever(embedding, top_k=config.top_k, query_instruction=config.query_instruction))
+    if config.memory_protocol == "assertion-v2":
+        from temporal_memory.extraction.assertions import AssertionExtractor, CompatibilityAnalyzer
+        from temporal_memory.extraction.durable import DurableMemoryPipeline
+        from temporal_memory.memory.compatibility import CompatibilityMemoryManager
+        generator = StructuredGenerator(chat, max_attempts=config.max_attempts, detailed_feedback=True)
+        policy = PolicyConfig.model_validate(config.policy.model_dump() | {"version": "assertion-compatible-v2"})
+        return DurableMemoryPipeline(CompatibilityMemoryManager(store, policy),
+            AssertionExtractor(generator, config.predicates, subjects=config.subjects), CompatibilityAnalyzer(generator, policy),
+            DenseSemanticRetriever(embedding, top_k=config.top_k, query_instruction=config.query_instruction))
     generator = StructuredGenerator(chat, max_attempts=config.max_attempts)
     return ModelMemoryPipeline(
         MemoryManager(store, config.policy), LLMExtractor(generator, config.predicates),
-        LLMSemanticAnalyzer(generator), DenseSemanticRetriever(
+        LLMSemanticAnalyzer(generator, config.policy), DenseSemanticRetriever(
             embedding, top_k=config.top_k, query_instruction=config.query_instruction,
         ),
     )

@@ -38,6 +38,7 @@ class InferenceAttempt(StrictRecord):
     elapsed_ms: float = Field(ge=0)
     prompt_tokens: int | None = Field(default=None, ge=0)
     completion_tokens: int | None = Field(default=None, ge=0)
+    validation_field: str | None = None
 
 
 class RankedMemory(StrictRecord):

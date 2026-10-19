@@ -1,0 +1,69 @@
+{
+  "chat": {
+    "backend": "http",
+    "base_url": "http://127.0.0.1:8000/v1",
+    "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": null,
+    "api_key_env": null
+  },
+  "embedding": {
+    "backend": "http",
+    "base_url": "http://127.0.0.1:8001/v1",
+    "model_id": "BAAI/bge-small-zh-v1.5",
+    "revision": null,
+    "api_key_env": null
+  },
+  "predicates": {
+    "likes_language": "用户喜欢的编程语言；多值，与项目语言分开。",
+    "participates_in": "user 参与的项目名称。",
+    "uses_language": "主体必须是消息中明确命名的项目；对象为开发语言。",
+    "office_city": "主体必须是消息中明确命名的项目；对象为办公室城市。",
+    "primary_office_city": "user 唯一主要办公城市；互斥，不包含项目办公室。",
+    "primary_workplace": "user 唯一主要工作城市；互斥。",
+    "primary_residence": "user 唯一主要居住城市；互斥。",
+    "certificate_award_year": "user 获得消息中证书的年份值（原文数字）；年份是对象，不是事实生效日期。",
+    "project_task": "user 在消息所述项目中负责的任务。",
+    "project_official_deadline": "主体为项目名，对象为截止日期；未确认通知标 uncertain，不视为权威事实生效日期。",
+    "training_plan": "user 计划参与的培训名称；计划不等于完成。"
+  },
+  "policy": {
+    "version": "assertion-retention-v3",
+    "single_valued_predicates": [
+      "primary_office_city",
+      "primary_workplace",
+      "primary_residence",
+      "certificate_award_year",
+      "project_official_deadline"
+    ],
+    "multi_valued_predicates": [
+      "likes_language",
+      "participates_in",
+      "uses_language",
+      "office_city",
+      "project_task",
+      "training_plan"
+    ]
+  },
+  "generation": {
+    "temperature": 0.0,
+    "max_tokens": 4096,
+    "seed": 0,
+    "response_mode": "json_schema",
+    "enable_thinking": false
+  },
+  "top_k": 5,
+  "max_attempts": 2,
+  "memory_protocol": "assertion-v3",
+  "subjects": [
+    "user"
+  ],
+  "entity_object_predicates": [
+    "participates_in"
+  ],
+  "object_kinds": {
+    "primary_office_city": "place",
+    "primary_residence": "place",
+    "primary_workplace": "place",
+    "office_city": "place"
+  }
+}

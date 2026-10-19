@@ -11,6 +11,7 @@ from temporal_memory.contracts.models import StrictRecord
 from temporal_memory.contracts.inference import (
     ExtractionEvidence, FactSnapshot, InferenceAttempt, RetrievalEvidence,
 )
+from temporal_memory.contracts.assertions import CompatibilityAssessment
 
 
 class RelationAssessment(StrictRecord):
@@ -26,12 +27,16 @@ class SemanticAnalysis(StrictRecord):
     evidence_text: str | None = Field(default=None, min_length=1)
     relations: tuple[RelationAssessment, ...] = ()
     model_version: str = Field(default="mock", min_length=1)
+    compatibility: tuple[CompatibilityAssessment, ...] = ()
 
     @model_validator(mode="after")
     def unique_assessments(self) -> SemanticAnalysis:
         ids = [item.fact_id for item in self.relations]
         if len(ids) != len(set(ids)):
             raise ValueError("only one relation assessment per fact is allowed")
+        compatibility_ids = [item.fact_id for item in self.compatibility]
+        if len(compatibility_ids) != len(set(compatibility_ids)) or not set(compatibility_ids) <= set(ids):
+            raise ValueError("compatibility must uniquely refer to assessed old facts")
         return self
 
 

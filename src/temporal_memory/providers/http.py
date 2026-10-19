@@ -82,9 +82,10 @@ class _JSONClient:
         except HTTPError as error:
             code = error.code
             error.close()
-            raise ModelCallError(f"http_{code}", retryable=code in {408, 429, 500, 502, 503, 504}) from None
-        except (URLError, TimeoutError, OSError, HTTPException):
-            raise ModelCallError("transport_error", retryable=True) from None
+            raise ModelCallError(f"http_{code}", retryable=code in {408, 429, 500, 502, 503, 504},
+                                 category="HTTPError", http_status=code) from None
+        except (URLError, TimeoutError, OSError, HTTPException) as error:
+            raise ModelCallError("transport_error", retryable=True, category=type(error).__name__) from None
         if len(content) > self.config.max_response_bytes:
             raise ModelCallError("response_too_large")
         try:
@@ -127,7 +128,13 @@ class HTTPChatBackend:
                 raise ValueError
             choice = choices[0]
             if choice.get("finish_reason") != "stop":
-                raise ModelCallError("incomplete_completion", retryable=True)
+                partial = choice.get("message", {}).get("content")
+                usage = response.get("usage") or {}
+                counts = [usage.get("prompt_tokens"), usage.get("completion_tokens")] if isinstance(usage, dict) else [None, None]
+                counts = [x if type(x) is int and x >= 0 else None for x in counts]
+                raise ModelCallError("incomplete_completion", retryable=True,
+                                     response_content=partial if isinstance(partial, str) else None,
+                                     finish_reason=choice.get("finish_reason"), prompt_tokens=counts[0], completion_tokens=counts[1])
             message = choice["message"]
             content = message["content"]
             if message.get("refusal") or not isinstance(content, str) or not content.strip():
