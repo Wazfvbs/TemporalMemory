@@ -88,7 +88,36 @@ Phase 1 提供 `temporal_memory.contracts` 中的严格、不可原地修改的�
 
 输出目录须为新目录；其中使用显式 Mock embedding，不作为真实 BGE 质量实验。普通真实入口允许有调用上限的 5–10 个 dev 场景；已授权单轮 S1/S2/S6 使用独立严格配置，费用未知时不报告金额。
 
-## 审查工作台
+## 新版记忆画布（在线工作台）
+
+按 [前端设计规范](frontend/前端设计.md) 实现 Light Narrative Canvas，保留浅色画布、自由记忆网络、时间轴、图谱与证据浮层。默认首页已连接本地后端，数据流由保存事件和 SSE 驱动；默认 Mock 执行真实持久化流程，不调用付费模型。
+
+```powershell
+npm --prefix frontend ci
+# 终端一：先按文末“在线后端”安装 Python 可选依赖
+.\.venv\Scripts\python.exe -X utf8 scripts/run_api.py
+# 终端二
+npm --prefix frontend run dev
+```
+
+打开 http://127.0.0.1:5173/，新建 Mock 会话，再用「试试示例」写入和查询。查询草稿需确认；原文、动作、状态依据和事件可展开，刷新后从服务读取。任意非预置 Mock 文本保留原文并明确报告不支持，不能据此评价抽取效果。纯前端体验保留在 `/?demo=1`，无需 Python、刷新恢复初始数据。详见 [前端说明](frontend/README.md) 和 [联调验收](docs/PHASE5.md#online-canvas)。
+
+## 归档研究工作台（第二批，独立入口）
+
+```powershell
+# 首次构建，需要 Node.js 22.12+；后续打开仅需最后一条
+npm --prefix frontend ci
+npm --prefix frontend run build
+.\.venv\Scripts\python.exe -X utf8 scripts/run_workbench.py --open
+```
+
+打开 [归档工作台](http://127.0.0.1:8766/replay.html)：可展开的写入/查询数据流、事件回放、获知截止时间线、冻结图谱和四方案逐题审查。附带 S1/S2/S6 的真实保存记录及独立状态 Mock；新克隆也可回放，不自动调用模型。8766 为归档服务，请使用 `/replay.html`；也可用在线服务的同名路径。原审批仍在 `/legacy`。
+
+节点 `+` 展开明细，点击看模型响应、关系与动作、来源及裁定；支持暂停、单步、倍速、画布缩放、`Ctrl+K`、减少动画和笔记导出。新图结果独立标明版本；缺失阶段/耗时不会补造。归档保持只读，新建对话使用在线首页。
+
+验证：新增 20 项、全量 **605 passed**，浏览器 **21 项**通过，新增 API **0**。旧测试的 1 秒时间窗口偶发失败及复跑记录如实保留。查收说明、限制与报告见 [PHASE5 §25](docs/PHASE5.md#workbench-replay)，前端开发见 [frontend/README.md](frontend/README.md)。
+
+## 原审查工作台（保留）
 
 ```powershell
 .\.venv\Scripts\python scripts/review_phase5.py --open
@@ -116,10 +145,26 @@ Phase 1 提供 `temporal_memory.contracts` 中的严格、不可原地修改的�
 .\.venv\Scripts\python scripts/verify_minimal_repairs.py --output runs/phase5-minimal-repairs-next
 ```
 
-## 目录
+## 在线后端（online-v1）
+
+```powershell
+# 首次安装；本机 uv 可直接维护已有 .venv，无需其中存在 pip
+uv pip install --python .venv/Scripts/python.exe -e ".[api,graph,services,dev]"
+.\.venv\Scripts\python.exe -X utf8 scripts/run_api.py
+```
+
+接口文档：<http://127.0.0.1:8767/docs>，机器契约：<http://127.0.0.1:8767/openapi.json>。
+默认 Mock，不读取 `.env`、不下载模型。在线数据在 `runs/online/`，与归档实验分开。
+执行 `npm --prefix frontend run build` 后，也可直接打开 http://127.0.0.1:8767/ 使用在线首页，无需 Vite 开发服务。原归档 `/replay.html`、`/legacy` 可继续读取。
+
+会话、消息写入、确认后查询、图谱、记忆详情、持久化运行记录与可恢复 SSE 已提供；示例、字段区别和限制见 [PHASE5 第 27 节](docs/PHASE5.md#online-backend)。
+Vite 开发代理统一转发到 8767，包括归档只读接口。真实服务需主动用 `--allow-live` 启动并创建 live 会话；默认不开启。前端接线、重连行为与验证见 [PHASE5 第 28 节](docs/PHASE5.md#online-canvas)。
+
+## 目录结构
 
 ```text
 docs/                    需求、架构、决策和开发记录
+frontend/                浅色 React 工作台、React Flow 画布与构建配置
 src/temporal_memory/     契约、时间、模型、记忆、SQLite、图谱与证据路径
 configs/                显式模型、谓词与更新策略配置样例
 tests/                   pytest 基础环境和后续业务测试
