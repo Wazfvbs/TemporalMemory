@@ -1,4 +1,9 @@
 verify_temporal_semantics.py text eol=lf
 run_state_memory.py text eol=lf
 query_state_memory.py text eol=lf
+query_state_graph.py text eol=lf
+verify_state_graph.py text eol=lf
 verify_state_integration.py text eol=lf
+export_workbench.py text eol=lf
+run_workbench.py text eol=lf
+check_workbench.mjs text eol=lf

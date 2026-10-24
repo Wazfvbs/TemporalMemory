@@ -1,3 +1,4 @@
 # Keep audited temporal contract bytes stable on Windows checkouts.
 temporal.py text eol=lf
 state.py text eol=lf
+state_graph.py text eol=lf

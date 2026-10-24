@@ -1,0 +1,16 @@
+{
+  "version": "state-graph-v1",
+  "user_id": "demo",
+  "start": "user",
+  "target": "上海",
+  "predicates": ["primary_residence"],
+  "mode": "latest_known",
+  "known_as_of": "2026-06-01T10:00:00+08:00",
+  "reference_at": "2026-06-01T10:00:00+08:00",
+  "interpretation": "reanalysis",
+  "max_hops": 2,
+  "include_uncertain": true,
+  "fact_budget": 3,
+  "assertion_budget": 3,
+  "context_char_budget": 8000
+}

@@ -1,0 +1,1144 @@
+{
+  "version": "phase5-temporal-graph-stage3-v1",
+  "new_model_calls": 0,
+  "formal_experiment": false,
+  "source_sha256": {
+    "experiments/reports/phase5_layered_live_validation_v1.json": "0e55db605b985265ee1077d830f28cf4b977293ff6ab759d491031aaf315dd2a",
+    "experiments/fixtures/assertion_v3/saved_replies_v1.json": "f051de26a7884a29e54c2d5554fea8012a8358cfb33d80a7573f1ef9349029b1",
+    "experiments/reports/phase5_temporal_semantics_stage1_v1.json": "bda7a348f7731057490ffb89d84160fabc6ff36cfcbd7a14241a6efd3c25a243"
+  },
+  "queries": [
+    {
+      "id": "TM-S2-001-Q1",
+      "scenario_id": "TM-S2-001",
+      "main_state_status": "supported",
+      "main_state_value": "北京",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "北京"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "8eaebc1590899953e54061c484c67b3822103bca1d8ebe15dfa4bf61ca3d547d",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_fec978e5647f5ef980dfc4eb972ab7e1",
+                "from_entity_id": "entity_e6d8c7f9fca455a88820ea961389b907",
+                "to_entity_id": "entity_eb349310b77e5eeca6c22395b2c5ba05",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+            ],
+            "episode_ids": [
+              "ev_f554b2eeeb832d44560c7d8d"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 31
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 31
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "TM-S2-001-Q2",
+      "scenario_id": "TM-S2-001",
+      "main_state_status": "unknown",
+      "main_state_value": null,
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海",
+        "北京"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "4e11a1d1d6983090590d8a00da5b7ac061f41c424d09041609e0f33dfd18d018",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_d341231f89a85d37a747cfbe87399fae",
+                "from_entity_id": "entity_e6d8c7f9fca455a88820ea961389b907",
+                "to_entity_id": "entity_ffd90d459f9a50f0923fd6d2793af95a",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9"
+            ],
+            "episode_ids": [
+              "ev_e885e2d512a1c75ebad5a032"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 32
+            },
+            "reasons": [
+              "no_evidence_covers_requested_day",
+              "unknown_bounds_do_not_imply_continuity"
+            ]
+          },
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_fec978e5647f5ef980dfc4eb972ab7e1",
+                "from_entity_id": "entity_e6d8c7f9fca455a88820ea961389b907",
+                "to_entity_id": "entity_eb349310b77e5eeca6c22395b2c5ba05",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+            ],
+            "episode_ids": [
+              "ev_f554b2eeeb832d44560c7d8d"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 31
+            },
+            "reasons": [
+              "no_evidence_covers_requested_day",
+              "unknown_bounds_do_not_imply_continuity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 2,
+          "assertion_count": 2,
+          "source_chars": 63
+        },
+        "expansions": 4,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9",
+        "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "TM-S2-001-Q3",
+      "scenario_id": "TM-S2-001",
+      "main_state_status": "supported",
+      "main_state_value": "上海",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "8a26428c34e768bdbca059087ec3a2863a7bf52b92ee8872d6e61babf905e285",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_d341231f89a85d37a747cfbe87399fae",
+                "from_entity_id": "entity_e6d8c7f9fca455a88820ea961389b907",
+                "to_entity_id": "entity_ffd90d459f9a50f0923fd6d2793af95a",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9"
+            ],
+            "episode_ids": [
+              "ev_e885e2d512a1c75ebad5a032"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 32
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 32
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9",
+        "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "TM-S2-001-Q4",
+      "scenario_id": "TM-S2-001",
+      "main_state_status": "supported",
+      "main_state_value": "上海",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "69b1096f66bde30647a056427a9805c95d77eb775b16f427b5b6cf0222aa5f05",
+        "status": "evidence_found",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_d341231f89a85d37a747cfbe87399fae",
+                "from_entity_id": "entity_e6d8c7f9fca455a88820ea961389b907",
+                "to_entity_id": "entity_ffd90d459f9a50f0923fd6d2793af95a",
+                "reversed": false
+              }
+            ],
+            "status": "supported",
+            "temporal_status": "supported",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9"
+            ],
+            "episode_ids": [
+              "ev_e885e2d512a1c75ebad5a032"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 32
+            },
+            "reasons": []
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 32
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9",
+        "assertion_374d8dabf308e140c4d449b8259d7950cb90c7e5e04d883b44388f3985871886",
+        "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "TM-S6-001-Q1",
+      "scenario_id": "TM-S6-001",
+      "main_state_status": "supported",
+      "main_state_value": "北京",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "北京"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "b2102f466917b472cf019ef0c51771a375bd1fd8f5c4f92341e0d391c57b4ecb",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_f3f27c539b5b5155a3dd4878d67a5964",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_7f5e6ebb7e825c2bbc549af3cc7b1314",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4"
+            ],
+            "episode_ids": [
+              "ev_ea818c4c819de60d5607c09d"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 29
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 29
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "TM-S6-001-Q2",
+      "scenario_id": "TM-S6-001",
+      "main_state_status": "unknown",
+      "main_state_value": null,
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海",
+        "北京"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "2170b0dd7b3a4ef438b2dc1e493546e4e8fc4d6755b9d6da200622cee29567f9",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_37ec685922d75cc8b75e4643a35c509d",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_facfaf24e7d258458eb7c67873c8bce8",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+            ],
+            "episode_ids": [
+              "ev_a997caeb0a803a0927082c62"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 16
+            },
+            "reasons": [
+              "no_evidence_covers_requested_day",
+              "unknown_bounds_do_not_imply_continuity"
+            ]
+          },
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_f3f27c539b5b5155a3dd4878d67a5964",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_7f5e6ebb7e825c2bbc549af3cc7b1314",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4"
+            ],
+            "episode_ids": [
+              "ev_ea818c4c819de60d5607c09d"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 29
+            },
+            "reasons": [
+              "no_evidence_covers_requested_day",
+              "unknown_bounds_do_not_imply_continuity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 2,
+          "assertion_count": 2,
+          "source_chars": 45
+        },
+        "expansions": 4,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+        "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "TM-S6-001-Q3",
+      "scenario_id": "TM-S6-001",
+      "main_state_status": "supported",
+      "main_state_value": "上海",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "fde13d9f0751ad11c30517f78053697bb9bfd5fb351bc47242116b2ca6ac8d9e",
+        "status": "evidence_found",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_37ec685922d75cc8b75e4643a35c509d",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_facfaf24e7d258458eb7c67873c8bce8",
+                "reversed": false
+              }
+            ],
+            "status": "supported",
+            "temporal_status": "supported",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+              "assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a"
+            ],
+            "episode_ids": [
+              "ev_ea818c4c819de60d5607c09d",
+              "ev_ff3c40c6a45bea3e106ff0a5"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 2,
+              "source_chars": 74
+            },
+            "reasons": [
+              "single-transition-v1_requires_explicit_uniqueness_and_source_coverage"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 2,
+          "source_chars": 74
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+        "assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a",
+        "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "TM-S6-001-Q4",
+      "scenario_id": "TM-S6-001",
+      "main_state_status": "unknown",
+      "main_state_value": null,
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海",
+        "北京"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "ed435215e54b32554a0e5126cbc891612cd45459d15ed45a39e9c1558d2c19f8",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_37ec685922d75cc8b75e4643a35c509d",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_facfaf24e7d258458eb7c67873c8bce8",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+            ],
+            "episode_ids": [
+              "ev_a997caeb0a803a0927082c62"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 16
+            },
+            "reasons": [
+              "no_evidence_covers_requested_day",
+              "unknown_bounds_do_not_imply_continuity"
+            ]
+          },
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_f3f27c539b5b5155a3dd4878d67a5964",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_7f5e6ebb7e825c2bbc549af3cc7b1314",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4"
+            ],
+            "episode_ids": [
+              "ev_ea818c4c819de60d5607c09d"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 29
+            },
+            "reasons": [
+              "no_evidence_covers_requested_day",
+              "unknown_bounds_do_not_imply_continuity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 2,
+          "assertion_count": 2,
+          "source_chars": 45
+        },
+        "expansions": 4,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+        "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "TM-S6-001-Q5",
+      "scenario_id": "TM-S6-001",
+      "main_state_status": "supported",
+      "main_state_value": "北京",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "北京"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "7d4bc5cc8c706a09d8b75e2d33aa3c2504c37a1a4ab5d56c6f112e3b86cb49bb",
+        "status": "evidence_found",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_f3f27c539b5b5155a3dd4878d67a5964",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_7f5e6ebb7e825c2bbc549af3cc7b1314",
+                "reversed": false
+              }
+            ],
+            "status": "supported",
+            "temporal_status": "supported",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+              "assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a"
+            ],
+            "episode_ids": [
+              "ev_ea818c4c819de60d5607c09d",
+              "ev_ff3c40c6a45bea3e106ff0a5"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 2,
+              "source_chars": 74
+            },
+            "reasons": [
+              "single-transition-v1_requires_explicit_uniqueness_and_source_coverage"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 2,
+          "source_chars": 74
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+        "assertion_40e3a777bd44412befb1baeb396dca689f1a95066b5abf7e92acdd9ddf641f36",
+        "assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a",
+        "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    }
+  ],
+  "per_event_probes": [
+    {
+      "id": "probe_assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6",
+      "scenario_id": "TM-S2-001",
+      "main_state_status": "supported",
+      "main_state_value": "北京",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "北京"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "c6a86562ef21be2287319c1619798d1845ed1ff1f06b81fad5ea709a9e8d51f6",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_fec978e5647f5ef980dfc4eb972ab7e1",
+                "from_entity_id": "entity_e6d8c7f9fca455a88820ea961389b907",
+                "to_entity_id": "entity_eb349310b77e5eeca6c22395b2c5ba05",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+            ],
+            "episode_ids": [
+              "ev_f554b2eeeb832d44560c7d8d"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 31
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 31
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "probe_assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9",
+      "scenario_id": "TM-S2-001",
+      "main_state_status": "supported",
+      "main_state_value": "上海",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "3a6ce9b97c964d058a332d3c37492b50543f75f48912de5691581a852bfba56b",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_d341231f89a85d37a747cfbe87399fae",
+                "from_entity_id": "entity_e6d8c7f9fca455a88820ea961389b907",
+                "to_entity_id": "entity_ffd90d459f9a50f0923fd6d2793af95a",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9"
+            ],
+            "episode_ids": [
+              "ev_e885e2d512a1c75ebad5a032"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 32
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 32
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9",
+        "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "probe_assertion_374d8dabf308e140c4d449b8259d7950cb90c7e5e04d883b44388f3985871886",
+      "scenario_id": "TM-S2-001",
+      "main_state_status": "supported",
+      "main_state_value": "上海",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "ac40e4d1d4caf0d04d1ae905587e67ee3a2aa5e0049bea7246f555d38f517071",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_d341231f89a85d37a747cfbe87399fae",
+                "from_entity_id": "entity_e6d8c7f9fca455a88820ea961389b907",
+                "to_entity_id": "entity_ffd90d459f9a50f0923fd6d2793af95a",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_374d8dabf308e140c4d449b8259d7950cb90c7e5e04d883b44388f3985871886"
+            ],
+            "episode_ids": [
+              "ev_b9c40a98d1408abf144a9a9e"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 22
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 22
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9",
+        "assertion_374d8dabf308e140c4d449b8259d7950cb90c7e5e04d883b44388f3985871886",
+        "assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "probe_assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+      "scenario_id": "TM-S6-001",
+      "main_state_status": "supported",
+      "main_state_value": "北京",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "北京"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "f63ce71d8ab7caeaece4fcf441dae68c7eafc09acdc44011885afbeb346a4874",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_f3f27c539b5b5155a3dd4878d67a5964",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_7f5e6ebb7e825c2bbc549af3cc7b1314",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4"
+            ],
+            "episode_ids": [
+              "ev_ea818c4c819de60d5607c09d"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 29
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 29
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "probe_assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91",
+      "scenario_id": "TM-S6-001",
+      "main_state_status": "supported",
+      "main_state_value": "上海",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "8065be9f01025b866274350e47b7972819d8307aa71d3755e218eb0b64542bec",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_37ec685922d75cc8b75e4643a35c509d",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_facfaf24e7d258458eb7c67873c8bce8",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+            ],
+            "episode_ids": [
+              "ev_a997caeb0a803a0927082c62"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 16
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 16
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+        "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "probe_assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a",
+      "scenario_id": "TM-S6-001",
+      "main_state_status": "supported",
+      "main_state_value": "上海",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "812338ea023e5d6f4459f512c5b5b2bc90129d441352111e24892e3a8cb67b99",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_37ec685922d75cc8b75e4643a35c509d",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_facfaf24e7d258458eb7c67873c8bce8",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+              "assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a"
+            ],
+            "episode_ids": [
+              "ev_ea818c4c819de60d5607c09d",
+              "ev_ff3c40c6a45bea3e106ff0a5"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 2,
+              "source_chars": 74
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "single-transition-v1_requires_explicit_uniqueness_and_source_coverage",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 2,
+          "source_chars": 74
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+        "assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a",
+        "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    },
+    {
+      "id": "probe_assertion_40e3a777bd44412befb1baeb396dca689f1a95066b5abf7e92acdd9ddf641f36",
+      "scenario_id": "TM-S6-001",
+      "main_state_status": "supported",
+      "main_state_value": "上海",
+      "state_resolution_equal": true,
+      "graph_values": [
+        "上海"
+      ],
+      "graph_answer": {
+        "version": "state-graph-answer-v1",
+        "snapshot_sha256": "426ef9440c6b3c819b28d4e7e633982b4b354d5bdf0bdc0e1a43aaac09b6c6e0",
+        "status": "uncertain_evidence",
+        "paths": [
+          {
+            "steps": [
+              {
+                "edge_id": "state-edge_37ec685922d75cc8b75e4643a35c509d",
+                "from_entity_id": "entity_41592e2123a25b75b02fc885ccf8d0b5",
+                "to_entity_id": "entity_facfaf24e7d258458eb7c67873c8bce8",
+                "reversed": false
+              }
+            ],
+            "status": "uncertain",
+            "temporal_status": "unknown",
+            "condition_status": "supported",
+            "assertion_ids": [
+              "assertion_40e3a777bd44412befb1baeb396dca689f1a95066b5abf7e92acdd9ddf641f36"
+            ],
+            "episode_ids": [
+              "ev_01819232d13befd6ab7be5f7"
+            ],
+            "budget": {
+              "fact_count": 1,
+              "assertion_count": 1,
+              "source_chars": 20
+            },
+            "reasons": [
+              "latest_known_is_defeasible_and_not_proof_of_current_validity",
+              "latest_relation_is_not_proof_of_current_validity",
+              "latest_path_is_epistemic_association_not_simultaneous_validity"
+            ]
+          }
+        ],
+        "budget": {
+          "fact_count": 1,
+          "assertion_count": 1,
+          "source_chars": 20
+        },
+        "expansions": 2,
+        "incomplete": false,
+        "rejected_paths": 0,
+        "reasons": [],
+        "interpretation": "路径仅表示有来源的关联；最新已知关系不证明同时有效、因果或计划已完成。"
+      },
+      "input_assertion_ids": [
+        "assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4",
+        "assertion_40e3a777bd44412befb1baeb396dca689f1a95066b5abf7e92acdd9ddf641f36",
+        "assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a",
+        "assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91"
+      ],
+      "frozen_replay_verified": true,
+      "future_references": 0
+    }
+  ],
+  "implementation_sha256": {
+    "src/temporal_memory/contracts/state_graph.py": "57b26fc82d621263bcb41f10d851f06ba0ecd0d00d254783d162c3617bce1001",
+    "src/temporal_memory/graph/state.py": "36fa59ccd342438b636820085de09a728ceafc393f052803d87dcf202fcba885",
+    "src/temporal_memory/reasoning/state_paths.py": "d0ec4b7dfa406007e50d7a808d0f28118c33b5eddf033b9b4c8efaf1ba39693f",
+    "scripts/query_state_graph.py": "4d2a862d62f567ae91c5c821f914b0e4fed4ef38ad0d6bbaedd4fc2887ecad8d",
+    "scripts/verify_state_graph.py": "0d8c0f808e3507ce143c1cb2704b4f1d64df192dea02beba41b689f833e00119",
+    "tests/test_state_graph.py": "4f686e10dd7959f56c2036207abd01123e2b46412ff7610915b3c4d125d73dc6"
+  },
+  "artifact_sha256": {
+    "probe_assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4.json": "1b0791b844a5ca2cf7481e87e2035ac094a133e3263c4c9db462f3f8df1ff97c",
+    "probe_assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9.json": "6913d99a04c22791c075c73dd986cec1641496c772234bdd0799bb36c94b27fc",
+    "probe_assertion_374d8dabf308e140c4d449b8259d7950cb90c7e5e04d883b44388f3985871886.json": "bbea299bfacc2e7d92c9008428c311c90ac7c73261e9a231fa4c218c657aaacb",
+    "probe_assertion_40e3a777bd44412befb1baeb396dca689f1a95066b5abf7e92acdd9ddf641f36.json": "985182c80e40fbd6fafd08f63a0f08eba1427fc967b888cf8fd2f4de1253e51f",
+    "probe_assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6.json": "afd9d52eb708c2e06cadfede63b30ad7ade82b33aea9656ae3c5b46b30b393d5",
+    "probe_assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a.json": "5c971c0d7508027fdc4f2ea69d2ec98534c799ef2eb41ab60620d453c610f328",
+    "probe_assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91.json": "509fa940b2072f1dbf9016623cea9110aee9a594277c197dc9bc129887b385a8",
+    "TM-S2-001-Q1.json": "e408eebf07e598fd77a1fc2837e2cbf17e2605451f53eec730fed5ee6acba0ca",
+    "TM-S2-001-Q2.json": "444969e8b99fcb9e6a2b3707b0e3fffa6252138a7727ca9661c8d599400e7df9",
+    "TM-S2-001-Q3.json": "66c077e30c33d02415b416872435bbeb1ad2f7e92ed6b249e72c4d98b146e2ff",
+    "TM-S2-001-Q4.json": "49203af2376ae3ede41296e6bb840c3e8723bdca5b4c44dd641a062e2720a7e5",
+    "TM-S6-001-Q1.json": "9315e31519e50b2536ad108b119163bbe5d8e0b77ec6e09fbacdecea279d5e6e",
+    "TM-S6-001-Q2.json": "2ec54126952d04b8ea0dc41f970720abb87c18dcdf58e42704d41b3e5d08bfd8",
+    "TM-S6-001-Q3.json": "955549f9624ca516bc77d354d08788efdcbf2e865046b288e2d45c15366dd8ce",
+    "TM-S6-001-Q4.json": "5b3411fe8ee59763bacd45175e9cea1c0de2acea4af9ba064a2e69d566e2f63d",
+    "TM-S6-001-Q5.json": "36156149a0f7e81e64583133419ef493230059ef038defe87171f1c4cc56ac4d"
+  },
+  "limits": [
+    "Saved extraction outputs, not new model runs or new baseline scores.",
+    "Latest state eligibility is separate from simultaneous real-world validity.",
+    "Audit snapshots contain full inputs; only budgeted path references are answer context.",
+    "Multi-valued claims have direct time support only; no new membership continuity rule."
+  ],
+  "verification": {
+    "tests": 584,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 86.998,
+    "junit": "runs/temporal-graph-stage3-verified.xml",
+    "original_nondoc_files": 235,
+    "unchanged_original_files": 232,
+    "attribute_only_changes": [
+      "scripts/.gitattributes",
+      "src/temporal_memory/contracts/.gitattributes",
+      "tests/.gitattributes"
+    ],
+    "raw_byte_lock_scope": "original working tree; historical mixed line endings are not a portable checkout hash",
+    "new_api_calls": 0
+  },
+  "sample_sha256": {
+    "data/samples/state_graph_v1.json": "3d3f11a4974ae91e21e664a6b7607cc2f8c4b6d139aa4f50069db85111c3e1d7"
+  }
+}
