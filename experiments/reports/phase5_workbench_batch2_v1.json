@@ -1,0 +1,168 @@
+{
+  "version": "phase5-workbench-batch2-v1",
+  "date": "2026-10-22",
+  "scope": "local read-only saved-record workbench",
+  "new_model_calls": 0,
+  "formal_experiment": false,
+  "core_algorithm_changes": false,
+  "gold_or_approval_changes": false,
+  "data": {
+    "manifest": {
+      "version": "workbench-manifest-v1",
+      "archive_sha256": "65df09041db5b99a02503defb80feeb6a239630e9799680ada2eed23fdbcbeb7",
+      "source_files": {
+        "runs/phase5-layered-live-v1/blind-inputs.json": "01f11bf369c6c340ccc035f6ac74ba1bd88e63fe888be29cd8cf0a4dfdb0789c",
+        "runs/phase5-layered-live-v1/TM-S1-001/trace.json": "de14e79c656b5da391569da9de5baf6270c2cc846fb59a66e299960670249b14",
+        "runs/phase5-layered-live-v1/TM-S2-001/trace.json": "e4c355d6cb7dd43ec247ed0a84158ac7471ffefd36c4ba48d2b4b63905a06cfd",
+        "runs/phase5-layered-live-v1/TM-S6-001/trace.json": "2af1fe32da2aec5d523fefc7af82ebad77c4ca948563242f33f9c78cae641a9c",
+        "runs/phase5-layered-live-v1/B0.jsonl": "b6c43dc83d77fbf0a5bd2edbde1b3ff4b86528209b48139bf6230a79a34d354c",
+        "runs/phase5-layered-live-v1/B2.jsonl": "a5d624b0c7057f10ee560f3770c671d6335e6b7e5a420e4462d06586ae806d7a",
+        "runs/phase5-layered-live-v1/Ours.jsonl": "010ea1893e17f19a0ca98c302a73f861abe528143bb44d490a0a0c597aaf0277",
+        "runs/phase5-layered-live-v1/Ours_no_path_time.jsonl": "98aba4e7da08635c08de6b5969cc72c9b3a61b4159814349683893deb3fbbdf9",
+        "experiments/reports/phase5_temporal_graph_stage3_v2.json": "f9e0d33e664d3533ea2d18e0e1d0d4d6c618ec7d3b200d5928853714f76bd222",
+        "runs/temporal-graph-stage3-release/probe_assertion_0b2a0e5df7c0b5c4c77c2efa0928164b9b8802283b5924bed543b87e3eb05bd4.json": "9f19e3eb80fe588e6873ff6f91b901873576b6359baca5a0a5a1b3e3f23bd27c",
+        "runs/temporal-graph-stage3-release/probe_assertion_2511821a52e4f6c433c6a0f1a4a7325743da766aa3a0aae4e9899da47a4fe5b9.json": "181a0b618b481fbaa3988e67a8913983ba54fbbb0bcd2b260e54ae70fe77a04b",
+        "runs/temporal-graph-stage3-release/probe_assertion_374d8dabf308e140c4d449b8259d7950cb90c7e5e04d883b44388f3985871886.json": "78fdf04055c92fbf7c4288b4c527bf15ca773a86010c48dca898d7b75f359745",
+        "runs/temporal-graph-stage3-release/probe_assertion_40e3a777bd44412befb1baeb396dca689f1a95066b5abf7e92acdd9ddf641f36.json": "b99a65542901825b7514a6f8fcf22c38fb7109e1eaa74d7ede14bb54dd3ecee8",
+        "runs/temporal-graph-stage3-release/probe_assertion_6ac7d21200f072e880c85bb73caad82cb404c0f9178c635b7ac8d6caccb9fff6.json": "8f08d6347b5032c0033b747adb2633bc1753601ce4fb842f5cfa7645f3702117",
+        "runs/temporal-graph-stage3-release/probe_assertion_9b37805c32d822aa789c431662c30aa5f4b1b894f4e2a5656fd977a2e154df3a.json": "abc6394a33923014b08af115d1bfe17f709e6730f3f979bc2f612a609a078781",
+        "runs/temporal-graph-stage3-release/probe_assertion_a9a3eff60cb527eab2024ceb9d7fe43693c09507de8f54ad7859ee1d64f41c91.json": "0d01efe0828da32dbaf567ca8fdab0571c7be2080e86dd394357aed26a3bb5dc",
+        "runs/temporal-graph-stage3-release/TM-S2-001-Q1.json": "9ed5bbc37f500fd9bd43d2c28ebac36b7f108dc4fe89fa473bc10c6ce0a53c4a",
+        "runs/temporal-graph-stage3-release/TM-S2-001-Q2.json": "1bd4e79fd183521a0bc3377768e2cc3fecb21367e1c6b4b00551d7967d25ab81",
+        "runs/temporal-graph-stage3-release/TM-S2-001-Q3.json": "0cff156455a27c96d53921b512b085532881c529a2fd66af1554a9ad1c2053c6",
+        "runs/temporal-graph-stage3-release/TM-S2-001-Q4.json": "1a5211bb3115f835b427a97beda4ae4cd19419311c7c6198a52ebf47fdafcf25",
+        "runs/temporal-graph-stage3-release/TM-S6-001-Q1.json": "5cf70360b1aa217a5f3374e20029a89eceb2f357f28fbb681714bcd3a4cb2828",
+        "runs/temporal-graph-stage3-release/TM-S6-001-Q2.json": "f96fc2f4d2a11e3d5795ea5a1da619876a89a418234b7d9762872ff65962bbc2",
+        "runs/temporal-graph-stage3-release/TM-S6-001-Q3.json": "7899a68831ee39fd2caf15fe52bc9eb72582c75882a638f0767411aa0d419b52",
+        "runs/temporal-graph-stage3-release/TM-S6-001-Q4.json": "e02542f254be6adc9ebe68533fa59695bfcd94bb16bff8b3e66e4d05ea016f3a",
+        "runs/temporal-graph-stage3-release/TM-S6-001-Q5.json": "5d22a378b266269a89cccbb40d03205fd2856013730c12577bca88f590c846e2",
+        "experiments/reports/phase5_temporal_state_stage2_mock_v1.json": "ad0d88fe59b86330d48cbf380588b3a28e337630024d09fce0ba899137e79056",
+        "data/samples/state_v1.json": "ff64faa656001f1b9a81efe04b88e5da5d2935e632f4c572602ee8752426eb29",
+        "experiments/annotations/dev_adjudication_v1.json": "da671b2ec3a3cb5f4549dc54bdcb6200b2cb6c3c7b6a22cc2d56c49bcce0239c",
+        "experiments/data/source_lock.json": "136a9ecd7bc1b767d793045a1d25e660d6887c3b8603a288e9fca1c9d7bfcffa"
+      },
+      "archive_bytes": 931919,
+      "new_model_calls": 0
+    },
+    "message_events": 12,
+    "mock_events": 2,
+    "saved_queries": 15,
+    "graph_snapshots": 16,
+    "all_29_original_artifact_hashes_match": true
+  },
+  "backend_tests": {
+    "added": 20,
+    "final": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "605",
+      "time": "67.794",
+      "timestamp": "2026-10-22T22:08:43.448521+08:00",
+      "hostname": "LAPTOP-OBAJLDVA"
+    },
+    "first_full_run": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "1",
+      "skipped": "0",
+      "tests": "605",
+      "time": "90.949",
+      "timestamp": "2026-10-22T21:50:12.419233+08:00",
+      "hostname": "LAPTOP-OBAJLDVA"
+    },
+    "first_run_failure": "Existing test_state_integration.py future-clock fixture used now+1s; elapsed execution exceeded that interval. Unmodified test passed isolated rerun and final full rerun after closing QA browser.",
+    "junit": {
+      "runs/workbench-qa/pytest.xml": "fc6cc5de4f52114d22a48287ccac131c707121d12b78b7b835d9e9ecdd19c1ba",
+      "runs/workbench-qa/pytest-final.xml": "f535b5ed53ae53dba5b49295bb789ad418647cc6ac6156d0ae43377ff9dfecda"
+    }
+  },
+  "frontend": {
+    "typecheck_and_build": "passed",
+    "production_js_bytes": 435404,
+    "known_build_notice": "React Flow use client directive is non-blocking in this client-only SPA."
+  },
+  "browser": {
+    "version": "workbench-browser-v1",
+    "viewport": [
+      1540,
+      1040
+    ],
+    "checks": [
+      "S1 actual source",
+      "Canvas zoom changes viewport",
+      "Raw response visible",
+      "Playback advanced",
+      "Query replay has no gold",
+      "S1 coexist result",
+      "Notes persisted",
+      "Actual note download preserves query and non-approval scope",
+      "S2 failure preserved",
+      "Timeline hides later assertions",
+      "Timeline exposes cutoff-visible assertions",
+      "Graph old observation withdrawn",
+      "Graph uncertain validity",
+      "Graph no future source",
+      "Mock shared-state separate from storage",
+      "Dialog keyboard focus is contained",
+      "Keyboard Ctrl+K and Escape",
+      "Reduced motion disables edge animation",
+      "1100px no horizontal overflow",
+      "800px stacked layout",
+      "Original approval interface preserved"
+    ],
+    "console_errors": [],
+    "new_model_calls": 0
+  },
+  "screenshots": {
+    "01-workbench.png": "6046b638bde0e2e17a6d214088eece3595ad35ce602fafee2e2d4c025656f8d9",
+    "02-expanded.png": "75ec005e19c90740229953c588fa72165f241861a4ebc9cd27483f70cb7ab2e1",
+    "03-review.png": "33d76e269a4bceba73b04eacc8ca8b2ffd811529d0cde846047b439d8692a05f",
+    "04-timeline.png": "dc64daa900e89aabbb630eb256d40a2d062c9f76370c8ae73576264bc0d17e6c",
+    "05-graph.png": "742bb2a9c314f84bb0df6b072ee731c4a0de8a5fc80ff6ed1fbcdc4f6326c426",
+    "06-compact.png": "a35998e044a15539c01a835c02b5d92e579dc1a074ff65e9eccff5d93c78274d",
+    "07-stacked.png": "2b9aaec7d0b50b4cee1498d9e9ff68b121156abc2de19680ce5039d248aebfda"
+  },
+  "preserved_stage3_implementation_sha256": {
+    "src/temporal_memory/contracts/state_graph.py": "57b26fc82d621263bcb41f10d851f06ba0ecd0d00d254783d162c3617bce1001",
+    "src/temporal_memory/graph/state.py": "36fa59ccd342438b636820085de09a728ceafc393f052803d87dcf202fcba885",
+    "src/temporal_memory/reasoning/state_paths.py": "672c36bf7d8aaa148f06b0b2e19326c7c2219627d654bd19c0586a651193adae",
+    "scripts/query_state_graph.py": "4d2a862d62f567ae91c5c821f914b0e4fed4ef38ad0d6bbaedd4fc2887ecad8d",
+    "scripts/verify_state_graph.py": "24baef7123143e6f83992f4a013119f01ba344e1772d19d69a424f348660a9f7",
+    "tests/test_state_graph.py": "76bd19ba121cb043845ddec9b4045769ee6b74febc099a035ea0bd4be5d9c82a"
+  },
+  "preserved_legacy_packages": {
+    "TemporalMemory-Review-v1.html": "99a7d30a0c732343682e0d67f8f187c8f401aa539556734571ba95a19ee7d51a",
+    "TemporalMemory-Review-v1.zip": "fc274cf7ae1fb25789ff949e64f12c6728606ca9cbe069a426a71ba34394ba50"
+  },
+  "implementation_sha256": {
+    "frontend/.gitattributes": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
+    "frontend/index.html": "34e8933289917f81771d3662bccec648bb04befd2b14c3a40a3334796077a3ab",
+    "frontend/package-lock.json": "b536c65011b5863a3eddb7bec43b7081abfa8844f89e5870789101c326c17de4",
+    "frontend/package.json": "610a719f41dbe11c9073c51d5839b370ba93645bbb475afa90ccf8c439f82d9a",
+    "frontend/README.md": "b88c3526165a060be19e004f15b9264b3610f3081affd6f29c3a7f7653a5b96a",
+    "frontend/tsconfig.json": "ee639478052b38cc6ede95a04cfb29a8f6045367a3ab1bc1c9f6e0e7f03c2219",
+    "frontend/vite.config.ts": "434e12a12ddee97884e719c2ccd6ec97c1af056355952e7e2632f474e4848fcc",
+    "frontend/public/favicon.svg": "08e7bfd1e01b7e2d0a217033a7e726593cdd0c94701b4b735bfe05efd07f6fe0",
+    "frontend/src/ArtifactSummary.tsx": "514782badd50181619d1eb288041a43adeca60dc039ee46465bf8b2d115db03d",
+    "frontend/src/main.tsx": "bf5b1f1f3a3f2bbb45cde45f0e48287330072729d7aa8ce8e0142a82c79432ae",
+    "frontend/src/style.css": "7111819fa08e801b3213ab44bdf0af8eaca99d3d64f154ef04e5663255677190",
+    "src/temporal_memory/workbench/.gitattributes": "86013e6b9434810158ab594bbfd2d77f64b030a5eac5f27fc17afd2f474d561e",
+    "src/temporal_memory/workbench/data.py": "0763a63ee7c3f24bd0026d97bc6fab9037023341b79b70fb5d1025fe317c0dcf",
+    "src/temporal_memory/workbench/server.py": "523b3427ba5b6014352d3f7eaf4db034d4006001b96ab22794743af63aec608e",
+    "src/temporal_memory/workbench/__init__.py": "9b56e3c268e44f3e1e3699a3fa3ee0b4468fc61983a05bd9e7cc83eb6bf9bf75",
+    "scripts/export_workbench.py": "d20e34a2dab594997d137ef032efc22555264ee0620d40766fa6462ab022fc6d",
+    "scripts/run_workbench.py": "df71cb4be7854aca76cb107530284626080093001b36440ebfd9ff5ab33c1a01",
+    "scripts/check_workbench.mjs": "b68b734b6656a726e03c460d6f44a1617e794a5dc1aadae00b0b83943051701c",
+    "tests/test_workbench.py": "257a7d748675fb2bfe0bd0427b6a576c8f8c803d873530552ea983d072f00dff"
+  },
+  "limitations": [
+    "Stage grouping is not a complete per-call scheduler trace; absent stages and timings are not invented.",
+    "Graph snapshots are independent reanalysis, not a refresh performed by legacy saved writes.",
+    "New notes are browser-local drafts; original approval import/export remains in /legacy.",
+    "Only S1/S2/S6 saved scenarios and one state Mock are bundled; no new benchmark scores.",
+    "Real conversation writes, NLP query drafts and SSE remain batch 3.",
+    "The old one-second future-clock test remains sensitive to heavy load."
+  ]
+}
