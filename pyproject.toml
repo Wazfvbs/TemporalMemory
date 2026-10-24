@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "python-dotenv>=1,<2"]
+dev = ["pytest>=8,<10", "python-dotenv>=1,<2", "httpx>=0.27,<1"]
 services = ["python-dotenv>=1,<2"]
 eval = ["jsonschema>=4.22,<5"]
 graph = ["networkx>=3.2,<4", "pyvis>=0.3.2,<1"]

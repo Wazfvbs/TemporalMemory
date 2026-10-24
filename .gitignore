@@ -35,3 +35,7 @@ runs/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local research workbench
+node_modules/
+*.tsbuildinfo

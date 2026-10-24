@@ -1,0 +1,69 @@
+.online-app .header-actions select {max-width: 185px; border: 0; background: transparent; color: #536179; font: inherit; font-size: 12px}
+.online-app input, .online-app select {min-width: 0}
+.online-app .workspace-meta {font-size: 12px; color: #7c879c}
+.online-app .canvas-context .text-link {font-size: 11px}
+.online-app .online-welcome {position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); padding: 30px; border-radius: 24px; text-align: center; z-index: 4; width: min(460px, 90%)}
+.online-welcome h2 {font-size: 21px; color: #3c4964}
+.online-welcome p {font-size: 13px; line-height: 1.8; color: #78849c}
+.online-welcome a {display: block; margin-top: 16px; color: #777fe2; font-size: 12px}
+.online-error {border: 1px solid #eed3ac; color: #81551f; background: #fffaf2; padding: 9px 14px; border-radius: 12px; display: flex; gap: 12px; align-items: center; font-size: 12px; overflow-wrap: anywhere; margin-bottom: 6px}
+.online-error span {flex: 1}
+.online-error button {border: 0; background: transparent; color: inherit; cursor: pointer; flex-shrink: 0}
+.online-processing .processing-header {gap: 10px}
+.online-processing .processing-header small {margin-left: auto; color: #8490a3; font-size: 10px}
+.online-flow-content {max-height: min(370px, 45vh); overflow: auto; padding: 8px 0 4px}
+.online-stages {display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px}
+.online-stage {border: 1px solid #e4e8f1; background: #fff; color: #637089; padding: 8px 10px; min-width: 88px; border-radius: 12px; cursor: pointer; font-size: 11px; flex-shrink: 0; position: relative}
+.online-stage small {display: block; font-size: 9px; margin-top: 5px; color: #8a94a5}
+.online-stage > span {margin-right: 6px}
+.online-stage.running {border-color: #969dec; box-shadow: 0 0 0 2px #858ee51a; animation: liveStage 1.5s ease-in-out infinite}
+.online-stage.failed {border-color: #dfb28d; color: #976341}
+.online-stage.skipped {border-style: dashed}
+@keyframes liveStage {50% {box-shadow: 0 0 0 4px #858ee525}}
+.reduce-motion .online-stage {animation: none}
+.online-playback {display: flex; align-items: center; gap: 10px; padding: 5px 0 10px}
+.online-playback button, .online-chips button {border: 1px solid #e4e7f1; background: #f8f9ff; border-radius: 7px; padding: 5px 8px; color: #646e9a; cursor: pointer; font-size: 11px}
+.online-playback small {margin-left: auto; font-size: 10px; color: #8b94a5}
+.online-event {padding: 10px; background: #f9faff; border-radius: 10px; font-size: 11px}
+.online-event time {display: block; color: #8591a4; margin-top: 6px}
+.online-event pre, .online-raw pre {white-space: pre-wrap; word-break: break-word; font-size: 10px; line-height: 1.6; max-height: 210px; overflow: auto; color: #67748c; margin: 8px 0 0; user-select: text}
+.online-raw {margin: 14px 0; padding: 10px; border: 1px solid #e5e9f1; border-radius: 9px; font-size: 12px}
+.online-raw summary {cursor: pointer; color: #68768c}
+.online-app blockquote {white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0; border-left: 2px solid #b7bce9; padding: 10px 12px; background: #f5f6fc; border-radius: 0 10px 10px 0; color: #64718a; font-size: 13px; line-height: 1.8; user-select: text}
+.online-app .detail-panel small, .online-answer small, .online-app dd {overflow-wrap: anywhere}
+.online-answer section {padding: 12px 0; border-top: 1px solid #e9edf4}
+.online-answer {max-height: calc(100% - 210px); overflow: auto}
+.online-answer h2 {font-size: 21px; line-height: 1.6}
+.online-answer p {font-size: 12px; line-height: 1.7; overflow-wrap: anywhere}
+.online-chips {display: flex; flex-wrap: wrap; gap: 6px}
+.online-settings {max-height: calc(100vh - 100px); overflow: auto}
+.online-settings > label, .online-session-dialog > label, .online-fields > label {display: flex; flex-direction: column; gap: 7px; color: #738198; font-size: 11px; margin: 12px 0}
+.online-settings > label.toggle-row {flex-direction: row}
+.online-settings label input:not([type=checkbox]), .online-settings select, .online-session-dialog input, .online-session-dialog select, .online-fields input, .online-fields select {padding: 9px 10px; width: 100%; border: 1px solid #e0e6f1; background: #fff; border-radius: 9px; color: #4c5a73; font: inherit; font-size: 12px}
+.online-settings .settings-note {font-size: 11px; line-height: 1.8; overflow-wrap: anywhere}
+.online-settings > a {font-size: 11px; color: #737ed2}
+.online-history {z-index: 45; top: 100px; max-height: calc(100vh - 310px)}
+.online-history > p {font-size: 11px; line-height: 1.7}
+.online-history .secondary-button {display: block; text-align: left; overflow-wrap: anywhere; margin-bottom: 7px; line-height: 1.6}
+.online-history .secondary-button small {display: block; color: #919bac}
+.online-query-dialog {width: min(650px, calc(100vw - 32px)); padding: 24px; border-radius: 22px; max-height: calc(100vh - 40px); overflow: auto}
+.online-query-dialog h2 {font-size: 21px; color: #40516d}
+.online-query-dialog > p {font-size: 12px; color: #7c89a1; line-height: 1.8}
+.online-fields {display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px}
+.online-fields .wide {grid-column: 1 / -1}
+.online-app button:focus-visible, .online-app input:focus-visible, .online-app select:focus-visible, .online-app summary:focus-visible {outline: 2px solid #818bea; outline-offset: 3px}
+.online-app button:disabled {opacity: .45; cursor: not-allowed}
+@media(max-width: 950px) {
+  .online-app .header-actions select {max-width: 120px}
+  .online-app .simulation-status {display: none}
+  .online-app .canvas-context .text-link {max-width: 120px; overflow: hidden; white-space: nowrap}
+}
+@media(max-width: 600px) {
+  .online-app .header-actions select {max-width: 70px}
+  .online-app .header-actions {gap: 3px}
+  .online-fields {grid-template-columns: 1fr}
+  .online-app .workspace-meta {display: none}
+  .online-playback small, .online-processing .processing-header small {display: none}
+  .online-app .canvas-context .text-link {display: none}
+  .online-history {top: 90px}
+}
