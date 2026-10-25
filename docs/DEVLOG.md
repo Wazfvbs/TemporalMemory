@@ -1,5 +1,12 @@
 # 开发记录
 
+## 2026-10-25 — 整体重构第五批：Graphiti 对照协议与主入口审查
+
+- 新增 `evaluation/graphiti_compare.py` 和 `scripts/run_graphiti_comparison.py`。共同任务只引用用户已批准的 19 个开发查询 ID、公开哈希和时间协议，不复制 gold，不扩大题目范围。
+- 固化同模型/Embedding、`known_as_of`、3/3/8,000 证据预算和输入可见性约束；评分分开答案、拒答、证据、缺失、语义 UNKNOWN、执行错误、延迟、Token 与成本。
+- 生成 `experiments/refactor/graphiti-common-v1.json`、Graphiti 环境探测和未执行状态文件。当前 `graphiti-core` 未安装/未固定，真实对照 0，未切换 `/api/v2` 默认入口。
+- 新增 6 项协议测试；第五批相关回归 **73 passed**。本批不下载依赖、不调用模型、不修改数据、gold 或既有评分协议，详见 [PHASE5 §36](PHASE5.md#refactor-batch5)。
+
 ## 2026-10-25 — 整体重构第四批：v2 接口、运行事件与工作台适配
 
 - 新增独立 `api/v2.py`：会话目录、`workbench-v2` SQLite、结构化 Mock 写入、查询草稿/执行、图谱快照、运行详情和 SSE 事件恢复。幂等键重复提交返回同一运行 ID，旧 `/api` 服务保持原样。

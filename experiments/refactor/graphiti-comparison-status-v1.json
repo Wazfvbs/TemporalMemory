@@ -1,0 +1,31 @@
+{
+  "format": "temporalmemory-graphiti-status-v1",
+  "manifest": "experiments/refactor/graphiti-common-v1.json",
+  "manifest_fingerprint": "031b3f55b606f2b5e29508a29799d97e7c009eece0bcb1db27bb1b8c90ab33d7",
+  "task_count": 19,
+  "config": {
+    "protocol": "graphiti-comparison-v1",
+    "graphiti_package": "graphiti-core",
+    "graphiti_version": "UNPINNED_UNAVAILABLE",
+    "model_id": "UNSPECIFIED",
+    "embedding_id": "UNSPECIFIED",
+    "max_facts": 3,
+    "max_assertions": 3,
+    "max_source_chars": 8000,
+    "known_as_of_policy": "strict",
+    "input_visibility": "recorded_at_le_known_as_of",
+    "variants": [
+      "TemporalMemory",
+      "Graphiti"
+    ]
+  },
+  "graphiti_environment": {
+    "status": "not_available",
+    "package": "graphiti-core",
+    "version": null,
+    "reason": "install_and_pin_before_paid_comparison"
+  },
+  "execution_status": "not_run",
+  "real_api_calls": 0,
+  "reason": "Graphiti adapter is not installed or pinned; no predictions or scores are claimed."
+}

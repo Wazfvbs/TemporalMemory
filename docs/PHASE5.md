@@ -36,6 +36,7 @@
 - [33. 整体重构第二批：开放抽取、来源聚合与受控更新](#refactor-batch2)
 - [34. 整体重构第三批：查询、证据路径与受约束回答](#refactor-batch3)
 - [35. 整体重构第四批：/api/v2、运行事件与工作台适配](#refactor-batch4)
+- [36. 整体重构第五批：Graphiti 对照协议与主入口审查](#refactor-batch5)
 
 <a id="status"></a>
 
@@ -52,7 +53,7 @@
 | 用户裁定已记录 | 用户明确采纳全部 AI 建议：33 通过、32 修订、16 暂缓；冻结 19 查询的答案/拒答/来源可见性范围，不等于 81 项全通过或独立人工审核 |
 | 已实施 | B0/B2/Ours/路径时间消融、持久化逐事件回放、受限查询解析、独立状态及路径核验；S3/S5/S7 扩展仍未实施 |
 | 已完成开发预跑 | 原 7 场景两轮 184 请求；三场景回归 44、断言 v2 验证 37、断言 v3 测试 51，累计 316。早期 0 调用只指各次离线阶段 |
-| 当前工作 | 整体重构第四批已完成独立 `/api/v2`、持久化运行事件、SSE 恢复和前端 v2 传输适配，相关 67 项通过；待用户验收，详见第 35 节 |
+| 当前工作 | 整体重构第五批已完成共同任务冻结、Graphiti 适配协议和离线评分骨架，相关 73 项通过；Graphiti 未安装/固定，真实对照未运行，详见第 36 节 |
 | 待确认 | 正式 validation/test 付费预算、独立人工审核安排及具体统计推断口径 |
 
 统一虚拟环境为 `.venv`，Python 3.12.13。正式实验、独立人工审核及待修订协议尚未完成，原始 ZIP、标准答案和 P4 核心逻辑保持原样。原 20 查询未批准草案、原 AI 初审和离线包均保留历史状态，以本节及第 13 节为当前裁定。
@@ -2253,3 +2254,36 @@ node scripts/check_canvas.mjs http://127.0.0.1:5173 9231
 - 当前 v2 只接受显式结构化断言作为 Mock 产物；`live` 会话没有配置模型时明确返回 `model_required`，不会返回假结果。
 - 运行处理在本地请求内完成，SSE 负责已落盘事件的恢复展示；后台队列、进程中断恢复和真实模型流式调用留到后续稳定性工作。
 - 下一批进行固定版本 Graphiti 对照、主入口切换前的共同任务验证和依赖整理；正式真实调用仍需单独确认预算。
+
+<a id="refactor-batch5"></a>
+
+## 36. 整体重构第五批：Graphiti 对照协议与主入口审查（2026-10-25）
+
+### 36.1 已交付的离线对照骨架
+
+- `evaluation/graphiti_compare.py` 固化共同任务、模型/Embedding ID、输入可见性、`known_as_of` 规则和 3/3/8,000 证据预算。两种变体必须使用同一 `ComparisonConfig`，否则报告不可比较。
+- 从用户已批准的 `dev_review_v2` 生成 `experiments/refactor/graphiti-common-v1.json`：只保存 19 个查询 ID、问题、时间截止、查询类型、公开查询哈希和协议来源，不复制 gold 或未批准题目。原始数据、gold、审批记录和 V3 协议没有修改。
+- 评分器独立计算答案准确率、覆盖率、正确/错误拒答、证据 Precision/Recall/F1、缺失预测、语义 UNKNOWN、执行错误、p50/p95 延迟、Token 和真实成本。超时、解析/接口错误和语义 UNKNOWN 不合并。
+- `scripts/run_graphiti_comparison.py` 可生成冻结清单、探测本机 Graphiti 版本，并在两套预测文件齐备后离线评分；不安装依赖、不读取模型密钥、不调用 API。对照状态保存于 `experiments/refactor/graphiti-comparison-status-v1.json`。
+
+### 36.2 当前结果与主入口边界
+
+本机没有安装或固定 `graphiti-core`，探测结果为 `not_available`；因此第五批没有运行 Graphiti、没有生成胜负分数，也没有宣称 TemporalMemory 与 Graphiti 等效。`pyproject.toml` 不新增 Graphiti 依赖，旧 `/api` 仍保留，`/api/v2` 继续作为新主链路候选但尚未切换默认入口。
+
+第五批新增 6 项协议测试；与第四批相关回归合计 **73 passed**。真实 API 调用为 0，前端样式和旧实验不变。只有在用户确认 Graphiti 固定版本、同模型/Embedding、成本上限和适配范围后，才可执行实际共同任务对照。
+
+### 36.3 可执行命令与遗留项
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/run_graphiti_comparison.py --probe
+```
+
+若以后两个适配器都产生预测 JSONL，可在不改数据和 gold 的情况下运行：
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/run_graphiti_comparison.py `
+  --temporalmemory-predictions runs/compare/temporalmemory.jsonl `
+  --graphiti-predictions runs/compare/graphiti.jsonl
+```
+
+遗留工作是固定 Graphiti 提交/包版本、实现受限适配器、确认真实 API 预算，并在共同任务上分别报告答案、证据、拒答、错误覆盖和成本；在此之前不切换默认入口，不把离线协议测试当作算法优势。

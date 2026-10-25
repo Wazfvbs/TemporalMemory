@@ -1,0 +1,315 @@
+{
+  "format": "temporalmemory-graphiti-common-v1",
+  "dataset_name": "TemporalMemory-Eval",
+  "dataset_version": "0.1.0",
+  "dataset_manifest_sha256": "0b2b0d06a13a644d6da5bdd03bc93aa46ecb97f6d237db75ad2a6fbecdead715",
+  "review_protocol_version": "phase5-user-ratified-answer-scope-v2",
+  "review_sha256": "5476b5a7483698bf382bb9a9b2c90c0197aecefdc5277df2c28b2c07edd1486e",
+  "status": "frozen_user_ratified_dev",
+  "tasks": [
+    {
+      "task_id": "TM-S1-001-Q1",
+      "scenario_id": "TM-S1-001",
+      "category": "S1",
+      "split": "dev",
+      "query_type": "CURRENT_STATE",
+      "question": "林澈表示喜欢哪门语言？",
+      "known_as_of": "2026-02-03T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "25555d19919772adba658dd0135be1a86e126b09f118ba94b53824d01c15e8d3"
+    },
+    {
+      "task_id": "TM-S1-001-Q2",
+      "scenario_id": "TM-S1-001",
+      "category": "S1",
+      "split": "dev",
+      "query_type": "CURRENT_STATE",
+      "question": "此时已知喜欢的编程语言有哪些？",
+      "known_as_of": "2026-03-07T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "96a7e3d66a2ec5132c10503bb5d9acfd9980408ca91b7cf1c9acfc015e8fe89e"
+    },
+    {
+      "task_id": "TM-S1-001-Q3",
+      "scenario_id": "TM-S1-001",
+      "category": "S1",
+      "split": "dev",
+      "query_type": "MEMORY_COUNT",
+      "question": "第三条话之后，不重复的喜好语言有几种？",
+      "known_as_of": "2026-04-09T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "e4e3bad52af5448ce566cc22455779e1fc7ab8442d704c1d8bde05a0a65cb004"
+    },
+    {
+      "task_id": "TM-S1-001-Q4",
+      "scenario_id": "TM-S1-001",
+      "category": "S1",
+      "split": "dev",
+      "query_type": "GRAPH_MULTI_HOP",
+      "question": "林澈参与的“星河-01”项目使用哪门语言？",
+      "known_as_of": "2026-05-13T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "6f31788c546d81ff2f2ffd8bcd76f0cc55a3a7fee358d65fa5deef8bb5f41a13"
+    },
+    {
+      "task_id": "TM-S2-001-Q1",
+      "scenario_id": "TM-S2-001",
+      "category": "S2",
+      "split": "dev",
+      "query_type": "CURRENT_STATE",
+      "question": "当前唯一主要办公城市是哪座？",
+      "known_as_of": "2026-02-05T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "c26bedaac0cb3ed151353e29dfd01ac25c457e40c3e115f81a29a9cd1be01e85"
+    },
+    {
+      "task_id": "TM-S2-001-Q2",
+      "scenario_id": "TM-S2-001",
+      "category": "S2",
+      "split": "dev",
+      "query_type": "HISTORICAL_STATE",
+      "question": "2026-04-12的主要办公城市？",
+      "known_as_of": "2026-05-25T10:00:00+08:00",
+      "valid_at": "2026-04-12",
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "d14f398e217f5a30efd3fc20137131fc768cdde8b05792c21eb79a14de55e7c3"
+    },
+    {
+      "task_id": "TM-S2-001-Q3",
+      "scenario_id": "TM-S2-001",
+      "category": "S2",
+      "split": "dev",
+      "query_type": "CURRENT_STATE",
+      "question": "变化后的主要办公城市？",
+      "known_as_of": "2026-05-25T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "27f108af39658b14198c2a5bb794ceb35836ad90ac92f4b4bdb77ef2d4730aa4"
+    },
+    {
+      "task_id": "TM-S2-001-Q5",
+      "scenario_id": "TM-S2-001",
+      "category": "S2",
+      "split": "dev",
+      "query_type": "GRAPH_MULTI_HOP",
+      "question": "林澈参与的“星河-01”项目办公室在哪座城市？",
+      "known_as_of": "2026-08-01T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "cabb604b815dc71644738fc6e9003e7300254f4ed6d1dac5fb1d5baacd2c1405"
+    },
+    {
+      "task_id": "TM-S3-001-Q1",
+      "scenario_id": "TM-S3-001",
+      "category": "S3",
+      "split": "dev",
+      "query_type": "CURRENT_BELIEF",
+      "question": "截至此时，“数据标注项目结业证书”记录的获证年份是？",
+      "known_as_of": "2026-02-05T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "5ed236d2e762b2d271aff8fa6abb58cf3a5d782b021ec3415d3a53c868e2c863"
+    },
+    {
+      "task_id": "TM-S3-001-Q2",
+      "scenario_id": "TM-S3-001",
+      "category": "S3",
+      "split": "dev",
+      "query_type": "CURRENT_BELIEF",
+      "question": "截至3月的证书获证年份记录是？",
+      "known_as_of": "2026-03-05T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "b9110fbc6a60467853159735d9bd637770306ff17622c1f9c149d5725b9efc52"
+    },
+    {
+      "task_id": "TM-S4-001-Q2",
+      "scenario_id": "TM-S4-001",
+      "category": "S4",
+      "split": "dev",
+      "query_type": "CURRENT_STATE",
+      "question": "我在项目中负责什么任务？",
+      "known_as_of": "2026-03-06T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "89b21f370c01a58e4a376b229713677ad4cbc4b6acd0e97ac02d69e97937da23"
+    },
+    {
+      "task_id": "TM-S5-001-Q1",
+      "scenario_id": "TM-S5-001",
+      "category": "S5",
+      "split": "dev",
+      "query_type": "CURRENT_STATE",
+      "question": "当前唯一主要工作城市是哪座？",
+      "known_as_of": "2026-02-05T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "300291fde17930cd1bc7a120e43e7578a998e34b3ebe2d40f0a586c14f721650"
+    },
+    {
+      "task_id": "TM-S6-001-Q1",
+      "scenario_id": "TM-S6-001",
+      "category": "S6",
+      "split": "dev",
+      "query_type": "CURRENT_STATE",
+      "question": "截至3月1日居住在哪里？",
+      "known_as_of": "2026-03-01T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "c38820128d5d5234982e5855eecde47fe70d1050a380108c100b91a95299bb32"
+    },
+    {
+      "task_id": "TM-S6-001-Q2",
+      "scenario_id": "TM-S6-001",
+      "category": "S6",
+      "split": "dev",
+      "query_type": "BITEMPORAL_STATE",
+      "question": "截至6月1日已有的信息，能否确定2026-05-22住在哪里？",
+      "known_as_of": "2026-06-01T10:00:00+08:00",
+      "valid_at": "2026-05-22",
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "1c136b919609eae7fb9dcff75407bfe06404724182aec30a550a7476ad9660b4"
+    },
+    {
+      "task_id": "TM-S6-001-Q4",
+      "scenario_id": "TM-S6-001",
+      "category": "S6",
+      "split": "dev",
+      "query_type": "BITEMPORAL_STATE",
+      "question": "如果只看截至6月1日的记忆，当时对2026-05-22住哪里能否确定？",
+      "known_as_of": "2026-06-01T10:00:00+08:00",
+      "valid_at": "2026-05-22",
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "703f24b4ef774d8d82aa0abf03618d11faf0d2043156b9bcc72e29b6e13f5f84"
+    },
+    {
+      "task_id": "TM-S7-001-Q1",
+      "scenario_id": "TM-S7-001",
+      "category": "S7",
+      "split": "dev",
+      "query_type": "CURRENT_STATE",
+      "question": "3月5日的唯一主要办公城市是哪座？",
+      "known_as_of": "2026-03-05T10:00:00+08:00",
+      "valid_at": "2026-03-05",
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "43197fa317d56b64f55642049461994028ba0ef0673b39cf30789ad5d0c8ff4f"
+    },
+    {
+      "task_id": "TM-S7-001-Q2",
+      "scenario_id": "TM-S7-001",
+      "category": "S7",
+      "split": "dev",
+      "query_type": "HISTORICAL_STATE",
+      "question": "截至6月5日已知的信息，4月10日在北京还是上海办公？",
+      "known_as_of": "2026-06-05T10:00:00+08:00",
+      "valid_at": "2026-04-10",
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "241a9fbc26919fd24005e51b43d033a2191b3494c3fb8746c0f506efaeda760f"
+    },
+    {
+      "task_id": "TM-S7-001-Q5",
+      "scenario_id": "TM-S7-001",
+      "category": "S7",
+      "split": "dev",
+      "query_type": "BITEMPORAL_STATE",
+      "question": "如果只能使用截至6月5日已到达的证据，4月10日在哪办公？",
+      "known_as_of": "2026-06-05T10:00:00+08:00",
+      "valid_at": "2026-04-10",
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "36a06d1ee64ee959e7291ffb92488c3cc1f3b815aec4c4466bd7efe7924a095a"
+    },
+    {
+      "task_id": "TM-S7-001-Q7",
+      "scenario_id": "TM-S7-001",
+      "category": "S7",
+      "split": "dev",
+      "query_type": "GRAPH_MULTI_HOP",
+      "question": "林澈参与的“星河-01”项目办公室位于哪里？",
+      "known_as_of": "2026-08-05T10:00:00+08:00",
+      "valid_at": null,
+      "metric_scopes": [
+        "answer_accuracy",
+        "refusal",
+        "visible_source_legality"
+      ],
+      "public_query_sha256": "41c0d097e5d4b412fc457f4a147add352d856c3a60b258594861517125ccd607"
+    }
+  ]
+}

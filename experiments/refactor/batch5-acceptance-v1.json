@@ -1,0 +1,54 @@
+{
+  "version": "refactor-batch5-acceptance-v1",
+  "date": "2026-10-25",
+  "delivery": "batch5_graphiti_protocol_and_entry_review",
+  "status": "offline_protocol_passed_awaiting_graphiti_pin",
+  "baseline_receipt": "experiments/refactor/baseline-v1.json",
+  "common_manifest": "experiments/refactor/graphiti-common-v1.json",
+  "manifest_fingerprint": "031b3f55b606f2b5e29508a29799d97e7c009eece0bcb1db27bb1b8c90ab33d7",
+  "task_count": 19,
+  "graphiti_environment": {
+    "status": "not_available",
+    "package": "graphiti-core",
+    "version": null,
+    "reason": "install_and_pin_before_paid_comparison"
+  },
+  "tests": {
+    "related_command": ".venv/Scripts/python.exe -X utf8 -m pytest tests/test_core_contracts.py tests/test_core_batch2.py tests/test_core_batch3.py tests/test_online_api.py tests/test_memory_space.py tests/test_v2_api.py tests/test_graphiti_compare.py -q",
+    "related_passed": 73,
+    "related_failed": 0,
+    "full_command": ".venv/Scripts/python.exe -X utf8 -m pytest -q",
+    "full_passed": 678,
+    "full_failed": 0,
+    "exit_code": 0,
+    "warning": "existing Starlette/httpx deprecation warning only"
+  },
+  "files": {
+    "src/temporal_memory/evaluation/graphiti_compare.py": "0af77515fd35dca1e7c176daf74197b434e39e7562cd5a079695fd36ce9434a1",
+    "scripts/run_graphiti_comparison.py": "95aba3a2ec662bacbb63fcf8e73343dad63287cdee35a1131826e57bf1e1acc5",
+    "tests/test_graphiti_compare.py": "6731f18032edfaae7abddef0c9ea2392643d7409b57176569389d1fed5b7b4c2",
+    "experiments/refactor/graphiti-common-v1.json": "32a45cf055777a3ad8b98fc9b70577830a70a8113af11be3e8489d801300d267",
+    "experiments/refactor/graphiti-environment-v1.json": "896c82e90edf37c3da9092e33e8aa951fcdb867983836ae2e1db56b8f76a8c43",
+    "experiments/refactor/graphiti-comparison-status-v1.json": "f8bee3d7c4b41c7e664e698632b30d5daa4e3c58f449e1e0f2d2f88fd10bbe8c"
+  },
+  "real_api_calls": 0,
+  "graphiti_calls": 0,
+  "frontend_changed": false,
+  "default_entry_switched": false,
+  "implemented": [
+    "frozen 19-query common task manifest",
+    "fair shared configuration and evidence/cost metrics",
+    "Graphiti package probe and prediction-file scoring CLI",
+    "explicit not-run status without pinned dependency"
+  ],
+  "not_implemented": [
+    "pinned Graphiti adapter",
+    "real common-task execution",
+    "default entry switch or dependency migration"
+  ],
+  "limitations": [
+    "Graphiti is absent locally",
+    "no performance or accuracy result is claimed",
+    "prediction files must be independently produced under the same configuration"
+  ]
+}
