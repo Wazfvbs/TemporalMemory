@@ -1,0 +1,50 @@
+{
+  "version": "refactor-batch3-acceptance-v1",
+  "date": "2026-10-25",
+  "delivery": "batch3_query_evidence_paths",
+  "status": "offline_checks_passed_awaiting_user_acceptance",
+  "baseline_receipt": "experiments/refactor/baseline-v1.json",
+  "baseline_verification": {
+    "status": "verified",
+    "worktree_files": 315,
+    "evidence_files": 1021,
+    "unchanged_worktree_files": 310
+  },
+  "tests": {
+    "command": ".venv/Scripts/python.exe -X utf8 -m pytest tests/test_core_contracts.py tests/test_core_batch2.py tests/test_core_batch3.py tests/test_online_api.py tests/test_memory_space.py -q",
+    "passed": 64,
+    "failed": 0,
+    "exit_code": 0,
+    "warning": "existing Starlette/httpx deprecation warning only",
+    "full_command": ".venv/Scripts/python.exe -X utf8 -m pytest -q",
+    "full_passed": 669,
+    "full_failed": 0
+  },
+  "files": {
+    "src/temporal_memory/core/application.py": "e9cc8bbb534089615c2687452ec51192699ff4dbbf27ee3b6f52c30116b9c3a7",
+    "src/temporal_memory/core/query.py": "518962ae75e00b504fd7dcacc9dab2cdc0fcb4b74203db568ca9375004955034",
+    "src/temporal_memory/core/temporal.py": "fd13c5094d3730375c8ed712d3a219fe804e0139e61acb918ea80480d0ba1cc9",
+    "tests/test_core_batch3.py": "585d59405c647cceeef01b64750f0e9348ab38fab78195f3a728d0e415041bac"
+  },
+  "real_api_calls": 0,
+  "frontend_changed": false,
+  "old_service_restarted": false,
+  "git_committed_or_pushed": false,
+  "implemented": [
+    "deterministic QueryDraft and snapshot name resolution",
+    "latest and strict-history state query",
+    "bounded 1-2 hop evidence paths with direction",
+    "evidence bundle provenance, cutoff and budget checks",
+    "separate answered, insufficient, conflicting, clarification and unsupported results"
+  ],
+  "not_implemented": [
+    "model-backed natural-language query parsing",
+    "api/v2 and frontend integration",
+    "Graphiti comparison"
+  ],
+  "limitations": [
+    "query parser handles exact snapshot names only",
+    "no query mutation or automatic clarification loop",
+    "real model and online event behavior remain unverified"
+  ]
+}

@@ -1,6 +1,26 @@
 .online-app .header-actions select {max-width: 185px; border: 0; background: transparent; color: #536179; font: inherit; font-size: 12px}
+.brand-group {display: flex; flex-direction: column; align-items: flex-start; gap: 5px; flex-shrink: 0}
+.experience-mode {font: inherit; font-size: 11px; color: #6474bd; border: 1px solid #e0e6f5; border-radius: 7px; background: #fff; padding: 3px 7px; max-width: 150px; cursor: pointer}
 .online-app input, .online-app select {min-width: 0}
 .online-app .workspace-meta {font-size: 12px; color: #7c879c}
+.online-app .memory-node > strong {margin: 8px 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden}
+.node-evidence {font-size: 11px; line-height: 1.5; color: #8692a6; margin: 0 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+.online-input-receipt {display: flex; align-items: baseline; gap: 10px; margin-top: 8px; font-size: 11px; color: #8a96a7}
+.online-input-receipt span {white-space: nowrap; color: #6f80ae}
+.online-input-receipt p {margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #596c88}
+.online-write-receipt {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 9px; font-size: 11px; color: #697d95}
+.receipt-memories {display: flex; width: 100%; gap: 7px; overflow-x: auto; padding-bottom: 4px}
+.receipt-memories button {display: flex; flex-shrink: 0; align-items: center; gap: 8px; border: 1px solid #e1e9ee; border-radius: 9px; padding: 7px 10px; background: #f5faf8; color: #607e74; font-size: 11px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer}
+.flow-order-note {font-size: 10px; color: #8995a7; line-height: 1.6; margin: 2px 0 9px}
+.event-selector {width: 100%; padding: 7px 9px; margin-bottom: 9px; color: #6d7c92; background: #fff; border: 1px solid #e1e7f1; border-radius: 8px; font-size: 11px}
+.online-event h4 {font-size: 13px; color: #4f6382; margin: 13px 0 8px}
+.online-event p {font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; color: #78879c}
+.artifact-facts {display: grid; gap: 8px}
+.artifact-fact, .artifact-decision {padding: 10px 12px; margin-top: 7px; border: 1px solid #e6ebf4; border-radius: 10px; background: #fff; overflow-wrap: anywhere}
+.artifact-fact strong {display: block; color: #5b6c86; font-size: 12px; line-height: 1.7}
+.artifact-fact small, .artifact-decision small {display: block; font-size: 9px; color: #95a0b0; margin: 7px 0}
+.online-stage.recorded-running {border-style: dashed}
+.online-stages .online-stage + .online-stage:before {content: "→"; position: absolute; left: -9px; top: 14px; color: #a5aec5; font-size: 10px}
 .online-app .canvas-context .text-link {font-size: 11px}
 .online-app .online-welcome {position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); padding: 30px; border-radius: 24px; text-align: center; z-index: 4; width: min(460px, 90%)}
 .online-welcome h2 {font-size: 21px; color: #3c4964}
@@ -53,6 +73,21 @@
 .online-fields .wide {grid-column: 1 / -1}
 .online-app button:focus-visible, .online-app input:focus-visible, .online-app select:focus-visible, .online-app summary:focus-visible {outline: 2px solid #818bea; outline-offset: 3px}
 .online-app button:disabled {opacity: .45; cursor: not-allowed}
+.composer-data-actions {display: flex; gap: 12px}
+.sample-context {font-size: 11px; color: #79859b; padding: 4px 16px; overflow-wrap: anywhere}
+.sample-context button {border: 0; background: none; color: #6977c9; cursor: pointer; margin-left: 8px}
+.dev-scenarios {padding: 20px; border-radius: 20px; margin-bottom: 12px; max-height: min(520px, 60vh); overflow-y: auto; pointer-events: auto}
+.dev-scenarios h2 {font-size: 18px; color: #40516d}
+.dev-scenarios p {font-size: 12px; line-height: 1.7; color: #78849c; margin: 10px 0}
+.dev-scenarios .dev-notice {color: #986628}
+.dev-selectors {display: flex; gap: 14px; margin: 12px 0}
+.dev-selectors label {flex: 1; min-width: 0; font-size: 11px; color: #78849c}
+.dev-selectors select {display: block; width: 100%; margin-top: 6px; padding: 9px; border: 1px solid #e0e6f1; border-radius: 9px; background: white; color: #4c5a73}
+.dev-event {display: flex; flex-direction: column; gap: 7px; width: 100%; text-align: left; padding: 12px; margin-top: 9px; border: 1px solid #e5eaf3; border-radius: 12px; background: #fff; color: #4c5a73; cursor: pointer}
+.dev-event:hover {border-color: #a4ade6; background: #f9faff}
+.dev-event small {font-size: 10px; color: #8a95a8; overflow-wrap: anywhere}
+.dev-event span {font-size: 13px; line-height: 1.7; white-space: pre-wrap}
+.dev-event em {font-size: 11px; font-style: normal; color: #7884cb}
 @media(max-width: 950px) {
   .online-app .header-actions select {max-width: 120px}
   .online-app .simulation-status {display: none}

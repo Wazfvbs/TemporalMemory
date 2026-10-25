@@ -1,8 +1,18 @@
 # TemporalMemory 前端
 
-## Light Narrative Canvas：在线入口
+## Light Narrative Canvas：三种模式
 
-默认首页连接 online-v1 本地后端，沿用已确认的画布样式。会话、原文、断言、状态和图谱从接口读取；写入/查询进度来自持久化事件与 SSE，浏览器不推断事实有效期。
+顶部模式选择器提供三个入口，沿用已确认的画布样式：
+
+| 模式 | 入口 | 数据与处理 |
+|---|---|---|
+| 模拟数据 | `/` 或 `?app=demo` | 原前端初始数据、补充场景和六类动作，不调用后端模型 |
+| S1–S7 对话 | `?app=scenarios` | 开发集盲输入原文，点击填入后由用户逐条提交真实模型 |
+| 真实模型 | `?app=live` | 用户自由输入对话，共用在线模型链路 |
+
+后两种模式的会话、原文、断言、状态和图谱从接口读取，进度来自持久化事件与 SSE。它们区别在输入来源，均不使用预置模型结果。联调 Mock 默认为隐藏的开发工具，不是第四个用户模式。
+
+根目录启动脚本：`powershell -ExecutionPolicy Bypass -File .\Start-TemporalMemory.ps1 -Mode scenarios`（或 `demo` / `live`）。后两种模式启用 8768 真实服务，使用 `.env` 和 `runs/online-live/`；没有自动消息或批量调用。代码更新后加 `-Rebuild`。
 
 ```powershell
 # 根目录，首次安装
@@ -14,14 +24,16 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-打开 http://127.0.0.1:5173/，新建 Mock 会话，用「试试示例」提交预置消息。也可先构建，再直接打开 http://127.0.0.1:8767/；同一服务提供 API、静态文件与原归档入口。
+打开 http://127.0.0.1:5173/ 默认进入原模拟数据。在线开发模式通过顶部切换，真实调用需将代理目标的后端显式以 `--allow-live` 启动；普通用户建议使用根目录的模式启动脚本。构建后也可直接用 Python 服务提供页面。
 
 - 写入完成后读取记忆和图谱投影；原六类动作、独立状态裁定和原文分别展示。未记录字段不补造。
 - 提问先生成可编辑草稿，确认后才执行状态/图路径查询；未支持问法需要手工补足参数。
 - 事件可展开、暂停展示或单步；暂停不取消后端工作。断流自动恢复，事件按序号去重；读取运行作为兜底。提交响应不明确时显式重试原请求，沿用幂等键和内容。
 - 设置集中控制获知截止、严格历史日期、条件、图起点及减少动画。历史视图由后端过滤；完整运行审计单独标识，不自动成为截止内查询证据。
-- 在线数据保存在独立的 `runs/online/`；刷新不丢失已保存记录。浏览器仅保存会话选择及本标签页待确认请求。未知 Mock 文本保留原文后明确失败，不生成假抽取。
-- 真实模型必须先以 `--allow-live` 启动后端，再创建 live 会话。费用无单价显示未知；本轮测试全部使用 Mock。
+- 普通后端数据默认在 `runs/online/`；模式启动脚本的真实服务独立使用 `runs/online-live/`。刷新不丢失已保存记录。联调 Mock 仅在设置中显式打开，不替代原前端模拟数据。
+- 真实模型必须先以 `--allow-live` 启动后端，再创建 live 会话。费用无单价显示未知；本次三模式调整仅构建，不代用户测试或调用模型。
+- 开发集面板只读 `blind/dev.jsonl` 的场景 ID、类别、事件 ID、原文和消息时间，不读取 gold/validation/test。每个场景建议新建会话，按事件顺序发送；消息时间与本次真实系统获知时间分开，不冒充数据集历史快照或正式评分。
+- 在线卡片使用可读断言描述并显示原文引用；条件、模态和否定保留。数据流默认显示真实事件的可读产物，JSON 可折叠查看；写入完成显示断言/动作统计并可定位记忆。状态查询的确定结果以完整句子展示，UNKNOWN/冲突不改。细节与本轮仅构建的验证范围见 [PHASE5 §30](../docs/PHASE5.md#readable-online-flow)。
 
 主要入口为 `OnlineApp.tsx`，DTO/API 在 `api.ts`，事件恢复在 `useRun.ts`，细节面板在 `OnlinePanels.tsx`。共享 `MemoryCanvas.tsx` 只负责展示，在线图使用后端实际返回的节点与边。语义及验收见 [PHASE5 §28](../docs/PHASE5.md#online-canvas)。
 
@@ -98,3 +110,5 @@ npm --prefix frontend run build
 浏览器验收脚本 `scripts/check_workbench.mjs` 使用 Node 内置 WebSocket 连接**专用 Chrome QA 实例**的 CDP；无需浏览器测试依赖。用单独用户目录启动 Chrome，指定 `--headless=new --remote-debugging-port=9228 --user-data-dir=<工作区>/runs/workbench-qa/browser-profile`，再运行 `node scripts/check_workbench.mjs`。截图和结果放在 `runs/workbench-qa/`，不提交浏览器个人目录。
 
 Vite 构建可能提示 React Flow 的 `use client` 模块指令；本项目是纯客户端 SPA，该提示不影响构建。没有服务端组件或 SSR。
+
+2026-10-25：在线画布使用 memory-space-v1 的聚合记忆及 `graph?view=browse`，保留原断言定位与全部来源。图中实线表示来源关联，不代表在任意日期成立；正式答案仍使用原状态/路径查询。卡片保留模态、否定和条件提示，完整不确定性在详情查看。后端版本过旧时提示重启。本轮构建及离线 API 检查通过，浏览器效果与真实模型效果仍待查收，详见 PHASE5 §31。

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MemoryCanvas } from "./MemoryCanvas";
 import { Icon } from "./Icon";
+import { ExperienceMode } from "./ExperienceMode";
 import { MemoryDetail, RelationDetail, AnswerPanel, Processing, type Run } from "./Panels";
 import {
   initial,
@@ -248,6 +249,7 @@ export default function DemoApp() {
   return (
     <div className={`memory-app ${reduced ? "reduce-motion" : ""}`}>
       <header className="topbar">
+        <div className="brand-group">
         <a className="brand" href="/" aria-label="TemporalMemory 首页">
           <span className="brand-mark">
             <i />
@@ -258,6 +260,8 @@ export default function DemoApp() {
             Temporal<span className="brand-light">Memory</span>
           </span>
         </a>
+        <ExperienceMode value="demo" disabled={busy} />
+        </div>
         <nav className="mode-nav" aria-label="画布模式">
           {(
             [

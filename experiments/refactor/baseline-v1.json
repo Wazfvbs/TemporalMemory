@@ -1,0 +1,22 @@
+{
+  "version": "refactor-baseline-receipt-v1",
+  "snapshot_dir": "runs/refactor-baseline/20261025T054901Z",
+  "git_head": "8537c2c2c1b9650976a6ebdad762c6a62a08dbf1",
+  "manifest_sha256": "42cf740422c5fab8234c669cdb09fabc4523f841ab2df4cbf91a689ced4faea9",
+  "worktree_files": 315,
+  "evidence_files": 1021,
+  "database_backups": 123,
+  "allowed_document_changes": [
+    "docs/PHASE5.md",
+    "docs/PROJECT.md",
+    "docs/DECISIONS.md",
+    "docs/DEVLOG.md",
+    "TASKS.md"
+  ],
+  "limitations": [
+    "Archives are local and gitignored; this receipt contains no raw conversations or credentials.",
+    "Each database is independently consistent, not an atomic snapshot across all databases.",
+    "The old live service was not stopped; later online writes are not part of the frozen snapshot.",
+    "Excluded: .env secrets, virtual environments, model weights, build/browser caches and QA-only run directories."
+  ]
+}

@@ -88,9 +88,22 @@ Phase 1 提供 `temporal_memory.contracts` 中的严格、不可原地修改的�
 
 输出目录须为新目录；其中使用显式 Mock embedding，不作为真实 BGE 质量实验。普通真实入口允许有调用上限的 5–10 个 dev 场景；已授权单轮 S1/S2/S6 使用独立严格配置，费用未知时不报告金额。
 
-## 新版记忆画布（在线工作台）
+## 新版记忆画布（三种模式）
 
-按 [前端设计规范](frontend/前端设计.md) 实现 Light Narrative Canvas，保留浅色画布、自由记忆网络、时间轴、图谱与证据浮层。默认首页已连接本地后端，数据流由保存事件和 SSE 驱动；默认 Mock 执行真实持久化流程，不调用付费模型。
+Windows 已配置环境后，可在根目录运行下列命令。脚本复用健康服务，否则后台启动；缺少前端构建时自动安装前端依赖并构建。代码更新后加 `-Rebuild`，关闭浏览器不会停止后台服务，日志在 `runs/launcher/`。
+
+```powershell
+# 原前端模拟数据与补充示例，不调用模型
+powershell -ExecutionPolicy Bypass -File .\Start-TemporalMemory.ps1 -Mode demo
+# S1–S7 开发集对话，逐条手动提交给真实模型
+powershell -ExecutionPolicy Bypass -File .\Start-TemporalMemory.ps1 -Mode scenarios
+# 自由输入真实对话
+powershell -ExecutionPolicy Bypass -File .\Start-TemporalMemory.ps1 -Mode live
+```
+
+默认 `demo` 使用 8767；后两种使用 8768、读取后端 `.env`，在线资料放在独立的 `runs/online-live/`，发送消息时才调用模型。`-Live` 保留为 `-Mode live` 的简写。顶部模式选择器可随时切换；在未启用真实服务的 8767 页面上切换在线模式不会自动开启模型，请用对应启动命令。
+
+按 [前端设计规范](frontend/前端设计.md) 实现 Light Narrative Canvas，保留浅色画布、自由记忆网络、时间轴、图谱与证据浮层。模拟数据复用之前的前端数据与六动作示例；S1–S7 和真实模型模式共用已有在线链路，数据流来自保存事件和 SSE。
 
 ```powershell
 npm --prefix frontend ci
@@ -100,7 +113,7 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-打开 http://127.0.0.1:5173/，新建 Mock 会话，再用「试试示例」写入和查询。查询草稿需确认；原文、动作、状态依据和事件可展开，刷新后从服务读取。任意非预置 Mock 文本保留原文并明确报告不支持，不能据此评价抽取效果。纯前端体验保留在 `/?demo=1`，无需 Python、刷新恢复初始数据。详见 [前端说明](frontend/README.md) 和 [联调验收](docs/PHASE5.md#online-canvas)。
+开发地址 http://127.0.0.1:5173/ 默认模拟数据；`?app=scenarios` 和 `?app=live` 分别选择开发集与自由输入，使用 Vite 时需在其代理目标 8767 显式开启真实服务。原 `?demo=1` 兼容保留。联调 Mock 会话默认隐藏，在设置中开启“显示历史联调会话”才能查看。详见 [前端说明](frontend/README.md) 和 [三模式说明](docs/PHASE5.md#three-modes)。
 
 ## 归档研究工作台（第二批，独立入口）
 
@@ -155,7 +168,7 @@ uv pip install --python .venv/Scripts/python.exe -e ".[api,graph,services,dev]"
 
 接口文档：<http://127.0.0.1:8767/docs>，机器契约：<http://127.0.0.1:8767/openapi.json>。
 默认 Mock，不读取 `.env`、不下载模型。在线数据在 `runs/online/`，与归档实验分开。
-执行 `npm --prefix frontend run build` 后，也可直接打开 http://127.0.0.1:8767/ 使用在线首页，无需 Vite 开发服务。原归档 `/replay.html`、`/legacy` 可继续读取。
+执行 `npm --prefix frontend run build` 后，也可直接打开 http://127.0.0.1:8767/ 使用模拟首页，无需 Vite 开发服务；真实会话请使用上方对应模式的启动命令。原归档 `/replay.html`、`/legacy` 可继续读取。
 
 会话、消息写入、确认后查询、图谱、记忆详情、持久化运行记录与可恢复 SSE 已提供；示例、字段区别和限制见 [PHASE5 第 27 节](docs/PHASE5.md#online-backend)。
 Vite 开发代理统一转发到 8767，包括归档只读接口。真实服务需主动用 `--allow-live` 启动并创建 live 会话；默认不开启。前端接线、重连行为与验证见 [PHASE5 第 28 节](docs/PHASE5.md#online-canvas)。
@@ -175,3 +188,5 @@ TASKS.md                 分阶段任务与验收标准
 ```
 
 不提交私人对话、密钥、模型权重、数据库实例或大型评测数据。运行显式选择真实服务的命令才会调用模型接口。
+
+在线记忆视图优化见 [PHASE5 §31](docs/PHASE5.md#memory-space-review)：重复来源汇总为记忆卡片，图谱浏览与回答预算分离。更新后需重启后端；脚本不会自动结束正在运行的服务。若确认需要提高响应上限，可在服务停止后使用 `./Start-TemporalMemory.ps1 -Mode scenarios -MaxTokens 4096`；省略该参数沿用原配置。增加上限可能增加单次调用成本，不会自动重跑旧消息。

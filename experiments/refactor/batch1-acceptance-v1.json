@@ -1,0 +1,46 @@
+{
+  "version": "refactor-batch1-acceptance-v1",
+  "date": "2026-10-25",
+  "delivery": "batch1_contracts_and_freeze",
+  "status": "offline_checks_passed_awaiting_user_acceptance",
+  "baseline_receipt": "experiments/refactor/baseline-v1.json",
+  "baseline_verification": {
+    "status": "verified",
+    "worktree_files": 315,
+    "evidence_files": 1021,
+    "unchanged_worktree_files": 310
+  },
+  "unchanged_frontend_files": 30,
+  "tests": {
+    "command": ".venv/Scripts/python.exe -X utf8 -m pytest tests/test_core_contracts.py -q",
+    "passed": 24,
+    "failed": 0,
+    "exit_code": 0,
+    "scope": "Contract and boundary tests only; no end-to-end memory implementation or accuracy claim."
+  },
+  "files": {
+    "src/temporal_memory/core/__init__.py": "fb384219ccbc7cdf7a1288717e88f5dd0683b75eac6774efa3c82121e9db0c98",
+    "src/temporal_memory/core/application.py": "07d29bfaca2f42c11c4279700b94199742bd890f1acf4e92ece20c8ca8b2fa76",
+    "src/temporal_memory/core/domain.py": "976bda1f09f26f538a02b8cabc60242b261dc673c51534dbfdc054d6857d7245",
+    "src/temporal_memory/core/ports.py": "cd27a4b9483c4f09ca7e9e243d5ba9f66aa2a7fd5d3726de61d1eecc764cb956",
+    "tests/test_core_contracts.py": "bf3a2fe48594e60e7b4f10a4f974cb4ce76c7d998aa80c00605ed0ee08121222",
+    "scripts/verify_refactor_baseline.py": "4e8336808754b8c109d9ee11433ce731652e2470bb8f33a294bd43ec2e88b4ed"
+  },
+  "real_api_calls": 0,
+  "frontend_changed": false,
+  "server_restarted": false,
+  "git_committed_or_pushed": false,
+  "not_implemented": [
+    "open extraction and entity resolution",
+    "memory update algorithm and temporal resolver",
+    "SQLite v2 adapter and API v2",
+    "query pipeline and evidence-constrained answer generation",
+    "frontend integration",
+    "Graphiti comparison"
+  ],
+  "limitations": [
+    "Existing live service remains available; later writes are outside the frozen baseline.",
+    "No browser/build rerun: frontend bytes unchanged.",
+    "Source citation and cutoff validation do not prove semantic correctness."
+  ]
+}

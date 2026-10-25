@@ -19,6 +19,7 @@ import {
 } from "@xyflow/react";
 import { Icon } from "./Icon";
 import type { GraphView } from "./api";
+import { entityLabel, predicateLabel } from "./presentation";
 import {
   dateSupport,
   isHistorical,
@@ -34,6 +35,7 @@ type CardData = {
   memory?: Memory;
   label?: string;
   entity?: boolean;
+  role?: string;
   historical?: boolean;
   highlighted?: boolean;
   faded?: boolean;
@@ -65,7 +67,7 @@ function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
         </div>
         <div>
           <strong>{data.label}</strong>
-          <span>{data.label === "林舟" ? "记忆的主人" : "关联实体"}</span>
+          <span>{data.label === "林舟" ? "记忆的主人" : data.role || "关联实体"}</span>
         </div>
       </div>
     );
@@ -115,7 +117,8 @@ function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
         <span>{m.serverKind || kindLabel[m.kind]}</span>
         <span className="node-menu">···</span>
       </div>
-      <strong>{m.title}</strong>
+      <strong title={m.title}>{m.title}</strong>
+      {m.serverEvidence && <p className="node-evidence" title={m.serverEvidence}>“{m.serverEvidence}”</p>}
       <div className="node-foot">
         <span className="node-state">
           <i />
@@ -192,10 +195,21 @@ function CanvasInner(props: Props) {
   const flowRef = useRef<HTMLDivElement>(null);
   const baseNodes = useMemo<CanvasNode[]>(() => {
     if (props.online && mode === "graph") {
-      return (props.serverGraph?.nodes || []).map((node, i) => ({
-        id: node.id, type: "memory", position: {x: (i % 3) * 330, y: Math.floor(i / 3) * 200 + (i % 2) * 60},
-        selected: node.id === selected, data: {entity: true, label: node.label}, ariaLabel: `${node.label}，图谱实体`,
-      }));
+      const roles: Record<string, string> = {subject: "陈述主体", language: "编程语言", project: "项目", place: "地点", activity: "活动"};
+      let claimRow = 0, subjectRow = 0, objectRow = 0;
+      return (props.serverGraph?.nodes || []).map((node, i) => {
+        const memory = node.kind === "memory" ? memories.find(m => m.id === node.memory_id) : undefined;
+        return {
+          id: node.id, type: "memory",
+          position: node.kind === "memory" ? {x: 330, y: claimRow++ * 210} : node.kind === "entity"
+            ? {x: node.role === "subject" ? 0 : 690, y: (node.role === "subject" ? subjectRow++ : objectRow++) * 210 + 40}
+            : {x: (i % 3) * 330, y: Math.floor(i / 3) * 200},
+          selected: node.id === selected,
+          data: memory ? {memory, historical: memory.serverHistorical, highlighted: props.highlights.includes(memory.id), strict, date}
+            : {entity: true, label: entityLabel(node.label), role: roles[node.role || ""]},
+          ariaLabel: memory ? `${memory.title}，查看记忆与来源` : `${node.label}，图谱实体`,
+        };
+      });
     }
     const anchors = memories.map((m) => (axis === "record" ? m.recorded : m.valid?.[0] || m.observed));
     const origin = props.online ? Math.min(...anchors.filter(Boolean).map(a => Date.parse(a!))) : Date.parse("2026-09-01");
@@ -327,13 +341,15 @@ function CanvasInner(props: Props) {
   }, [props.focusId, getNode, setCenter, props.reduced]);
   const edges = useMemo<Edge[]>(() => {
     if (props.online) return mode !== "graph" ? [] : (props.serverGraph?.edges || []).map(e => ({
-      id: e.id, source: e.source, target: e.target, type: "soft", label: e.predicate,
+      id: e.id, source: e.source, target: e.target, type: "soft", label: e.display_label || predicateLabel(e.predicate),
       sourceHandle: (nodes.find(n => n.id === e.target)?.position.x || 0) >= (nodes.find(n => n.id === e.source)?.position.x || 0) ? "out-right" : "out-left",
       targetHandle: (nodes.find(n => n.id === e.target)?.position.x || 0) >= (nodes.find(n => n.id === e.source)?.position.x || 0) ? "in-left" : "in-right",
       markerEnd: {type: MarkerType.ArrowClosed, color: "#929af4"},
       animated: !props.reduced && (e.source === selected || e.target === selected),
       style: {stroke: "#929af4", strokeWidth: 1.5,
-        strokeDasharray: e.temporal_status !== "supported" || e.condition_status !== "supported" ? "5 6" : undefined},
+        strokeDasharray: (e.kind === "assertion_reference"
+          ? ["needs_review", "pending", "conflicting", "correction_pending"].includes(e.memory_status || "") || (strict && e.temporal_status !== "supported")
+          : e.temporal_status !== "supported" || e.condition_status !== "supported") ? "5 6" : undefined},
       data: {inspect: () => props.onRelation({id: e.id, source: e.source, target: e.target, label: e.predicate, evidence: e.assertion_ids})},
     }));
     if (mode === "timeline") return [];

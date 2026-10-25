@@ -5,8 +5,12 @@ import "@xyflow/react/dist/style.css";
 import "./style.css";
 import "./online.css";
 
-const App = new URLSearchParams(location.search).get("demo") === "1"
-  ? React.lazy(() => import("./DemoApp")) : OnlineApp;
+const params = new URLSearchParams(location.search);
+const requested = params.get("demo") === "1" ? "demo" : params.get("app");
+const experience = requested === "scenarios" || requested === "live" ? requested : "demo";
+const DemoApp = React.lazy(() => import("./DemoApp"));
 createRoot(document.getElementById("root")!).render(
-  <React.StrictMode><React.Suspense fallback={<p>正在打开工作台…</p>}><App /></React.Suspense></React.StrictMode>,
+  <React.StrictMode><React.Suspense fallback={<p>正在打开工作台…</p>}>
+    {experience === "demo" ? <DemoApp /> : <OnlineApp experience={experience} />}
+  </React.Suspense></React.StrictMode>,
 );

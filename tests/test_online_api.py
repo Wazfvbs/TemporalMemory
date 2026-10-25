@@ -120,6 +120,61 @@ def test_two_hops_and_draft_confirmation(client):
     assert incomplete["status"] != "evidence_found"
 
 
+def test_memory_browse_merges_sources_without_spending_answer_budget(client):
+    sid = session(client)
+    first, _ = message(client, sid, "likes-python", key="first")
+    cutoff = now().isoformat()
+    message(client, sid, "likes-go")
+    message(client, sid, "likes-python", key="repeat-1")
+    message(client, sid, "likes-python", key="repeat-2")
+    view = client.get(f"/api/sessions/{sid}/memories").json()
+    assert len(view["items"]) == 4  # Original evidence remains individually accessible.
+    assert len(view["memories"]) == 2
+    python = next(m for m in view["memories"] if m["assertion"]["memory"]["object"] == "Python")
+    assert python["source_count"] == 3
+    assert {a["event"]["action"] for a in python["storage_actions"]} == {"ADD", "MERGE"}
+    assert python["memory_status"] == "recorded" and python["temporal_status"] == "not_requested"
+    graph = client.get(f"/api/sessions/{sid}/graph", params={"view": "browse"}).json()
+    assert not graph["answer_budget_applied"] and not graph["incomplete"]
+    assert {n["label"] for n in graph["nodes"] if n["kind"] == "memory"} == {"Python", "Go"}
+    assert len({aid for e in graph["edges"] for aid in e["assertion_ids"]}) == 4
+    past = client.get(f"/api/sessions/{sid}/memories", params={"known_as_of": cutoff}).json()
+    assert len(past["memories"]) == 1 and past["memories"][0]["source_count"] == 1
+    hidden = client.get(f"/api/sessions/{sid}/graph", params={"view": "browse", "known_as_of": cutoff}).json()
+    assert {n["label"] for n in hidden["nodes"]} == {"user", "Python"}
+    strict = client.get(f"/api/sessions/{sid}/memories", params={"mode": "strict_history", "valid_on": "2026-05-13"}).json()
+    assert all(m["temporal_status"] == "unknown" for m in strict["memories"])
+    # This fixture's Go relation remains CONFIRM; time selection must not
+    # change that policy decision or downgrade the accepted Python statement.
+    assert {m["id"]: m["memory_status"] for m in strict["memories"]} == {
+        m["id"]: m["memory_status"] for m in view["memories"]}
+    assert first["result"]["usage"]["real_api_calls"] == 0
+
+
+def test_memory_browse_retains_observation_history_and_confirms(client):
+    sid = session(client)
+    message(client, sid, "residence-beijing", recorded_at=(now() - timedelta(days=2)).isoformat())
+    cutoff = now().isoformat()
+    message(client, sid, "residence-shanghai", recorded_at=(now() - timedelta(days=1)).isoformat())
+    memories = client.get(f"/api/sessions/{sid}/memories").json()["memories"]
+    by_value = {m["assertion"]["memory"]["object"]: m for m in memories}
+    assert by_value["北京"]["memory_status"] == "superseded"
+    assert by_value["上海"]["memory_status"] == "recorded"
+    assert by_value["上海"]["storage_actions"][0]["event"]["action"] == "CONFIRM"
+    assert all(m["assertion"]["memory"]["valid_to"] is None for m in memories)
+    past = client.get(f"/api/sessions/{sid}/memories", params={"known_as_of": cutoff}).json()["memories"]
+    assert len(past) == 1 and past[0]["memory_status"] == "recorded"
+
+
+def test_memory_browse_strict_dated_relation_keeps_v3_payload(client):
+    sid = session(client)
+    message(client, sid, "project-language")
+    for day, expected in [("2026-05-13", "supported"), ("2026-05-14", "unknown")]:
+        graph = client.get(f"/api/sessions/{sid}/graph", params={"view": "browse", "mode": "strict_history", "valid_on": day})
+        assert graph.status_code == 200, graph.text
+        assert all(e["temporal_status"] == expected for e in graph.json()["edges"])
+
+
 @pytest.mark.parametrize("fixture", ["empty", "residence-beijing"])
 def test_idempotency_and_sse_resume(client, fixture):
     sid = session(client)

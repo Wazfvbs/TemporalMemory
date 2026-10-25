@@ -86,6 +86,7 @@ def create_app(*, data_dir="runs/online", config=None, allow_live=False, call_li
     @app.get("/api/capabilities")
     def capabilities():
         return {"protocol": "online-v1", "live_enabled": allow_live, "call_limit_per_run": call_limit,
+                "memory_space_version": "memory-space-v1", "generation_max_tokens": config.generation.max_tokens,
                 "query_parser": "bounded-rules-v1", "state_predicates": sorted(config.policy.single_valued_predicates),
                 "predicates": config.predicates, "graph_max_hops": 2,
                 "evidence_budget": {"facts": 3, "assertions": 3, "source_chars": 8000},
@@ -160,7 +161,8 @@ def create_app(*, data_dir="runs/online", config=None, allow_live=False, call_li
               valid_on: date | None = None, interpretation: Literal["reanalysis", "recorded"] = "reanalysis",
               predicates: Annotated[list[str] | None, Query()] = None,
               satisfied_conditions: Annotated[list[str] | None, Query()] = None,
-              max_hops: int = Query(default=2, ge=1, le=2), include_uncertain: bool = True):
+              max_hops: int = Query(default=2, ge=1, le=2), include_uncertain: bool = True,
+              view: Literal["paths", "browse"] = "paths"):
         spec = QuerySpec(kind="graph", subject=subject, target=target, mode=mode, known_as_of=known_as_of or now(),
                          reference_at=reference_at, valid_on=valid_on, interpretation=interpretation,
                          predicates=predicates or [], satisfied_conditions=satisfied_conditions or [],
@@ -168,6 +170,11 @@ def create_app(*, data_dir="runs/online", config=None, allow_live=False, call_li
         if not set(spec.predicates) <= set(config.predicates):
             raise ValueError("unconfigured_predicate")
         with StateStore(runtime().path(sid), read_only=True) as store:
+            if view == "browse":
+                from temporal_memory.api.memory_space import memory_graph
+                with store.read_snapshot():
+                    memories = memory_view(store, config.policy, sid, spec.known_as_of, spec=spec)
+                    return memory_graph(memories["memories"], sid, spec)
             snapshot, answer = StateGraphService(store, config.policy).query(graph_request(sid, spec))
             edge_ids = {s.edge_id for p in answer.paths for s in p.steps}
             view = graph_view(snapshot, edge_ids=edge_ids)

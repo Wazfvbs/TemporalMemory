@@ -114,6 +114,19 @@ class OnlineGenerator(StructuredGenerator):
 
     def run(self, **kwargs):
         task = kwargs["task"]
+        if task == "extraction":
+            kwargs["prompt_version"] += "+online-coverage-v1"
+            kwargs["instruction"] += (
+                "\n在线抽取覆盖检查：逐句检查独立断言，不能用一个宽泛关系代替其他明确关系。"
+                "同一句涉及参与对象、所用工具、个人偏好时，分别抽取原文明确支持的关系；"
+                "工具用于某项目时按原文把项目与工具关联，不能仅记录参与项目，也不能凭共现新增关系。"
+                "每条断言必须有原文引用。年份、日期和数量通常是属性值，不自动成为独立主体。"
+                "纠错时保留被纠正事实的语义主体与时间角色；过去事件的年份更正仍是历史事实，"
+                "不因更正消息发生在现在就改为当前事实。不能猜测未出现的历史身份。"
+                "分别判断模态、肯否、条件和时间：没有日期不等于内容含糊；"
+                "用户的肯定陈述没有外部验证不等于极性未知；没有条件表达不等于条件未知。"
+                "只对原文实际含糊的维度标记不确定；传闻、计划、假设和明确条件仍须如实保留。"
+            )
         if task == "relations":
             payload = dict(kwargs["payload"])
             candidate = payload["candidate"]

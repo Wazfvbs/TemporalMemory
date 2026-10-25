@@ -1,0 +1,57 @@
+{
+  "version": "refactor-batch2-acceptance-v1",
+  "date": "2026-10-25",
+  "delivery": "batch2_open_extraction_update_time_sqlite",
+  "status": "offline_checks_passed_awaiting_user_acceptance",
+  "baseline_receipt": "experiments/refactor/baseline-v1.json",
+  "baseline_verification": {
+    "status": "verified",
+    "worktree_files": 315,
+    "evidence_files": 1021,
+    "unchanged_worktree_files": 310
+  },
+  "tests": {
+    "related_command": ".venv/Scripts/python.exe -X utf8 -m pytest tests/test_core_contracts.py tests/test_core_batch2.py tests/test_online_api.py tests/test_memory_space.py -q",
+    "related_passed": 58,
+    "related_failed": 0,
+    "full_command": ".venv/Scripts/python.exe -X utf8 -m pytest -q",
+    "full_passed": 663,
+    "full_failed": 0,
+    "exit_code": 0,
+    "warning": "existing Starlette/httpx deprecation warning only"
+  },
+  "files": {
+    "src/temporal_memory/core/__init__.py": "fb384219ccbc7cdf7a1288717e88f5dd0683b75eac6774efa3c82121e9db0c98",
+    "src/temporal_memory/core/domain.py": "976bda1f09f26f538a02b8cabc60242b261dc673c51534dbfdc054d6857d7245",
+    "src/temporal_memory/core/application.py": "07d29bfaca2f42c11c4279700b94199742bd890f1acf4e92ece20c8ca8b2fa76",
+    "src/temporal_memory/core/ports.py": "b99395d0ac3fdf3f52aa1ede40d844fd2ebef61cf1bad17c53aa2ba05d35d165",
+    "src/temporal_memory/core/extraction.py": "664a71e9bc35bd18d2c8fb45b1c33aea8558da257a34a9792e3288290edb648d",
+    "src/temporal_memory/core/update.py": "cf6601978666d42cc07ff71ed460abf2e750bf08ec8e448acd50702294770cdc",
+    "src/temporal_memory/core/temporal.py": "fd13c5094d3730375c8ed712d3a219fe804e0139e61acb918ea80480d0ba1cc9",
+    "src/temporal_memory/adapters/__init__.py": "fbb708d5b9993e7f36d3b8c477861cd24052d8668433c5696e106a8b9961a710",
+    "src/temporal_memory/adapters/core_sqlite.py": "f7645bdbc7a1f93e53852c0b4949fb565d95b0bdc1b01878fa19c8044458913c",
+    "tests/test_core_contracts.py": "bf3a2fe48594e60e7b4f10a4f974cb4ce76c7d998aa80c00605ed0ee08121222",
+    "tests/test_core_batch2.py": "46051858316b882a31cc9eed6a53372444645b8a8c45267b67db43fca9966707"
+  },
+  "real_api_calls": 0,
+  "frontend_changed": false,
+  "old_service_restarted": false,
+  "git_committed_or_pushed": false,
+  "implemented": [
+    "open relation extraction and entity type separation",
+    "source quote and model call validation",
+    "append-only update proposals with duplicate aggregation and explicit single-relation revision",
+    "shared temporal qualification",
+    "independent workbench-v2 SQLite adapter"
+  ],
+  "not_implemented": [
+    "query pipeline and evidence-constrained answer generation",
+    "api/v2 and frontend integration",
+    "Graphiti comparison"
+  ],
+  "limitations": [
+    "real model extraction accuracy is unverified",
+    "identity resolution still depends on model candidates and explicit configuration",
+    "new adapter rejects legacy databases and has no migration path"
+  ]
+}

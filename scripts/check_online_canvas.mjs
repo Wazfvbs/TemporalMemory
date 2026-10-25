@@ -83,11 +83,15 @@ try {
     {urlPattern: "*/api/runs/*/events", requestStage: "Request"},
   ]});
   await call("Emulation.setDeviceMetricsOverride", {width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false});
-  await call("Page.navigate", {url: base});
+  await call("Page.navigate", {url: base + "/?app=live"});
   await until("document.querySelector('[aria-label=\"新建会话\"]') && !document.querySelector('[aria-label=\"新建会话\"]').disabled");
+  await click('[aria-label="打开设置"]');
+  await clickExpr("[...document.querySelectorAll('.toggle-row')].find(e=>e.textContent.includes('显示历史联调会话')).querySelector('input')");
+  await click('[aria-label="关闭设置"]');
   await click('[aria-label="新建会话"]');
   await input('[aria-label="会话名称"]', "联调验收（Mock） " + Date.now());
   await check("Live mode disabled unless backend explicitly enables it", "document.querySelector('option[value=\"live\"]').disabled");
+  await input('[aria-label="执行模式"]', "mock");
   await button("创建会话");
   await until("!document.querySelector('.online-session-dialog') && localStorage.getItem('tm-online-session-v1')");
   const sid = await evaluate("localStorage.getItem('tm-online-session-v1')");
@@ -149,13 +153,18 @@ try {
   await input('textarea[aria-label="输入新的记忆"]', "  任意未配置文本保留原文。  ");
   await click('[aria-label="发送到后端"]');
   await until("document.querySelector('.processing-header strong')?.textContent==='执行失败' && document.querySelectorAll('.memory-node').length===4 && document.body.textContent.includes('已同步')");
-  await check("Unknown Mock text is failure, not fake CONFIRM", "document.querySelectorAll('.memory-node').length===4 && document.body.textContent.includes('model')");
+  await check("Unknown Mock text is failure, not fake CONFIRM", "document.querySelectorAll('.memory-node').length===4 && document.body.textContent.includes('mock_requires_exact_fixture')");
   await click('[aria-label="运行与来源记录"]');
   await check("Failed input is retained in original message audit", "document.querySelector('.online-history').textContent.includes('任意未配置文本保留原文')");
   await click('[aria-label="关闭审查"]');
   await evaluate("window.__qaReloadPending=true");
   await call("Page.reload");
-  await until("!window.__qaReloadPending && document.querySelectorAll('.memory-node').length===4");
+  await until("!window.__qaReloadPending && document.querySelector('[aria-label=\"新建会话\"]') && !document.querySelector('[aria-label=\"新建会话\"]').disabled");
+  await click('[aria-label="打开设置"]');
+  await clickExpr("[...document.querySelectorAll('.toggle-row')].find(e=>e.textContent.includes('显示历史联调会话')).querySelector('input')");
+  await click('[aria-label="关闭设置"]');
+  await input('[aria-label="选择在线会话"]', sid);
+  await until("document.querySelectorAll('.memory-node').length===4");
   await check("Session survives browser reload", "localStorage.getItem('tm-online-session-v1')===" + JSON.stringify(sid));
   await click('[data-mode="timeline"]');
   await check("Timeline has no obstructing time rail", "!document.querySelector('.time-controls') && !document.body.textContent.includes('拖动浏览时间轨道')");

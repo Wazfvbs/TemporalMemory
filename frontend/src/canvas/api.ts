@@ -1,6 +1,7 @@
 /** Transport DTOs. Raw evidence stays separate from display labels. */
 export type Session = {id: string; title: string; mode: "mock" | "live"; protocol: string};
 export type Capabilities = {live_enabled: boolean; predicates: Record<string, string>; state_predicates: string[];
+  memory_space_version?: string; generation_max_tokens?: number;
   fixtures: {id: string; text: string}[]; call_limit_per_run: number};
 export type Source = {episode_id: string; source_text: string; recorded_at: string; created_at: string};
 export type Resolution = {status: string; value: string | null; assertion_ids: string[]; gaps: string[];
@@ -12,10 +13,15 @@ export type MemoryItem = {id: string; assertion: {known_at: string; polarity: st
   annotation: {observed_at: string | null; coverage_start: string | null; coverage_through: string | null;
     asserted_on: string | null; asserted_start: string | null} | null;
   source: Source; storage_actions: {event: {action: string; reason: string}}[];
-  state_resolution?: Resolution | null; recorded_state_decisions: unknown[]};
+  state_resolution?: Resolution | null; recorded_state_decisions: unknown[];
+  assertion_ids?: string[]; members?: MemoryItem[]; sources?: Source[]; source_count?: number;
+  memory_status?: "recorded" | "superseded" | "conflicting" | "correction_pending" | "needs_review" | "pending";
+  temporal_status?: string; object_role?: string;
+  corrections?: {status: string; evidence: string; episode_id: string; subject_changed: boolean; modality_changed: boolean}[]};
 export type GraphEdge = {id: string; source: string; target: string; subject: string; predicate: string; object: string;
-  assertion_ids: string[]; state_status: string; temporal_status: string; condition_status: string; kind: string; reasons: string[]};
-export type GraphView = {nodes: {id: string; label: string}[]; edges: GraphEdge[]; exclusions: unknown[]; transitions: unknown[];
+  assertion_ids: string[]; state_status: string; temporal_status: string; condition_status: string; kind: string; reasons: string[];
+  memory_status?: string; display_label?: string};
+export type GraphView = {nodes: {id: string; label: string; kind?: "memory" | "entity"; memory_id?: string; role?: string}[]; edges: GraphEdge[]; exclusions: unknown[]; transitions: unknown[];
   incomplete: boolean; query: QuerySpec; path_result?: PathResult};
 export type PathResult = {status: string; incomplete: boolean; reasons: string[];
   paths: {status: string; assertion_ids: string[]; episode_ids: string[]; reasons: string[];
@@ -71,5 +77,8 @@ export const labels: Record<string, string> = {
   completed: "已完成", skipped: "已跳过", evidence_found: "找到证据路径", uncertain_evidence: "路径尚不确定",
   insufficient_evidence: "证据不足", search_incomplete: "检索不完整", current_fact: "事实", historical_fact: "历史事实",
   preference: "偏好", current_plan: "计划", future_plan: "未来计划", cancelled_plan: "已取消计划", hypothesis: "假设",
+  recorded: "已记住", superseded: "已退出最新", correction_pending: "有更正待处理", needs_review: "内容待核对", pending: "待确认更新",
+  not_requested: "未查询指定日期", not_selected: "该日未选中", assertion_reference: "来源断言关联",
+  unconditional: "无显式条件", satisfied: "查询已确认满足", not_checked: "条件尚未确认满足",
 };
 export const label = (value: string) => labels[value] || value;

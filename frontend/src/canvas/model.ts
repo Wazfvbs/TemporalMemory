@@ -19,6 +19,7 @@ export type Memory = {
   serverHistorical?: boolean;
   serverSupported?: boolean;
   serverKind?: string;
+  serverEvidence?: string;
   reason: string;
   supersededBy?: string;
 };

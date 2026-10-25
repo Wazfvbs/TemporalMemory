@@ -1,6 +1,8 @@
 """Optional static frontend and existing read-only archive adapters, one service."""
 from functools import lru_cache
+from hashlib import sha256
 from importlib.resources import files
+import json
 
 from fastapi import HTTPException
 from fastapi.responses import Response
@@ -8,6 +10,26 @@ from fastapi.staticfiles import StaticFiles
 
 
 def include_presentation(app, root):
+    @app.get("/api/dev-scenarios")
+    def dev_scenarios():
+        # Manual input helper only: original blind dev dialogues, never gold,
+        # validation/test cases, model responses or precomputed memory states.
+        path = root / "data/TemporalMemory-Eval-v0.1.0/TemporalMemory-Eval/blind/dev.jsonl"
+        if not path.is_file():
+            raise HTTPException(404, detail="dev_dialogues_unavailable")
+        raw = path.read_bytes()
+        try:
+            rows = [json.loads(line) for line in raw.decode("utf-8").splitlines() if line.strip()]
+            if any(row["split"] != "dev" for row in rows):
+                raise ValueError("unexpected_split")
+            items = [{"id": row["scenario_id"], "category": row["category"],
+                      "events": [{key: event[key] for key in ("event_id", "recorded_at", "text")}
+                                 for event in row["events"]]} for row in rows]
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, detail="dev_dialogues_invalid") from None
+        return {"version": "dev-dialogues-v1", "split": "dev", "sha256": sha256(raw).hexdigest(),
+                "items": items}
+
     @lru_cache(maxsize=1)
     def archive():
         from temporal_memory.workbench.data import WorkbenchArchive
