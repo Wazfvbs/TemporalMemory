@@ -13,6 +13,10 @@
     "docs/DEVLOG.md",
     "TASKS.md"
   ],
+  "allowed_post_freeze_changes": [
+    "src/temporal_memory/api/app.py",
+    "frontend/src/canvas/api.ts"
+  ],
   "limitations": [
     "Archives are local and gitignored; this receipt contains no raw conversations or credentials.",
     "Each database is independently consistent, not an atomic snapshot across all databases.",

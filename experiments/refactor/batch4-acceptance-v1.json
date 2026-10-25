@@ -1,0 +1,57 @@
+{
+  "version": "refactor-batch4-acceptance-v1",
+  "date": "2026-10-25",
+  "delivery": "batch4_api_v2_events_frontend_transport",
+  "status": "offline_checks_passed_awaiting_user_acceptance",
+  "baseline_receipt": "experiments/refactor/baseline-v1.json",
+  "baseline_verification": {
+    "status": "verified",
+    "worktree_files": 315,
+    "evidence_files": 1021,
+    "unchanged_worktree_files": 308,
+    "allowed_post_freeze_changes": [
+      "src/temporal_memory/api/app.py",
+      "frontend/src/canvas/api.ts"
+    ]
+  },
+  "tests": {
+    "related_command": ".venv/Scripts/python.exe -X utf8 -m pytest tests/test_core_contracts.py tests/test_core_batch2.py tests/test_core_batch3.py tests/test_online_api.py tests/test_memory_space.py tests/test_v2_api.py -q",
+    "related_passed": 67,
+    "related_failed": 0,
+    "full_command": ".venv/Scripts/python.exe -X utf8 -m pytest -q",
+    "full_passed": 672,
+    "full_failed": 0,
+    "exit_code": 0,
+    "warning": "existing Starlette/httpx deprecation warning only"
+  },
+  "frontend_build": {
+    "command": "npm --prefix frontend run build",
+    "status": "passed"
+  },
+  "files": {
+    "src/temporal_memory/api/v2.py": "955e1e6e04552d4b54761d5db497ffef7c773286e6df2d8c14555dcc12cc5869",
+    "src/temporal_memory/api/app.py": "559023eddd20a4d29a82770447a0b9db5c23f8a164260c2b6d4eb6a229f0117d",
+    "frontend/src/canvas/api.ts": "67a93b9b9336f774ceec44c2bf67c94944f1c75599cb93f16d539aab10e96f33",
+    "tests/test_v2_api.py": "c42fbbb41c993ec396f6d82eade727a175c1dc34b8d7eda1ce923b5f256e848d"
+  },
+  "real_api_calls": 0,
+  "legacy_service_restarted": false,
+  "git_committed_or_pushed": false,
+  "implemented": [
+    "isolated workbench-v2 sessions and SQLite stores",
+    "structured Mock message ingestion with source retention",
+    "persistent run events and SSE resume",
+    "query draft, query, graph and idempotency endpoints",
+    "frontend apiV2 transport without style changes"
+  ],
+  "not_implemented": [
+    "live model adapter execution",
+    "background worker and process interruption recovery",
+    "Graphiti comparison and main entry switch"
+  ],
+  "limitations": [
+    "Mock mode requires explicit structured assertions",
+    "live mode without configured model returns model_required",
+    "SSE replays persisted events and does not stream model tokens"
+  ]
+}

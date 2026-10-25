@@ -34,7 +34,7 @@ def verify(root, receipt, *, worktree=False):
                     raise ValueError("archived entry hash mismatch: " + entry["path"])
     checked = 0
     if worktree:
-        allowed = set(receipt["allowed_document_changes"])
+        allowed = set(receipt["allowed_document_changes"]) | set(receipt.get("allowed_post_freeze_changes", ()))
         for entry in manifest["worktree"]:
             if entry["path"] in allowed:
                 continue

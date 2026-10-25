@@ -55,6 +55,15 @@ export async function api<T>(path: string, body?: unknown, signal?: AbortSignal)
   if (!response.ok) throw new ApiError(data.error?.code || data.detail || `HTTP_${response.status}`, response.status);
   return data;
 }
+/** Workbench-v2 transport. Existing callers keep the legacy /api contract. */
+export async function apiV2<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`/api/v2${path}`, {method: body === undefined ? "GET" : "POST", signal,
+    headers: body === undefined ? undefined : {"Content-Type": "application/json"},
+    body: body === undefined ? undefined : JSON.stringify(body)});
+  const data = await response.json();
+  if (!response.ok) throw new ApiError(data.error?.code || data.detail || `HTTP_${response.status}`, response.status);
+  return data;
+}
 export function graphParams(query: QuerySpec): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {

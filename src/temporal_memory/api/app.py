@@ -20,6 +20,7 @@ from temporal_memory.api.ledger import TERMINAL, dump
 from temporal_memory.api.mock import FIXTURES
 from temporal_memory.api.runtime import Runtime
 from temporal_memory.api.views import graph_request, graph_view, memory_view, query_draft
+from temporal_memory.api.v2 import V2Service, create_v2_router
 from temporal_memory.graph.state import StateGraphService
 from temporal_memory.providers.config import load_settings
 from temporal_memory.storage.state import StateStore
@@ -31,6 +32,10 @@ def create_app(*, data_dir="runs/online", config=None, allow_live=False, call_li
         config = load_settings(Path(__file__).resolve().parents[3] / "configs/assertion.runtime.v3.json")
     if not 1 <= call_limit <= 30:
         raise ValueError("call_limit must be between 1 and 30")
+    # v2 is deliberately isolated from the legacy online store.  The parent
+    # directory is shared only as a filesystem root; no old database is read
+    # or migrated.
+    v2_service = V2Service(Path(data_dir).parent / "workbench-v2")
 
     @asynccontextmanager
     async def lifespan(app):
@@ -42,6 +47,7 @@ def create_app(*, data_dir="runs/online", config=None, allow_live=False, call_li
             await asyncio.to_thread(app.state.runtime.close)
 
     app = FastAPI(title="TemporalMemory Online", version="online-v1", lifespan=lifespan)
+    app.include_router(create_v2_router(v2_service))
     origin_pattern = r"^http://(?:localhost|127\.0\.0\.1)(?::[0-9]+)?$"
     app.add_middleware(CORSMiddleware, allow_origin_regex=origin_pattern, allow_methods=["GET", "POST"],
                        allow_headers=["Content-Type", "Last-Event-ID"])
