@@ -57,6 +57,9 @@ class RuntimeSettings(StrictRecord):
     chat: ProviderSettings
     embedding: ProviderSettings
     predicates: dict[str, str] = Field(min_length=1)
+    # Closed vocabularies remain the default for old experiments.  Live v3
+    # sessions can accept a grounded relation proposed by the model.
+    open_relations: bool = False
     policy: PolicyConfig
     generation: GenerationSettings = Field(default_factory=GenerationSettings)
     top_k: int = Field(default=5, ge=1)
@@ -162,7 +165,8 @@ def build_pipeline(store, config: RuntimeSettings, chat, embedding):
         policy = PolicyConfig.model_validate(config.policy.model_dump() | {"version": "assertion-retention-v3"})
         return LayeredMemoryPipeline(RetentionMemoryManager(store, policy),
             LayeredExtractor(generator, config.predicates, subjects=config.subjects,
-                             entity_object_predicates=config.entity_object_predicates, object_kinds=config.object_kinds), RetentionAnalyzer(generator, policy),
+                             entity_object_predicates=config.entity_object_predicates, object_kinds=config.object_kinds,
+                             open_relations=config.open_relations), RetentionAnalyzer(generator, policy),
             DenseSemanticRetriever(embedding, top_k=config.top_k, query_instruction=config.query_instruction))
     if config.memory_protocol == "assertion-v2":
         from temporal_memory.extraction.assertions import AssertionExtractor, CompatibilityAnalyzer

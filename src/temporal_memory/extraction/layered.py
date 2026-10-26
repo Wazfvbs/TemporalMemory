@@ -81,6 +81,24 @@ def resolve_name(value, registry, field, notes):
     return resolved
 
 
+def resolve_object_or_keep(value, registry, field, notes):
+    """Resolve a known entity, while retaining a new source-grounded object.
+
+    Entity relations can introduce a name for the first time.  That is a
+    normal extraction result, not an identity error.  Ambiguous formatting of
+    an existing name still raises, and the later source-grounding check still
+    rejects values absent from the quoted message.
+    """
+    try:
+        return resolve_name(value, registry, field, notes)
+    except OutputRejected:
+        names = set(registry.values())
+        key = re.sub(r"\s", "", value)
+        if any(re.sub(r"\s", "", name) == key for name in names):
+            raise
+        return value
+
+
 def resolve_entity_quote(value, source, resolutions, field):
     if value in source:
         return value
@@ -92,6 +110,18 @@ def resolve_entity_quote(value, source, resolutions, field):
         resolutions.append(Resolution(field=field, original=value, resolved=candidate,
                                       rule="unique-entity-format-v1"))
         return candidate
+    # Models sometimes insert spaces around Latin text or quoted names while
+    # preserving every non-whitespace code point. Resolve only that narrow
+    # formatting difference and retain the exact source slice downstream.
+    compact = re.sub(r"\s+", "", candidate)
+    if compact:
+        pattern = r"\s*" + r"\s*".join(re.escape(char) for char in compact) + r"\s*"
+        matches = list(re.finditer(pattern, source))
+        if len(matches) == 1:
+            resolved = matches[0].group(0)
+            resolutions.append(Resolution(field=field, original=value, resolved=resolved,
+                                          rule="source-whitespace-v1"))
+            return resolved
     return value  # The unchanged strict base validator will reject it.
 
 
@@ -152,7 +182,8 @@ def grounded_transition(source, memory, value):
 
 
 class LayeredExtractor(AssertionExtractor):
-    def __init__(self, *args, entity_object_predicates=(), object_kinds=None, **kwargs):
+    def __init__(self, *args, entity_object_predicates=(), object_kinds=None, open_relations=False, **kwargs):
+        kwargs["open_relations"] = open_relations
         super().__init__(*args, **kwargs)
         self.entity_object_predicates = frozenset(entity_object_predicates)
         self.object_kinds = dict(object_kinds or {})
@@ -164,7 +195,10 @@ class LayeredExtractor(AssertionExtractor):
                       ("current_observation", "observation_evidence", "transition") if key not in original)
         values["subject"] = resolve_name(raw.subject, registry, "subject", resolutions)
         if raw.predicate in self.entity_object_predicates:
-            values["object"] = resolve_name(raw.object, registry, "object", resolutions)
+            resolution_count = len(resolutions)
+            values["object"] = resolve_object_or_keep(raw.object, registry, "object", resolutions)
+            if len(resolutions) == resolution_count and raw.object not in registry.values():
+                issues.append("new_entity_object")
         values["evidence_text"] = resolve_entity_quote(raw.evidence_text, source.source_text, resolutions, "evidence_text")
         if self.object_kinds.get(raw.predicate) == "place" and re.fullmatch(
                 r"(?:[零〇一二两三四五六七八九十百千万\d]+|这[一1])(?:次|个|条|遍)", values["object"]):
@@ -172,7 +206,8 @@ class LayeredExtractor(AssertionExtractor):
         # Validate core fields using the old exact source/date/modality guards.
         values.update(current_observation=False, observation_evidence=None, transition=None)
         memory = LayeredMemory.model_validate_json(json.dumps(values, ensure_ascii=False))
-        checker = AssertionExtractor(self.generator, self.predicates, subjects=tuple(registry.values()))
+        checker = AssertionExtractor(self.generator, self.predicates, subjects=tuple(registry.values()),
+                                     open_relations=self.open_relations)
         try:
             checker.validate_output(source, WireOutput(memories=(memory,)))
         except OutputRejected as error:
@@ -237,7 +272,8 @@ class LayeredExtractor(AssertionExtractor):
         registry = entity_registry(episode.source_text, self.subjects)
         wire = WireOutput.model_json_schema()
         wire["$defs"]["LayeredMemory"]["properties"]["subject"]["enum"] = list(registry)
-        wire["$defs"]["LayeredMemory"]["properties"]["predicate"]["enum"] = list(self.predicates)
+        if not self.open_relations:
+            wire["$defs"]["LayeredMemory"]["properties"]["predicate"]["enum"] = list(self.predicates)
         candidates = []
 
         def validate(output):
@@ -263,9 +299,15 @@ class LayeredExtractor(AssertionExtractor):
             candidates[:] = accepted
             return {"rejected_items": rejected, "accepted_items": len(accepted)}
 
+        predicate_instruction = ("subject 选择 entities 的 ID，不重新拼写名称；predicate 优先选择给定键，也可在原文明确支持时提出新的关系名。实体对象可选择实体 ID。"
+            if self.open_relations else
+            "subject 选择 entities 的 ID，不重新拼写名称；predicate 选择给定键。实体对象可选择实体 ID。")
         result = self.generator.run(task="extraction", prompt_version="extraction-zh-v5-layered",
             instruction=("逐条提取用户陈述。严格区分事实、计划、推测、否定、条件和时间，不输出数据库动作。"
-                "subject 选择 entities 的 ID，不重新拼写名称；predicate 选择给定键。实体对象可选择实体 ID。"
+                + predicate_instruction + (
+                "关系选择必须独立于对象类型：普通‘喜欢/偏好/喜爱’使用 likes，‘喜欢吃/吃’使用 eats，"
+                "只有原文明确提到编程语言、代码语言或开发语言时才使用 likes_language；不要因为对象是英文词、品牌或苹果就推断为编程语言。"
+                "无法确定对象类型时保留 entity_type=null 或使用字面值，不要把关系名称改成带类型的关系。"
                 "evidence_text 必须逐字复制连续原文，包含 object 的原文名称，不插入空格或用 ID 改写证据。"
                 "日期逐字复制，记录时间不是事实起点；未知边界为 null，年份对象不是计划时间。"
                 "已经发生与正在成立的状态是事实，只有明确意图才是计划；假设是 hypothesis。"
@@ -277,9 +319,10 @@ class LayeredExtractor(AssertionExtractor):
                 "single_change_evidence 仅在明确只变化一次时填写，唯一主要城市不是唯一迁移。"
                 "constraint_evidence 单独复制支持次数及范围的原文，可与事件证据分处不同子句；"
                 "scope_start_expression/scope_end_expression 是该约束的原文范围，不编造月份的一号。"
-                "附加字段无法确定就为 null，不能补充次数事实或把一次当成城市。"),
+                "附加字段无法确定就为 null，不能补充次数事实或把一次当成城市。")),
             payload={"episode": episode.model_dump(mode="json"), "entities": registry,
-                     "predicates": self.predicates, "entity_object_predicates": sorted(self.entity_object_predicates),
+                     "predicates": self.predicates, "open_relations": self.open_relations,
+                     "entity_object_predicates": sorted(self.entity_object_predicates),
                      "object_kinds": self.object_kinds},
             output_type=LocalOutput, wire_schema=wire, validate=validate)
         return ExtractedEpisode(tuple(candidates), result.attempts)

@@ -10,6 +10,7 @@ from temporal_memory.temporal.semantics import TemporalResolver
 
 # Presentation roles, not additional mutual-exclusion or inference rules.
 OBJECT_ROLES = {
+    "likes": "object", "eats": "food_or_value", "uses": "object",
     "likes_language": "language", "uses_language": "language", "participates_in": "project",
     "office_city": "place", "primary_office_city": "place", "primary_workplace": "place",
     "primary_residence": "place", "training_plan": "activity",

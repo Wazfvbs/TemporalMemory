@@ -19,6 +19,9 @@ from temporal_memory.extraction.structured import OutputRejected
 
 
 class ScopedMemory(ExtractedMemory):
+    # Object type is an independent, optional annotation.  It is never
+    # inferred from the relation name and may remain null when ambiguous.
+    entity_type: str | None = None
     modality: Literal["current_fact", "historical_fact", "current_plan", "future_plan", "preference", "cancelled_plan", "hypothesis"]
     polarity: Literal["affirmed", "negated", "unknown"]
     condition_scope: Literal["unconditional", "conditional", "unknown"]
@@ -38,8 +41,15 @@ class ScopedCandidate(ExtractedCandidate):
 
 
 class AssertionExtractor(LLMExtractor):
+    def __init__(self, generator, predicates, *, subjects=("user",), open_relations=False):
+        super().__init__(generator, predicates, subjects=subjects)
+        # The historical protocols use a closed predicate vocabulary.  The
+        # live workbench may opt into open relation proposals while retaining
+        # all source, subject and evidence validation below.
+        self.open_relations = bool(open_relations)
+
     def validate_output(self, episode, output):
-        super().validate_output(episode, output)
+        super().validate_output(episode, output, allow_open_relations=self.open_relations)
         for i, memory in enumerate(output.memories):
             prefix = f"memories.{i}."
             if (memory.modality in {"current_plan", "future_plan"} and memory.condition is None
@@ -121,13 +131,10 @@ class CompatibilityAnalyzer:
                 raise OutputRejected("incomplete_compatibility_ids")
             if output.target_fact_id is not None and output.target_fact_id not in ids:
                 raise OutputRejected("unknown_update_target")
-            if output.evidence_text is not None and output.evidence_text not in episode.source_text:
-                raise OutputRejected("ungrounded_intent_evidence", field_path="evidence_text")
+            # Invalid model quotes are sanitized after the call.  They do not
+            # invalidate the extracted candidate, but they cannot authorize a
+            # replacement or coexistence decision.
             for item in output.compatibility:
-                if item.evidence_text is not None and item.evidence_text not in episode.source_text:
-                    raise OutputRejected("ungrounded_compatibility", field_path="compatibility.evidence_text")
-                if item.can_coexist is True and (not item.evidence_text or candidate.object not in item.evidence_text):
-                    raise OutputRejected("ungrounded_compatibility", field_path="compatibility.evidence_text")
                 if relations[item.fact_id] == "contradictory" and item.can_coexist is True:
                     raise OutputRejected("inconsistent_compatibility")
 
@@ -148,6 +155,35 @@ class CompatibilityAnalyzer:
         info = self.generator.backend.info
         # Versioned adapters may include diagnostic fields; raw replies remain
         # in model_attempts, while only defined semantic fields reach policy.
-        semantic = {k: v for k, v in result.value.model_dump().items() if k in SemanticAnalysis.model_fields}
+        # A malformed quote must not make an otherwise grounded assertion
+        # disappear.  Preserve the raw model attempt, but remove the unsafe
+        # evidence and force a conservative CONFIRM path.  The policy can then
+        # never treat an invented quote as support for coexistence or update.
+        raw_output = result.value
+        sanitized = False
+        safe_compatibility = []
+        for item in raw_output.compatibility:
+            valid_quote = item.evidence_text is not None and item.evidence_text in episode.source_text
+            supports_coexistence = valid_quote and candidate.object in item.evidence_text
+            if item.evidence_text is not None and not valid_quote:
+                sanitized = True
+            if item.can_coexist is True and not supports_coexistence:
+                sanitized = True
+                safe_compatibility.append(item.model_copy(update={"can_coexist": None, "evidence_text": None}))
+            else:
+                safe_compatibility.append(item.model_copy(update={
+                    "evidence_text": item.evidence_text if valid_quote else None
+                }))
+        safe_intent_evidence = raw_output.evidence_text
+        if safe_intent_evidence is not None and safe_intent_evidence not in episode.source_text:
+            safe_intent_evidence = None
+            sanitized = True
+        if sanitized:
+            raw_output = raw_output.model_copy(update={
+                "compatibility": tuple(safe_compatibility),
+                "evidence_text": safe_intent_evidence,
+                "uncertain": True,
+            })
+        semantic = {k: v for k, v in raw_output.model_dump().items() if k in SemanticAnalysis.model_fields}
         return SemanticAnalysis.model_validate(semantic | {
             "model_version": info.model_id + "@" + (info.revision or "unverified")}), result.attempts

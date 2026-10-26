@@ -9,6 +9,7 @@ from temporal_memory.core.domain import (
 )
 from temporal_memory.core.extraction import Comparison, DraftAssertion, IdentityResolution
 from temporal_memory.core.temporal import draft_time
+from temporal_memory.core.vocabulary import canonical_relation, relation_family
 
 
 def stable_id(prefix, session_id, value):
@@ -29,8 +30,9 @@ class OpenMemoryBuilder:
     def build(self, source, draft, *, call_id=None, identity=None):
         identity = identity or IdentityResolution(links=())
         links = {link.key: link.target_id for link in identity.links}
+        relation_name = canonical_relation(draft.relation)
         subject_id = links.get("subject:" + draft.subject.name) or stable_id("entity", source.session_id, draft.subject.name)
-        relation_id = links.get("relation:" + draft.relation) or stable_id("relation", source.session_id, draft.relation)
+        relation_id = links.get("relation:" + draft.relation) or links.get("relation:" + relation_name) or stable_id("relation", source.session_id, relation_name)
         object_id = links.get("object:" + draft.object.value)
         entities = [Entity(entity_id=subject_id, session_id=source.session_id, name=draft.subject.name,
                             known_at=source.known_at, kind=draft.subject.entity_type)]
@@ -41,14 +43,21 @@ class OpenMemoryBuilder:
             obj = EntityRef(entity_id=object_id)
         else:
             obj = LiteralValue(value=draft.object.value, datatype=draft.object.datatype)
-        relation = Relation(relation_id=relation_id, session_id=source.session_id, name=draft.relation,
+        relation = Relation(relation_id=relation_id, session_id=source.session_id, name=relation_name,
+                            surface_name=draft.relation_surface or draft.relation,
+                            family=draft.relation_family or relation_family(relation_name),
                             known_at=source.known_at,
-                            cardinality="single" if draft.relation in self.single_relations else "unknown")
+                            # Vocabulary aliases do not grant exclusivity.  A
+                            # relation becomes single-valued only when the
+                            # application explicitly configures it.
+                            cardinality="single" if relation_name in self.single_relations or draft.relation in self.single_relations
+                            else "unknown")
         time = draft_time(draft, source)
         assertion = Assertion(assertion_id=stable_id("assertion", source.session_id, source.source_id + "\n" + draft.key),
             session_id=source.session_id, subject_id=subject_id, relation_id=relation_id, object=obj,
             modality=draft.modality, polarity=draft.polarity, condition=draft.condition, time=time,
             known_at=source.known_at, evidence=exact_quote(source, draft.evidence_text), uncertainty=draft.uncertainty,
+            qualifiers=draft.qualifiers,
             model_call_id=call_id)
         return tuple(entities), relation, assertion
 

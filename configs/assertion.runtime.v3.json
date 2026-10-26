@@ -14,7 +14,10 @@
     "api_key_env": null
   },
   "predicates": {
-    "likes_language": "用户喜欢的编程语言；多值，与项目语言分开。",
+    "likes": "主体对对象的喜欢或偏好；对象类型由独立实体字段判断，不从喜欢关系推断。",
+    "eats": "主体食用或喜欢吃的对象；对象可以是食物或其他字面值，不是编程语言关系。",
+    "uses": "主体使用的工具、方法或对象；对象类型由独立实体字段判断。",
+    "likes_language": "仅当原文明确涉及编程语言、代码语言或开发语言时使用；普通喜欢对象使用 likes。",
     "participates_in": "user 参与的项目名称。",
     "uses_language": "主体必须是消息中明确命名的项目；对象为开发语言。",
     "office_city": "主体必须是消息中明确命名的项目；对象为办公室城市。",
@@ -36,6 +39,9 @@
       "project_official_deadline"
     ],
     "multi_valued_predicates": [
+      "likes",
+      "eats",
+      "uses",
       "likes_language",
       "participates_in",
       "uses_language",
@@ -53,6 +59,7 @@
   },
   "top_k": 5,
   "max_attempts": 2,
+  "open_relations": true,
   "memory_protocol": "assertion-v3",
   "subjects": [
     "user"

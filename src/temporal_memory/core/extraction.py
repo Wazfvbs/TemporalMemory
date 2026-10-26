@@ -27,6 +27,11 @@ class DraftAssertion(Record):
     key: Text
     subject: Mention
     relation: Text
+    # Keep the model's surface relation for audit while using relation as the
+    # normalized query key.  Unknown relations are valid and remain open.
+    relation_surface: Text | None = None
+    relation_family: Text | None = None
+    qualifiers: tuple[tuple[Text, Text], ...] = ()
     object: DraftObject
     modality: Literal["fact", "preference", "plan", "hypothesis"]
     polarity: Literal["affirmed", "negated", "unknown"]

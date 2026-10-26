@@ -108,10 +108,11 @@ class LLMExtractor:
             raise ValueError("explicit predicate vocabulary and subjects are required")
         self.generator, self.predicates, self.subjects = generator, dict(predicates), tuple(subjects)
 
-    def validate_output(self, episode: Episode, output: ExtractionOutput):
+    def validate_output(self, episode: Episode, output: ExtractionOutput, *, allow_open_relations=False):
         for index, memory in enumerate(output.memories):
             prefix = f"memories.{index}."
-            if memory.subject not in self.subjects or memory.predicate not in self.predicates:
+            if memory.subject not in self.subjects or (
+                    not allow_open_relations and memory.predicate not in self.predicates):
                 raise OutputRejected("unconfigured_subject_or_predicate", field_path=prefix + "subject_or_predicate")
             if memory.evidence_text not in episode.source_text:
                 raise OutputRejected("ungrounded_memory", field_path=prefix + "evidence_text")

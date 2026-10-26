@@ -11,14 +11,14 @@ RECORDED = datetime(2026, 1, 1, 9, 0, tzinfo=timezone(timedelta(hours=8)))
 
 
 def test_explicit_chinese_and_iso_dates() -> None:
-    for expression in ("2026-10-13", "2026年10月13日"):
+    for expression in ("2026-10-13", "2026年10月13日", "2026年10月13号"):
         result = resolve_date_expression(expression)
         assert result is not None
         assert result.earliest == result.latest == date(2026, 10, 13)
         assert result.original_text == expression
 
 
-@pytest.mark.parametrize("expression", ["从2026年9月1日起", "自2026-09-01开始", "到2026年9月1日为止"])
+@pytest.mark.parametrize("expression", ["从2026年9月1日起", "自2026-09-01开始", "到2026年9月1日为止", "从2026年9月1号起"])
 def test_date_frames_preserve_original_without_losing_exact_date(expression):
     result = resolve_date_expression(expression)
     assert result is not None

@@ -48,6 +48,52 @@ def movement(**changes):
                   start_expression="2026-05-13", transition=transition()) | changes
 
 
+def test_open_relation_mode_accepts_new_grounded_relation_without_relaxing_source_checks():
+    reply = extraction(memory(predicate="owns", object="设备", evidence_text="我拥有设备", entity_type="device"))
+    backend = MockChatBackend([reply])
+    ext = LayeredExtractor(StructuredGenerator(backend, max_attempts=1),
+        {"likes": "偏好"}, open_relations=True)
+    result = ext.extract(episode("open-relation", "我拥有设备", timestamp(3)))
+    assert result.candidates[0].fact.predicate == "owns"
+    assert result.candidates[0].raw.entity_type == "device"
+
+    invalid = extraction(memory(predicate="owns", object="不存在", evidence_text="我拥有设备"))
+    with pytest.raises(StructuredOutputError):
+        LayeredExtractor(StructuredGenerator(MockChatBackend([invalid]), max_attempts=1),
+            {"likes": "偏好"}, open_relations=True).extract(episode("open-invalid", "我拥有设备", timestamp(3)))
+
+
+def test_new_entity_object_is_retained_when_relation_introduces_it():
+    text = "我今天参加了讲座"
+    reply = extraction(memory(predicate="participates_in", object="讲座", evidence_text=text,
+                              modality="current_fact", start_expression="今天"))
+    ext = LayeredExtractor(StructuredGenerator(MockChatBackend([reply]), max_attempts=1),
+        {"participates_in": "参与对象"}, entity_object_predicates=("participates_in",),
+        open_relations=True)
+    result = ext.extract(episode("new-object", text, timestamp(3)))
+    assert result.candidates[0].fact.object == "讲座"
+    assert "new_entity_object" in result.candidates[0].issues
+
+
+def test_source_whitespace_variation_is_resolved_without_rewriting_model_output():
+    source = "我参与的项目“星河-01”使用Go开发。"
+    predicted = "我参与的项目“星河 -01”使用 Go 开发。"
+    reply = extraction(
+        memory(predicted, subject="entity_297f713578bf528f", predicate="uses_language",
+               object="Go", evidence_text=predicted),
+        memory(predicted, predicate="participates_in", object="星河 -01", evidence_text=predicted),
+    )
+    ext = LayeredExtractor(StructuredGenerator(MockChatBackend([reply]), max_attempts=1),
+        {"uses_language": "项目语言", "participates_in": "参与项目"},
+        entity_object_predicates=("participates_in",), open_relations=True)
+    result = ext.extract(episode("source-whitespace", source, timestamp(3)))
+    assert len(result.candidates) == 2
+    assert all(item.evidence.evidence_text == source for item in result.candidates)
+    assert all(item.original["evidence_text"] == predicted for item in result.candidates)
+    assert all(any(r.rule == "source-whitespace-v1" for r in item.resolutions)
+               for item in result.candidates)
+
+
 @pytest.mark.parametrize("aux", ["invalid", {"wrong_key": "value"}, [], 7, True])
 def test_invalid_auxiliary_never_drops_grounded_assertion_and_raw_reply_is_immutable(aux):
     raw = memory(transition=aux)
@@ -101,15 +147,16 @@ def test_entity_ids_resolve_without_rewriting_quote():
     assert item.resolutions[0].rule == "entity-id-v1"
 
 
-def test_ambiguous_entity_or_unrelated_whitespace_is_not_repaired():
+def test_ambiguous_entity_is_rejected_but_source_whitespace_is_repaired():
     with pytest.raises(OutputRejected, match="ambiguous"):
         resolve_name("北 斗-07", {"a": "北斗-07", "b": "北斗 -07"}, "subject", [])
     text = "我参与的项目“北斗-07”使用Go开发。"
     raw = memory(text.replace("北斗-07", "北斗 -07").replace("Go", " Go "),
                  subject="北斗 -07", predicate="uses_language", object="Go")
     ext, _ = extractor([extraction(raw)])
-    with pytest.raises(StructuredOutputError):
-        ext.extract(episode("space", text, timestamp(3)))
+    candidate, = ext.extract(episode("space", text, timestamp(3))).candidates
+    assert candidate.evidence.evidence_text == text
+    assert any(item.rule == "source-whitespace-v1" for item in candidate.resolutions)
 
 
 def test_pronoun_without_literal_entity_evidence_is_not_silently_grounded():

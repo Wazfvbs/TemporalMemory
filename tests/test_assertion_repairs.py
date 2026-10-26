@@ -6,7 +6,7 @@ import pytest
 
 from temporal_memory.contracts import Episode, PolicyConfig, RelationAssessment, SemanticAnalysis, UpdateAction
 from temporal_memory.contracts.assertions import AssertionRecord, CompatibilityAssessment
-from temporal_memory.extraction.assertions import AssertionExtractor, CompatibilityAnalyzer
+from temporal_memory.extraction.assertions import AssertionExtractor, CompatibilityAnalyzer, ScopedMemory
 from temporal_memory.extraction.durable import DurableMemoryPipeline
 from temporal_memory.extraction.llm import make_candidate
 from temporal_memory.extraction.pipeline import PipelineError
@@ -258,6 +258,23 @@ def test_positive_legacy_relation_cannot_override_negative_compatibility(request
     request = request_factory("new", offset=1, predicate="interest", object="咖啡", modality="preference", valid_from=None, analysis=sem)
     assert ConservativePolicy(POLICY).decide(request, (old,)).action == UpdateAction.COEXIST
     assert CompatibilityPolicy(POLICY).decide(request, (old,)).action == UpdateAction.CONFIRM
+
+
+def test_invalid_compatibility_quote_becomes_uncertain_instead_of_failing_candidate():
+    source = episode("compat-quote", "我喜欢咖啡，也喜欢茶", timestamp(3))
+    item = ScopedMemory.model_validate_json(json.dumps(memory(source.source_text, object="咖啡"), ensure_ascii=False))
+    candidate = make_candidate(source, item, 0).fact
+    old = candidate.model_copy(update={"fact_id": "old-fact", "object": "茶"})
+    reply = analysis(
+        relations=[{"fact_id": "old-fact", "relation": "different"}],
+        compatibility=[{"fact_id": "old-fact", "same_assertion": False,
+                        "can_coexist": True, "evidence_text": "模型编造的证据"}],
+    )
+    analyzer = CompatibilityAnalyzer(StructuredGenerator(MockChatBackend([reply]), max_attempts=1), POLICY)
+    result, _ = analyzer.analyze(source, candidate, (old,))
+    assert result.uncertain is True
+    assert result.compatibility[0].can_coexist is None
+    assert result.compatibility[0].evidence_text is None
 
 
 def add_claim(store, source, raw, *, known_at=None):

@@ -58,6 +58,8 @@ class Relation(Record):
     session_id: Text
     name: Text
     known_at: AwareDatetime
+    surface_name: Text | None = None
+    family: Text | None = None
     # New relations have no automatic exclusivity. A proposal cannot grant
     # itself authority to replace an existing state merely by naming a relation.
     cardinality: Literal["unknown", "single", "multiple"] = "unknown"
@@ -132,6 +134,9 @@ class Assertion(Record):
     known_at: AwareDatetime
     evidence: SourceQuote
     uncertainty: tuple[Literal["content", "entity", "time", "modality", "condition"], ...] = ()
+    # Qualifiers describe the assertion without turning every qualifier into
+    # a new predicate (for example, likes + activity=eat).
+    qualifiers: tuple[tuple[Text, Text], ...] = ()
     model_call_id: Text | None = None
 
     @model_validator(mode="after")

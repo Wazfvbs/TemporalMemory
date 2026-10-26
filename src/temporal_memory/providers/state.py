@@ -16,5 +16,6 @@ def build_state_pipeline(store, config, chat, embedding=None):
                  if embedding is not None else None)
     return LayeredMemoryPipeline(manager,
         LayeredExtractor(generator, config.predicates, subjects=config.subjects,
-            entity_object_predicates=config.entity_object_predicates, object_kinds=config.object_kinds),
+            entity_object_predicates=config.entity_object_predicates, object_kinds=config.object_kinds,
+            open_relations=config.open_relations),
         RetentionAnalyzer(generator, manager.policy.config), retriever)

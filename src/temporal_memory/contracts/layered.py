@@ -23,7 +23,7 @@ class Resolution(StrictRecord):
     field: str
     original: str
     resolved: str
-    rule: Literal["entity-id-v1", "unique-entity-format-v1"]
+    rule: Literal["entity-id-v1", "unique-entity-format-v1", "source-whitespace-v1"]
 
 
 class DatedTransition(TransitionMention):
