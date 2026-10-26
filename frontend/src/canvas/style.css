@@ -416,6 +416,15 @@ h1 {
 .memory-node.selected {
   opacity: 1;
 }
+.memory-node.graph-zone-preference { border-color: #d6acc8; background: linear-gradient(135deg, #fff8fc, #fff); }
+.memory-node.graph-zone-skills { border-color: #9bc8bf; background: linear-gradient(135deg, #f5fcfa, #fff); }
+.memory-node.graph-zone-projects { border-color: #e0bd8e; background: linear-gradient(135deg, #fffaf3, #fff); }
+.memory-node.graph-zone-profile { border-color: #aac2e4; background: linear-gradient(135deg, #f5f9ff, #fff); }
+.memory-node.graph-zone-events { border-color: #b6b6df; background: linear-gradient(135deg, #f8f8ff, #fff); }
+.memory-node.graph-zone-plans { border-color: #e0c98f; background: linear-gradient(135deg, #fffdf5, #fff); }
+.memory-node.graph-zone-facts { border-color: #b7c5d8; }
+.memory-node.graph-ring-2 { opacity: .82; box-shadow: 0 5px 18px #596a9614; }
+.memory-node.graph-ring-3 { opacity: .72; border-style: dashed; }
 .memory-node.amber {
   background: linear-gradient(135deg, #fffdf8, #fffaf1ea);
   border-color: #f0dfc1;
@@ -532,6 +541,30 @@ h1 {
 .entity-node.selected {
   outline: 1px solid #a8aff4;
 }
+.entity-node.radial-center {
+  min-width: 190px;
+  min-height: 112px;
+  border-color: #8996e8;
+  background: linear-gradient(145deg, #f2f4ff, #fff);
+  box-shadow: 0 0 0 8px #e8ebff, 0 14px 34px #596a9626;
+}
+.graph-zone-label {
+  width: 116px;
+  padding: 6px 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  background: #ffffffdf;
+  box-shadow: 0 3px 12px #6f829b12;
+  font-size: 10px;
+  text-align: center;
+  pointer-events: none;
+}
+.graph-ring-guide {
+  border: 1px dashed #d9dfed;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .82;
+}
 .entity-avatar {
   display: grid;
   place-items: center;
@@ -591,6 +624,13 @@ h1 {
 }
 .canvas-tools button:hover {
   background: #f0f2f9;
+}
+.canvas-tools .graph-layout-button {
+  width: auto;
+  min-width: 42px;
+  padding: 0 8px;
+  color: #7b84cb;
+  font-size: 10px;
 }
 .canvas-tools span {
   width: 40px;

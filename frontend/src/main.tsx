@@ -74,6 +74,32 @@ const names: Record<string, string> = {
   defer: "暂缓",
   pending: "未修订",
 };
+const graphZones = [
+  { id: "profile", label: "画像与身份", color: "#7d9bc7", angle: -Math.PI * 0.5 },
+  { id: "preference", label: "偏好与习惯", color: "#c18aaf", angle: -Math.PI * 0.1 },
+  { id: "skills", label: "技能与工具", color: "#6ba79d", angle: Math.PI * 0.25 },
+  { id: "projects", label: "项目与关联", color: "#d19d61", angle: Math.PI * 0.58 },
+  { id: "events", label: "事件与历史", color: "#8e91c8", angle: Math.PI * 0.9 },
+  { id: "plans", label: "计划与假设", color: "#c9a35f", angle: Math.PI * 1.28 },
+  { id: "facts", label: "事实与状态", color: "#7895b4", angle: Math.PI * 1.67 },
+] as const;
+const graphZone = (edge: Raw, input?: Raw) => {
+  const predicate = String(edge.predicate || "").toLowerCase();
+  const modality = String(input?.record?.memory?.modality || input?.memory?.modality || "").toLowerCase();
+  if (modality.includes("plan") || modality.includes("hypothesis") || predicate.includes("plan")) return "plans";
+  if (/like|prefer|喜欢|偏好|兴趣|爱吃/.test(predicate)) return "preference";
+  if (/participat|project|task|member|项目|参与|负责/.test(predicate)) return "projects";
+  if (/use|tool|skill|language|使用|工具|技能|语言/.test(predicate)) return "skills";
+  if (/live|residen|office|workplace|identity|居住|办公|身份/.test(predicate)) return "profile";
+  if (/event|change|move|attend|history|事件|搬|参加|历史/.test(predicate)) return "events";
+  return "facts";
+};
+const graphRing = (edge: Raw, input?: Raw) => {
+  const modality = String(input?.record?.memory?.modality || input?.memory?.modality || "").toLowerCase();
+  if (modality.includes("plan") || modality.includes("hypothesis") || modality.includes("uncertain")) return 3;
+  if (input?.record?.memory?.valid_to || modality.includes("historical")) return 2;
+  return edge.temporal_status === "supported" ? 1 : 2;
+};
 const label = (s: string) => names[s] || s;
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 const shortDate = (s?: string) =>
@@ -247,7 +273,27 @@ function FlowNode({ data }: NodeProps) {
     </div>
   );
 }
-const nodeTypes = { stage: FlowNode };
+function SemanticNode({ data }: NodeProps) {
+  const d = data as Raw;
+  return (
+    <div className={`semantic-node semantic-zone-${d.zone || "facts"}`}>
+      <Handle type="target" position={Position.Left} />
+      <span className="semantic-node-zone">{d.zoneLabel}</span>
+      <strong>{d.label}</strong>
+      {d.ringLabel && <small>{d.ringLabel}</small>}
+      <Handle type="source" position={Position.Right} />
+    </div>
+  );
+}
+function ZoneLabelNode({ data }: NodeProps) {
+  const d = data as Raw;
+  return (
+    <div className="graph-zone-label" style={{ borderColor: d.color, color: d.color }}>
+      {d.label}
+    </div>
+  );
+}
+const nodeTypes = { stage: FlowNode, semantic: SemanticNode, zoneLabel: ZoneLabelNode };
 function FitOnResize() {
   const { fitView } = useReactFlow();
   useEffect(() => {
@@ -297,6 +343,7 @@ function App() {
   );
   const [graphId, setGraphId] = useState("TM-S2-001-Q3");
   const [graph, setGraph] = useState<Raw>();
+  const [graphLayout, setGraphLayout] = useState<"linear" | "radial">("radial");
   const [review, setReview] = useState<Raw>();
   const [queryIndex, setQueryIndex] = useState(0);
   const [note, setNote] = useState("");
@@ -556,23 +603,126 @@ function App() {
     const labels = [
       ...new Set<string>(all.flatMap((e) => [e.subject, e.object])),
     ];
+    const inputs = graph.snapshot.inputs || [];
+    const inputFor = (edge: Raw) =>
+      inputs.find((item: Raw) =>
+        (edge.assertion_ids || []).includes(item.record?.assertion_id || item.assertion_id),
+      );
     const pathIds = new Set(
       graph.answer.paths.flatMap((p: Raw) =>
         p.steps.map((s: Raw) => s.edge_id),
       ),
     );
-    return {
-      nodes: labels.map((title, i) => ({
-        id: title,
-        position: {
-          x: i === 0 ? 50 : 420,
-          y: i === 0 ? 160 : (i - 1) * 150 + 110,
-        },
-        data: { label: title === "user" ? "用户 · user" : title },
-        className: "entity-node",
+    const center =
+      all[0]?.subject || graph.snapshot.query.subject || graph.snapshot.query.user_id || "user";
+    if (graphLayout === "linear") {
+      return {
+        nodes: labels.map((title, i) => ({
+          id: title,
+          type: "semantic",
+          position: {
+            x: i === 0 ? 50 : 420,
+            y: i === 0 ? 160 : (i - 1) * 150 + 110,
+          },
+          data: {
+            label: title === "user" ? "用户 · user" : title,
+            zone: graphZone(all.find((e) => e.subject === title || e.object === title) || {}, inputFor(all.find((e) => e.subject === title || e.object === title) || {})),
+            zoneLabel: "知识实体",
+            ringLabel: "原始布局",
+          },
+          className: "entity-node",
+          sourcePosition: Position.Right,
+          targetPosition: Position.Left,
+        })),
+        edges: all.map((e) => ({
+          id: e.edge_id,
+          source: e.subject,
+          target: e.object,
+          label: `${e.predicate} · ${label(e.temporal_status)}`,
+          type: "smoothstep",
+          markerEnd: { type: MarkerType.ArrowClosed },
+          style: {
+            stroke: pathIds.has(e.edge_id) ? "#4476e9" : "#b6c0ce",
+            strokeWidth: 2,
+            strokeDasharray: e.temporal_status !== "supported" ? "6 5" : undefined,
+          },
+        })),
+      };
+    }
+    const zoneById = new Map(graphZones.map((zone) => [zone.id, zone]));
+    const nodeZone = new Map<string, (typeof graphZones)[number]["id"]>();
+    const nodeRing = new Map<string, number>();
+    all.forEach((edge) => {
+      const input = inputFor(edge);
+      const zone = graphZone(edge, input);
+      const ring = graphRing(edge, input);
+      [edge.subject, edge.object].forEach((entity) => {
+        if (entity === center) return;
+        if (!nodeZone.has(entity) || nodeZone.get(entity) === "facts") nodeZone.set(entity, zone);
+        nodeRing.set(entity, Math.min(nodeRing.get(entity) || ring, ring));
+      });
+    });
+    const centerX = 560;
+    const centerY = 390;
+    const nodes: Node[] = [
+      {
+        id: center,
+        type: "semantic",
+        position: { x: centerX - 63, y: centerY - 63 },
+        data: { label: center === "user" ? "用户" : center, zone: "center", zoneLabel: "中心主体", ringLabel: "当前主体" },
+        className: "entity-node semantic-center",
         sourcePosition: Position.Right,
         targetPosition: Position.Left,
-      })),
+      },
+    ];
+    const grouped = new Map<(typeof graphZones)[number]["id"], string[]>();
+    labels.filter((item) => item !== center).forEach((item) => {
+      const zone = nodeZone.get(item) || "facts";
+      const list = grouped.get(zone) || [];
+      list.push(item);
+      grouped.set(zone, list);
+    });
+    grouped.forEach((items, zoneId) => {
+      const zone = zoneById.get(zoneId) || graphZones[graphZones.length - 1];
+      items.forEach((title, index) => {
+        const ring = nodeRing.get(title) || 2;
+        const radius = ring === 1 ? 185 : ring === 2 ? 285 : 385;
+        const spread = Math.min(0.68, Math.max(0.18, items.length * 0.12));
+        const angle = zone.angle + (index - (items.length - 1) / 2) * (spread / Math.max(1, items.length - 1));
+        nodes.push({
+          id: title,
+          type: "semantic",
+          position: {
+            x: centerX + Math.cos(angle) * radius - 88,
+            y: centerY + Math.sin(angle) * radius - 36,
+          },
+          data: {
+            label: title === "user" ? "用户" : title,
+            zone: zone.id,
+            zoneLabel: zone.label,
+            ringLabel: ring === 1 ? "当前 / 有日期支持" : ring === 2 ? "历史 / 时间不完整" : "计划 / 假设 / 待确认",
+          },
+          className: `entity-node semantic-zone-${zone.id}`,
+          sourcePosition: Position.Right,
+          targetPosition: Position.Left,
+        });
+      });
+    });
+    graphZones.forEach((zone) => {
+      nodes.push({
+        id: `zone:${zone.id}`,
+        type: "zoneLabel",
+        position: {
+          x: centerX + Math.cos(zone.angle) * 470 - 55,
+          y: centerY + Math.sin(zone.angle) * 470 - 16,
+        },
+        data: { label: zone.label, color: zone.color },
+        selectable: false,
+        draggable: false,
+      });
+    });
+    return {
+      nodes,
       edges: all.map((e) => ({
         id: e.edge_id,
         source: e.subject,
@@ -588,7 +738,7 @@ function App() {
         },
       })),
     };
-  }, [graph]);
+  }, [graph, graphLayout]);
   const visibleAssertions =
     scene?.assertions.filter(
       (a) => event && new Date(a.known_at) <= new Date(event.recorded_at),
@@ -1169,6 +1319,19 @@ function App() {
                         </option>
                       ))}
                     </select>
+                    <label className="graph-layout-control">
+                      <span>布局</span>
+                      <select
+                        aria-label="选择知识图谱布局"
+                        value={graphLayout}
+                        onChange={(e) =>
+                          setGraphLayout(e.target.value as "linear" | "radial")
+                        }
+                      >
+                        <option value="radial">语义环绕</option>
+                        <option value="linear">关系罗列</option>
+                      </select>
+                    </label>
                   </div>
                   <span className="mode-tag">
                     独立离线重分析 · state-graph-v1
@@ -1198,7 +1361,7 @@ function App() {
                     <div className="graph-body">
                       <div className="graph-canvas">
                         <ReactFlow
-                          key={graphId}
+                          key={`${graphId}-${graphLayout}`}
                           nodes={graphFlow.nodes}
                           edges={graphFlow.edges}
                           fitView
@@ -1247,7 +1410,7 @@ function App() {
                           </div>
                         )}
                         <div className="graph-legend">
-                          实线：日期有支持 · 虚线：时间不确定 ·
+                          内环：当前支持 · 中环：历史/时间不完整 · 外环：计划/待确认 ·
                           蓝色：返回路径中的事实边
                         </div>
                       </div>

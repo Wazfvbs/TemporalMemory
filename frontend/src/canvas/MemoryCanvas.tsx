@@ -36,6 +36,7 @@ type CardData = {
   label?: string;
   entity?: boolean;
   role?: string;
+  graphRole?: string;
   historical?: boolean;
   highlighted?: boolean;
   faded?: boolean;
@@ -44,8 +45,41 @@ type CardData = {
   draft?: boolean;
   compact?: boolean;
   timeLabel?: string;
+  center?: boolean;
+  graphZone?: GraphZoneId;
+  graphRing?: 1 | 2 | 3;
+  graphZoneLabel?: string;
+  graphZoneColor?: string;
+  graphRingGuide?: number;
 };
 type CanvasNode = Node<CardData>;
+type GraphZoneId = "profile" | "preference" | "skills" | "projects" | "events" | "plans" | "facts";
+const graphZones: {id: GraphZoneId; label: string; color: string; angle: number}[] = [
+  {id: "profile", label: "画像与身份", color: "#7d9bc7", angle: -Math.PI * 0.5},
+  {id: "preference", label: "偏好与习惯", color: "#c18aaf", angle: -Math.PI * 0.1},
+  {id: "skills", label: "技能与工具", color: "#6ba79d", angle: Math.PI * 0.25},
+  {id: "projects", label: "项目与关联", color: "#d19d61", angle: Math.PI * 0.58},
+  {id: "events", label: "事件与历史", color: "#8e91c8", angle: Math.PI * 0.9},
+  {id: "plans", label: "计划与假设", color: "#c9a35f", angle: Math.PI * 1.28},
+  {id: "facts", label: "事实与状态", color: "#7895b4", angle: Math.PI * 1.67},
+];
+const graphZoneFor = (memory?: Memory, edgePredicate = "", modality = "") : GraphZoneId => {
+  const predicate = `${memory?.predicate || edgePredicate}`.toLowerCase();
+  const kind = `${memory?.kind || ""} ${modality}`.toLowerCase();
+  if (kind.includes("plan") || kind.includes("hypothesis") || predicate.includes("plan")) return "plans";
+  if (/like|prefer|喜欢|偏好|兴趣|爱吃/.test(predicate) || memory?.kind === "preference") return "preference";
+  if (/participat|project|task|member|项目|参与|负责/.test(predicate)) return "projects";
+  if (/use|tool|skill|language|使用|工具|技能|语言/.test(predicate)) return "skills";
+  if (/live|residen|office|workplace|identity|居住|办公|身份/.test(predicate)) return "profile";
+  if (/event|change|move|attend|history|事件|搬|参加|历史/.test(predicate)) return "events";
+  return "facts";
+};
+const graphRingFor = (memory?: Memory, temporalStatus = "", conditionStatus = "") : 1 | 2 | 3 => {
+  const kind = `${memory?.kind || ""} ${memory?.serverKind || ""}`.toLowerCase();
+  if (kind.includes("plan") || kind.includes("hypothesis") || kind.includes("uncertain")) return 3;
+  if (memory?.serverHistorical || memory?.serverSupported === false || temporalStatus !== "supported" || conditionStatus !== "supported") return 2;
+  return 1;
+};
 function Ports() {
   return (
     <>
@@ -57,10 +91,21 @@ function Ports() {
   );
 }
 function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
+  if (data.graphRingGuide)
+    return <div className="graph-ring-guide" style={{width: data.graphRingGuide * 2, height: data.graphRingGuide * 2}} />;
+  if (data.graphZoneLabel)
+    return (
+      <div
+        className="graph-zone-label"
+        style={{borderColor: data.graphZoneColor, color: data.graphZoneColor}}
+      >
+        {data.graphZoneLabel}
+      </div>
+    );
   const m = data.memory;
   if (data.entity)
     return (
-      <div className={`entity-node ${selected ? "selected" : ""}`}>
+      <div className={`entity-node ${data.center ? "radial-center" : ""} ${selected ? "selected" : ""}`}>
         <Ports />
         <div className={`entity-avatar ${data.label === "林舟" ? "person-avatar" : ""}`}>
           {data.label === "林舟" ? "林" : <Icon name="graph" size={22} />}
@@ -93,7 +138,7 @@ function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
             : "最新已知");
   return (
     <div
-      className={`memory-node ${tone} ${selected ? "selected" : ""} ${data.historical ? "historical" : ""} ${data.highlighted ? "highlighted" : ""} ${data.faded ? "faded" : ""} ${data.draft ? "draft-node" : ""} ${data.compact ? "compact-node" : ""}`}
+      className={`memory-node ${tone} ${data.graphZone ? `graph-zone-${data.graphZone}` : ""} ${data.graphRing ? `graph-ring-${data.graphRing}` : ""} ${selected ? "selected" : ""} ${data.historical ? "historical" : ""} ${data.highlighted ? "highlighted" : ""} ${data.faded ? "faded" : ""} ${data.draft ? "draft-node" : ""} ${data.compact ? "compact-node" : ""}`}
     >
       {data.timeLabel && <div className="node-time-label">{data.timeLabel}</div>}
       <Ports />
@@ -169,6 +214,89 @@ const positions: Record<string, { x: number; y: number }> = {
   shanghai: { x: 1090, y: 410 },
   chengdu: { x: 1400, y: 20 },
 };
+type GraphLayoutEdge = {
+  source: string;
+  target: string;
+  predicate?: string;
+  temporal_status?: string;
+  condition_status?: string;
+};
+function radialGraphNodes(nodes: CanvasNode[], edges: GraphLayoutEdge[]): CanvasNode[] {
+  const center = nodes.find((node) => node.data.entity && (node.data.graphRole === "subject" || node.id === "person" || node.id === "user")) || nodes.find((node) => node.data.entity);
+  if (!center) return nodes;
+  const centerX = 560;
+  const centerY = 370;
+  const edgeFor = (id: string) => edges.find((edge) => edge.source === id || edge.target === id);
+  const zoneForNode = (node: CanvasNode): GraphZoneId => {
+    const edge = edgeFor(node.id);
+    return graphZoneFor(node.data.memory, edge?.predicate, "");
+  };
+  const ringForNode = (node: CanvasNode): 1 | 2 | 3 => {
+    const edge = edgeFor(node.id);
+    return graphRingFor(node.data.memory, edge?.temporal_status, edge?.condition_status);
+  };
+  const candidates = nodes
+    .filter((node) => node.id !== center.id && !node.data.graphZoneLabel)
+    .map((node) => ({node, zone: graphZones.find((item) => item.id === zoneForNode(node)) || graphZones.at(-1)!, ring: node.data.entity ? 2 : ringForNode(node)}))
+    .sort((a, b) => a.ring - b.ring || Number(a.node.data.entity) - Number(b.node.data.entity));
+  const placed: {node: CanvasNode; x: number; y: number; zone: typeof graphZones[number]; ring: 1 | 2 | 3}[] = [];
+  const cardWidth = 244;
+  const cardHeight = 154;
+  const radii: Record<1 | 2 | 3, number> = {1: 245, 2: 405, 3: 565};
+  const angleOffsets = [0, -0.24, 0.24, -0.48, 0.48, -0.72, 0.72, -0.96, 0.96];
+  const overlaps = (x: number, y: number) => placed.some((item) =>
+    Math.abs((x + cardWidth / 2) - (item.x + cardWidth / 2)) < cardWidth + 22 &&
+    Math.abs((y + cardHeight / 2) - (item.y + cardHeight / 2)) < cardHeight + 22,
+  );
+  for (const candidate of candidates) {
+    let accepted = false;
+    for (let lane = 0; lane < 7 && !accepted; lane += 1) {
+      const radius = radii[candidate.ring] + lane * 155;
+      for (const offset of angleOffsets) {
+        const angle = candidate.zone.angle + offset;
+        const x = centerX + Math.cos(angle) * radius - cardWidth / 2;
+        const y = centerY + Math.sin(angle) * radius - cardHeight / 2;
+        if (overlaps(x, y)) continue;
+        placed.push({node: candidate.node, x, y, zone: candidate.zone, ring: candidate.ring});
+        accepted = true;
+        break;
+      }
+    }
+    if (!accepted) {
+      const radius = radii[candidate.ring] + placed.length * 30;
+      placed.push({node: candidate.node, x: centerX + radius - cardWidth / 2, y: centerY - cardHeight / 2, zone: candidate.zone, ring: candidate.ring});
+    }
+  }
+  const positionsById = new Map(placed.map((item) => [item.node.id, item]));
+  const positioned: CanvasNode[] = nodes.map((node) => {
+    if (node.id === center.id)
+      return {...node, zIndex: 3, position: {x: centerX - 115, y: centerY - 70}, data: {...node.data, center: true}};
+    if (node.data.graphZoneLabel) return node;
+    const item = positionsById.get(node.id);
+    if (!item) return node;
+    return {...node, zIndex: 2, position: {x: item.x, y: item.y}, data: {...node.data, graphZone: item.zone.id, graphRing: item.ring}};
+  });
+  const activeZones = [...new Set(placed.map((item) => item.zone.id))];
+  const labelRadius = Math.max(650, ...placed.map((item) => Math.hypot(item.x + cardWidth / 2 - centerX, item.y + cardHeight / 2 - centerY) + 90));
+  const ringGuides: CanvasNode[] = ([245, 405, 565] as const).map((radius) => ({
+    id: `graph-ring-${radius}`,
+    type: "memory",
+    position: {x: centerX - radius, y: centerY - radius},
+    selectable: false,
+    draggable: false,
+    zIndex: 0,
+    data: {graphRingGuide: radius},
+  }));
+  const zoneLabels: CanvasNode[] = graphZones.filter((zone) => activeZones.includes(zone.id)).map((zone) => ({
+    id: `graph-zone-${zone.id}`,
+    type: "memory",
+    position: {x: centerX + Math.cos(zone.angle) * labelRadius - 58, y: centerY + Math.sin(zone.angle) * labelRadius - 16},
+    selectable: false,
+    draggable: false,
+    data: {graphZoneLabel: zone.label, graphZoneColor: zone.color},
+  }));
+  return [...ringGuides, ...positioned, ...zoneLabels];
+}
 type Props = {
   memories: Memory[];
   relations: Relation[];
@@ -192,12 +320,13 @@ function CanvasInner(props: Props) {
   const { fitView, zoomIn, zoomOut, setCenter, getNode } = useReactFlow();
   const [zoom, setZoom] = useState(1);
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
+  const [graphLayout, setGraphLayout] = useState<"radial" | "linear">("radial");
   const flowRef = useRef<HTMLDivElement>(null);
   const baseNodes = useMemo<CanvasNode[]>(() => {
     if (props.online && mode === "graph") {
       const roles: Record<string, string> = {subject: "陈述主体", language: "编程语言", project: "项目", place: "地点", activity: "活动"};
       let claimRow = 0, subjectRow = 0, objectRow = 0;
-      return (props.serverGraph?.nodes || []).map((node, i) => {
+      const graphNodes = (props.serverGraph?.nodes || []).map((node, i) => {
         const memory = node.kind === "memory" ? memories.find(m => m.id === node.memory_id) : undefined;
         return {
           id: node.id, type: "memory",
@@ -206,10 +335,13 @@ function CanvasInner(props: Props) {
             : {x: (i % 3) * 330, y: Math.floor(i / 3) * 200},
           selected: node.id === selected,
           data: memory ? {memory, historical: memory.serverHistorical, highlighted: props.highlights.includes(memory.id), strict, date}
-            : {entity: true, label: entityLabel(node.label), role: roles[node.role || ""]},
+            : {entity: true, label: entityLabel(node.label), role: roles[node.role || ""], graphRole: node.role},
           ariaLabel: memory ? `${memory.title}，查看记忆与来源` : `${node.label}，图谱实体`,
         };
       });
+      return graphLayout === "radial"
+        ? radialGraphNodes(graphNodes, props.serverGraph?.edges || [])
+        : graphNodes;
     }
     const anchors = memories.map((m) => (axis === "record" ? m.recorded : m.valid?.[0] || m.observed));
     const origin = props.online ? Math.min(...anchors.filter(Boolean).map(a => Date.parse(a!))) : Date.parse("2026-09-01");
@@ -293,20 +425,24 @@ function CanvasInner(props: Props) {
         position: { x: 405, y: 220 },
         data: { memory: props.draft.memory, draft: true, highlighted: true },
       } as CanvasNode);
-    return rows;
-  }, [memories, mode, selected, strict, date, axis, props.highlights, props.draft, props.online, props.serverGraph]);
+    return mode === "graph" && graphLayout === "radial"
+      ? radialGraphNodes(rows, props.relations.map((relation) => ({source: relation.source, target: relation.target, predicate: relation.label})))
+      : rows;
+  }, [memories, mode, selected, strict, date, axis, props.highlights, props.draft, props.online, props.serverGraph, props.relations, graphLayout]);
   // Keep dragged positions while updating data. A mode switch intentionally changes layout.
-  const [layoutMode, setLayoutMode] = useState(`${mode}-${axis}`);
+  const [layoutMode, setLayoutMode] = useState(`${mode}-${axis}-${graphLayout}`);
   useEffect(() => {
-    const layout = `${mode}-${axis}`;
+    const layout = `${mode}-${axis}-${graphLayout}`;
     setNodes((old) =>
       baseNodes.map((n) => ({
         ...n,
-        position: layoutMode === layout ? old.find((p) => p.id === n.id)?.position || n.position : n.position,
+        position: layoutMode === layout && !(mode === "graph" && graphLayout === "radial")
+          ? old.find((p) => p.id === n.id)?.position || n.position
+          : n.position,
       })),
     );
     setLayoutMode(layout);
-  }, [baseNodes, mode, axis, layoutMode]);
+  }, [baseNodes, mode, axis, graphLayout, layoutMode]);
   const ids = baseNodes.map((m) => m.id).join("|");
   useEffect(() => {
     if (!flowRef.current) return;
@@ -464,6 +600,16 @@ function CanvasInner(props: Props) {
         </div>
       )}
       <div className="canvas-tools glass">
+        {mode === "graph" && (
+          <button
+            className="graph-layout-button"
+            onClick={() => setGraphLayout((value) => value === "radial" ? "linear" : "radial")}
+            aria-label={graphLayout === "radial" ? "切换为关系罗列布局" : "切换为语义环绕布局"}
+            title={graphLayout === "radial" ? "切换为关系罗列布局" : "切换为语义环绕布局"}
+          >
+            {graphLayout === "radial" ? "环绕" : "罗列"}
+          </button>
+        )}
         <button onClick={() => zoomOut({ duration: 200 })} aria-label="缩小">
           <Icon name="minus" />
         </button>

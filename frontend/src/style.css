@@ -1067,6 +1067,17 @@ dd {
   gap: 12px;
   min-width: 0;
 }
+.graph-layout-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+  color: #8292a9;
+  font-size: 10px;
+}
+.graph-layout-control select {
+  max-width: 130px;
+}
 .graph-toolbar b {
   font-size: 11px;
   white-space: nowrap;
@@ -1115,6 +1126,71 @@ dd {
   font-size: 14px !important;
   color: #5c80af !important;
   box-shadow: 0 0 0 6px #edf3fc70;
+}
+.semantic-node {
+  width: 176px;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 11px 14px;
+  border: 1px solid #b7c5d8;
+  border-radius: 18px;
+  background: #fff;
+  color: #4f6788;
+  box-shadow: 0 8px 22px #5d769b16;
+  text-align: center;
+}
+.semantic-node strong {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.semantic-node small {
+  color: #91a1b5;
+  font-size: 9px;
+  line-height: 1.3;
+}
+.semantic-node-zone {
+  font-size: 9px;
+  letter-spacing: .02em;
+  color: #9aa9bb;
+}
+.semantic-center {
+  width: 126px;
+  min-width: 126px;
+  height: 126px;
+  min-height: 126px;
+  border-color: #6f91c4;
+  border-radius: 50%;
+  background: #eef5ff;
+  box-shadow: 0 0 0 9px #e5effc, 0 12px 25px #5275a626;
+}
+.semantic-center .semantic-node-zone {
+  color: #6f91c4;
+}
+.semantic-zone-preference { border-color: #d6acc8; background: #fff8fc; }
+.semantic-zone-skills { border-color: #9bc8bf; background: #f5fcfa; }
+.semantic-zone-projects { border-color: #e0bd8e; background: #fffaf3; }
+.semantic-zone-profile { border-color: #aac2e4; background: #f5f9ff; }
+.semantic-zone-events { border-color: #b6b6df; background: #f8f8ff; }
+.semantic-zone-plans { border-color: #e0c98f; background: #fffdf5; }
+.semantic-zone-facts { border-color: #b7c5d8; background: #fff; }
+.graph-zone-label {
+  width: 110px;
+  padding: 6px 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  background: #ffffffdd;
+  box-shadow: 0 3px 12px #6f829b12;
+  font-size: 10px;
+  text-align: center;
+  pointer-events: none;
 }
 .react-flow__edge-text {
   font-size: 10px;
