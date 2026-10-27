@@ -17,6 +17,7 @@ from temporal_memory.query.compiler import (QueryClarification, check_quotes, re
 from temporal_memory.query.eligibility import qualify_result
 from temporal_memory.query.runtime import execute_query, query_draft
 from temporal_memory.query.catalog import visible_records, read_policy, binding_options
+from temporal_memory.retrieval.query import QueryCandidateRetriever
 
 
 def _unique(values: Iterable[str]) -> tuple[str, ...]:
@@ -26,19 +27,21 @@ def _unique(values: Iterable[str]) -> tuple[str, ...]:
 class QueryService:
     """Coordinate interpretation, local execution and evidence-bound answering.
 
-    The constructor accepts a chat backend only for optional query parsing or
-    answer generation.  The state and graph engines are always local.
+    Optional chat and embedding backends interpret, rank and answer questions.
+    The state and graph engines remain local and own evidence qualification.
     """
 
-    def __init__(self, policy, *, chat: ChatBackend | None = None, max_attempts: int = 1, observer=None, relation_descriptions=None):
+    def __init__(self, policy, *, chat: ChatBackend | None = None, max_attempts: int = 1, observer=None,
+                 relation_descriptions=None, embedding=None):
         self.policy = policy
         self.chat = chat
         self.max_attempts = max_attempts
         self.observer = observer
         self.relation_descriptions = relation_descriptions
+        self.retriever = QueryCandidateRetriever(embedding)
 
     def draft(self, store, sid: str, body, *, model_allowed: bool = False,
-              reference_at=None) -> dict[str, Any]:
+              reference_at=None, emit=None) -> dict[str, Any]:
         """Understand the question before reading memory; compile locally afterwards."""
         if not model_allowed or self.chat is None:
             return self._enrich_legacy(query_draft(store, self.policy, sid, body), body)
@@ -63,7 +66,24 @@ class QueryService:
                 options = binding_options(records, policy, self.relation_descriptions)
                 binding = local_binding(intent, options)
                 method = "local_aliases"
-                if binding is None:
+                if emit:
+                    emit("retrieval", "running", {"question": body.question})
+                retrieval = self.retriever.retrieve(body.question, intent, records)
+                result["retrieval"] = retrieval
+                if emit:
+                    emit("retrieval", "completed", {"query_retrieval": retrieval})
+                candidate_ids = {item["assertion_id"] for item in retrieval["items"]}
+                candidates = [r for r in records if r.assertion_id in candidate_ids]
+                extra_relations = binding is not None and intent.relations and any(
+                    r.memory.predicate not in binding.predicates for r in candidates)
+                if binding is None or extra_relations:
+                    # Only candidate vocabulary reaches the matcher; an exact
+                    # already-resolved endpoint remains available for graph queries.
+                    options = binding_options(candidates, read_policy(self.policy, candidates), self.relation_descriptions)
+                    if binding:
+                        options["entities"] = sorted(set(options["entities"]) | {binding.subject} |
+                                                     ({binding.target} if binding.target else set()))
+                        options["object_types"] = sorted(set(options["object_types"]) | set(binding.object_types))
                     if len(json.dumps(options, ensure_ascii=False)) > 16000:
                         raise QueryClarification("binding_scope_too_large", "当前记忆目录过大，请明确查询主体或关系。")
                     binding, binding_attempts = self._bind_model(intent, options)
@@ -133,8 +153,14 @@ class QueryService:
 
 
     def execute(self, store, sid: str, spec: QuerySpec, run_id: str, *, question: str | None = None,
-                answer_mode: str = "deterministic", emit=None) -> dict[str, Any]:
-        result = qualify_result(execute_query(store, self.policy, sid, spec, run_id), spec)
+                answer_mode: str = "deterministic", emit=None, retrieval=None) -> dict[str, Any]:
+        ranked_ids = [item["assertion_id"] for item in (retrieval or {}).get("items", [])]
+        result = qualify_result(execute_query(store, self.policy, sid, spec, run_id, ranked_ids=ranked_ids), spec)
+        if retrieval is not None:
+            result["retrieval"] = retrieval
+            if retrieval["incomplete"] or retrieval["semantic"]["status"] == "failed":
+                result["incomplete"] = True
+                result["gaps"] = [*result.get("gaps", []), "candidate_search_incomplete"]
         bundle = self._bundle(result, spec)
         detail = self._deterministic_answer(result, bundle, question)
         if emit is not None:
@@ -195,7 +221,7 @@ class QueryService:
             qualified_evidence.append(item)
             sources = proposed_sources
         evidence = qualified_evidence
-        if incomplete:
+        if incomplete and "candidate_search_incomplete" not in gaps:
             gaps.append("answer_evidence_budget_exceeded")
         assertion_ids = []
         episode_ids = []

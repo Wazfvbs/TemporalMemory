@@ -102,4 +102,3 @@ def qualify_result(result: dict[str, Any], spec) -> dict[str, Any]:
         return {**result, "temporal_qualification": "explicit_required"}
     qualified = _qualify_state(result, spec) or _qualify_graph(result, spec)
     return qualified or {**result, "temporal_qualification": "implicit_latest"}
-

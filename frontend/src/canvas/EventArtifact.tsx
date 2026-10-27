@@ -32,10 +32,23 @@ export function EventArtifact({event}: {event: Event}) {
       <h4>抽取输出 · {rows(output.memories).length} 条</h4><FactList values={rows(output.memories)}/><p>抽取内容与最终存储动作分开记录。</p></>;
     case "assertions": return <><h4>已留存的断言 · {rows(a.assertions).length} 条</h4><FactList values={rows(a.assertions)}/>
       <p>断言留存不等于全部成为确定事实。</p></>;
-    case "retrieval": return <><h4>本次候选</h4><FactList values={a.candidate ? [record(a.candidate)] : []}/>
+    case "retrieval": {
+      if (a.query_retrieval) {
+        const r = record(a.query_retrieval), semantic = record(r.semantic);
+        return <><h4>查询候选召回</h4><p>{rows(r.items).length} 条候选 · 属性、关键词与可选向量召回</p>
+          <p>向量召回：{semantic.status === "disabled" ? "未启用" : label(text(semantic.status))}
+            {text(semantic.error) && " · " + text(semantic.error)}</p>
+          {semantic.status === "failed" && <p>向量服务失败，已保留属性和关键词候选，回答将注明搜索不完整。</p>}
+          {r.incomplete === true && <p>候选搜索达到上限，结果不保证完整。</p>}
+          <p>相关性排序不等于事实有效，回答前仍需校验时间、条件与来源。</p></>;
+      }
+      if (a.question && event.status === "running") return <><h4>正在召回查询候选</h4>
+        <blockquote>{text(a.question)}</blockquote><p>候选检索尚未完成。</p></>;
+      return <><h4>本次候选</h4><FactList values={a.candidate ? [record(a.candidate)] : []}/>
       <h4>检索到的历史记忆 · {rows(a.candidates).length} 条</h4><FactList values={rows(a.candidates)}/>
       {!rows(a.candidates).length && <p>此事件记录的候选集合为空。</p>}
       <p>候选是待比较的存储记录，不一定代表当前有效状态。</p></>;
+    }
     case "relations": return event.status === "running" ? <><h4>正在比较新旧记忆</h4><FactList values={input.candidate ? [record(input.candidate)] : []}/>
       <p>本次送入 {rows(input.memories).length} 条历史候选；模型尚未返回本次判断。</p></> : <>
       <h4>模型关系判断</h4><p>更新意图：{text(output.intent) || "未记录"} · 不确定性：{output.uncertain === true ? "存在" : output.uncertain === false ? "未标记" : "未记录"}</p>

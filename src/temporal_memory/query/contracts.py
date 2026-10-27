@@ -120,4 +120,3 @@ class AnswerOutput(BaseModel):
     text: str = Field(min_length=1, max_length=12000)
     citations: tuple[str, ...] = ()
     gaps: tuple[str, ...] = ()
-

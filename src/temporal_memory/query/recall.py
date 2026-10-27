@@ -8,7 +8,7 @@ from temporal_memory.graph.state import StateGraphService
 from temporal_memory.query.catalog import object_type
 
 
-def recall(store, policy, sid, spec, graph_query):
+def recall(store, policy, sid, spec, graph_query, *, ranked_ids=()):
     snapshot = StateGraphService(store, policy).project(graph_query)
     # Use projection inputs as the canonical snapshot for factual evidence.
     by_id = {i.record.assertion_id: (i.record, i.source) for i in snapshot.inputs}
@@ -75,6 +75,10 @@ def recall(store, policy, sid, spec, graph_query):
         statement_groups[key] = group
         groups.append(group)
 
+    # Reorder whole proof groups, never remove contradictory/dependent evidence
+    # or restrict the state resolver to just the ranked candidates.
+    order = {key: i for i, key in enumerate(ranked_ids)}
+    groups.sort(key=lambda g: min((order.get(aid, len(order)) for aid in g["assertion_ids"]), default=len(order)))
     selected, ids, sources = [], set(), {}
     incomplete = False
     for group in groups:

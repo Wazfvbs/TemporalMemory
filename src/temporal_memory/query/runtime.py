@@ -46,12 +46,12 @@ def evidence(store, sid, assertion_ids, cutoff):
     return [{"assertion": wire(a), "source": wire(store.get_episode(a.episode_id))} for a in records]
 
 
-def execute_query(store, policy, sid, spec, run_id):
+def execute_query(store, policy, sid, spec, run_id, *, ranked_ids=()):
     from temporal_memory.query.catalog import visible_records, read_policy
     policy = read_policy(policy, visible_records(store, sid, spec.known_as_of))
     if spec.kind == "recall":
         from temporal_memory.query.recall import recall
-        return recall(store, policy, sid, spec, graph_request(sid, spec))
+        return recall(store, policy, sid, spec, graph_request(sid, spec), ranked_ids=ranked_ids)
     if spec.kind == "state":
         if spec.predicate not in policy.single_valued_predicates:
             # The existing state resolver is deliberately single-valued. Do not coerce a

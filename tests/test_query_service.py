@@ -142,4 +142,3 @@ def test_temporal_qualification_keeps_explicit_history_strict():
     strict = QuerySpec(kind="graph", mode="strict_history", valid_on="2026-05-13",
                        known_as_of=now())
     assert qualify_result(result, strict)["status"] == "uncertain_evidence"
-

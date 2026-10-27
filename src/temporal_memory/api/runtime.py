@@ -95,7 +95,7 @@ class Runtime:
                 natural = "query" not in run["request"]
                 body = (QuestionInput if natural else QueryInput).model_validate(run["request"])
                 emit("query", "running", {"question": body.question} if natural else {"query": wire(body.query)})
-                chat = None
+                chat, embedding = None, None
                 session = self.ledger.session(run["session_id"])
                 answer_mode = "auto" if natural else body.answer_mode
                 if answer_mode == "auto":
@@ -105,15 +105,18 @@ class Runtime:
                         raise ValueError("model_answer_requires_live_session")
                     backend = self.backend_factory(self.config)
                     chat = MeteredBackend(backend[0], emit, meter, "chat", self.call_limit)
+                    if natural and backend[1] is not None:
+                        embedding = MeteredBackend(backend[1], emit, meter, "embedding", self.call_limit)
                 with StateStore(self.path(run["session_id"])) as store:
-                    service = QueryService(self.config.policy, chat=chat, max_attempts=1, relation_descriptions=self.config.predicates,
+                    service = QueryService(self.config.policy, chat=chat, embedding=embedding, max_attempts=1,
+                        relation_descriptions=self.config.predicates,
                         observer=lambda trace, response, diagnostics: emit("model_attempt",
                             "completed" if trace.status == "valid" else "failed",
                             {"trace": wire(trace), "response": response, "diagnostics": diagnostics}))
                     if natural:
                         emit("interpretation", "running", {"question": body.question})
                         draft = service.draft(store, run["session_id"], body, model_allowed=chat is not None,
-                                              reference_at=datetime.fromisoformat(run["created_at"]).astimezone())
+                                              reference_at=datetime.fromisoformat(run["created_at"]).astimezone(), emit=emit)
                         emit("interpretation", "failed" if draft["status"] == "failed" else "completed", draft)
                         if not draft.get("query"):
                             status = {"needs_input": "needs_clarification", "unsupported": "unsupported",
@@ -137,7 +140,7 @@ class Runtime:
                         spec = body.query
                     result = service.execute(
                         store, run["session_id"], spec, rid, question=body.question,
-                        answer_mode=answer_mode, emit=emit)
+                        answer_mode=answer_mode, emit=emit, retrieval=draft.get("retrieval") if natural else None)
                     result["query"] = wire(spec)
                 emit("query", "completed", result)
             self.ledger.finish(rid, "succeeded", {**result, "usage": meter, "protocol": "online-v1"})
