@@ -1,0 +1,11 @@
+{
+  "dataset_id": "TemporalMemory-Query-Test-Pack-v1",
+  "version": "1.0.0",
+  "file": "query_pack.json",
+  "sha256": "ec62dbd0bc7eb3f4ab1a01e131c1ded1f23cfe89391d2a68131682558923b003",
+  "counts": {
+    "cases": 10,
+    "messages": 50,
+    "queries": 40
+  }
+}

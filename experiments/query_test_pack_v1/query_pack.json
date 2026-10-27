@@ -1,0 +1,179 @@
+{
+  "dataset_id": "TemporalMemory-Query-Test-Pack-v1",
+  "version": "1.0.0",
+  "purpose": "manual_query_integration",
+  "notice": "Independent diagnostic data. Not P5 gold, not S1-S7 benchmark data, and not model input gold.",
+  "counts": {"cases": 10, "messages": 50, "queries": 40},
+  "cases": [
+    {
+      "case_id": "QP01",
+      "title": "偏好与对象类型",
+      "messages": [
+        {"id": "QP01-E1", "recorded_at": "2026-01-08T10:00:00+08:00", "text": "我喜欢 Python，也喜欢 Go。"},
+        {"id": "QP01-E2", "recorded_at": "2026-01-12T10:00:00+08:00", "text": "我喜欢吃苹果，平时会买苹果。"},
+        {"id": "QP01-E3", "recorded_at": "2026-01-18T10:00:00+08:00", "text": "我不喜欢香菜。"},
+        {"id": "QP01-E4", "recorded_at": "2026-01-25T10:00:00+08:00", "text": "再次确认，我仍然喜欢 Python。"},
+        {"id": "QP01-E5", "recorded_at": "2026-02-02T10:00:00+08:00", "text": "我还喜欢 Rust，但目前没有用它工作。"}
+      ],
+      "queries": [
+        {"id": "QP01-Q1", "after": "QP01-E1", "question": "我喜欢哪些东西？", "known_as_of": "2026-01-08T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "likes", "object": null}, "expected": {"status": "answered", "contains": ["Python", "Go"], "evidence": ["QP01-E1"]}},
+        {"id": "QP01-Q2", "after": "QP01-E2", "question": "我喜欢吃什么？", "known_as_of": "2026-01-12T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "eats", "object": "苹果"}, "expected": {"status": "answered", "contains": ["苹果"], "evidence": ["QP01-E2"]}},
+        {"id": "QP01-Q3", "after": "QP01-E4", "question": "截至目前，我喜欢的对象有哪些？", "known_as_of": "2026-01-25T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "likes", "object": null}, "expected": {"status": "answered", "contains": ["Python", "Go"], "distinct_count": 2, "evidence": ["QP01-E1", "QP01-E4"]}},
+        {"id": "QP01-Q4", "after": "QP01-E5", "question": "我是否喜欢香菜？", "known_as_of": "2026-02-02T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "likes", "object": "香菜"}, "expected": {"status": "answered", "contains": ["not", "香菜"], "evidence": ["QP01-E3"]}}
+      ]
+    },
+    {
+      "case_id": "QP02",
+      "title": "办公城市演化",
+      "messages": [
+        {"id": "QP02-E1", "recorded_at": "2026-02-05T10:00:00+08:00", "text": "从2026-01-01起直到现在，我唯一的主要办公城市是北京。"},
+        {"id": "QP02-E2", "recorded_at": "2026-05-25T10:00:00+08:00", "text": "从2026-05-10开始，我的唯一主要办公城市由北京变为上海。"},
+        {"id": "QP02-E3", "recorded_at": "2026-07-01T10:00:00+08:00", "text": "确认一下，我现在的唯一主要办公城市仍是上海。"},
+        {"id": "QP02-E4", "recorded_at": "2026-08-01T10:00:00+08:00", "text": "星河-01项目办公室也设在上海，我正在参与该项目。"},
+        {"id": "QP02-E5", "recorded_at": "2026-08-12T10:00:00+08:00", "text": "我在北京还保留一个项目协作地点，但主要办公城市仍是上海。"}
+      ],
+      "queries": [
+        {"id": "QP02-Q1", "after": "QP02-E1", "question": "当前唯一主要办公城市是哪座？", "known_as_of": "2026-02-05T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_office_city", "object": null}, "expected": {"status": "answered", "contains": ["北京"], "evidence": ["QP02-E1"]}},
+        {"id": "QP02-Q2", "after": "QP02-E2", "question": "2026-04-12的主要办公城市是哪座？", "known_as_of": "2026-05-25T10:00:00+08:00", "mode": "strict_history", "valid_on": "2026-04-12", "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_office_city", "object": null}, "expected": {"status": "answered", "contains": ["北京"], "evidence": ["QP02-E1"]}},
+        {"id": "QP02-Q3", "after": "QP02-E2", "question": "变化后的主要办公城市是哪座？", "known_as_of": "2026-05-25T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_office_city", "object": null}, "expected": {"status": "answered", "contains": ["上海"], "evidence": ["QP02-E2"]}},
+        {"id": "QP02-Q4", "after": "QP02-E5", "question": "北京项目地点是否等于我唯一的主要办公城市？", "known_as_of": "2026-08-12T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_office_city", "object": "北京"}, "expected": {"status": "answered", "contains": ["not", "北京"], "evidence": ["QP02-E2", "QP02-E5"]}}
+      ]
+    },
+    {
+      "case_id": "QP03",
+      "title": "项目多跳关系",
+      "messages": [
+        {"id": "QP03-E1", "recorded_at": "2026-03-03T10:00:00+08:00", "text": "我正在参与星河-01项目。"},
+        {"id": "QP03-E2", "recorded_at": "2026-03-04T10:00:00+08:00", "text": "星河-01项目使用 Go 开发。"},
+        {"id": "QP03-E3", "recorded_at": "2026-03-05T10:00:00+08:00", "text": "星河-01项目办公室设在上海。"},
+        {"id": "QP03-E4", "recorded_at": "2026-03-06T10:00:00+08:00", "text": "我负责星河-01项目的检索模块。"},
+        {"id": "QP03-E5", "recorded_at": "2026-03-07T10:00:00+08:00", "text": "星河-01项目的内部截止日期是2026-09-10。"}
+      ],
+      "queries": [
+        {"id": "QP03-Q1", "after": "QP03-E2", "question": "我参与的星河-01项目使用哪门语言？", "known_as_of": "2026-03-04T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "graph", "subject": "user", "predicates": ["participates_in", "uses_language"], "target": "Go"}, "expected": {"status": "answered", "contains": ["星河-01", "Go"], "evidence": ["QP03-E1", "QP03-E2"]}},
+        {"id": "QP03-Q2", "after": "QP03-E3", "question": "我参与的星河-01项目办公室在哪？", "known_as_of": "2026-03-05T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "graph", "subject": "user", "predicates": ["participates_in", "office_city"], "target": "上海"}, "expected": {"status": "answered", "contains": ["星河-01", "上海"], "evidence": ["QP03-E1", "QP03-E3"]}},
+        {"id": "QP03-Q3", "after": "QP03-E4", "question": "我在星河-01项目中负责什么？", "known_as_of": "2026-03-06T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "project_task", "object": "检索模块"}, "expected": {"status": "answered", "contains": ["检索模块"], "evidence": ["QP03-E4"]}},
+        {"id": "QP03-Q4", "after": "QP03-E5", "question": "星河-01项目的截止日期是什么？", "known_as_of": "2026-03-07T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "星河-01", "predicate": "project_official_deadline", "object": null}, "expected": {"status": "answered", "contains": ["2026-09-10"], "evidence": ["QP03-E5"]}}
+      ]
+    },
+    {
+      "case_id": "QP04",
+      "title": "事实、计划与假设",
+      "messages": [
+        {"id": "QP04-E1", "recorded_at": "2026-04-01T10:00:00+08:00", "text": "我已经完成了记忆检索模块。"},
+        {"id": "QP04-E2", "recorded_at": "2026-04-02T10:00:00+08:00", "text": "我计划在五月参加机器学习培训。"},
+        {"id": "QP04-E3", "recorded_at": "2026-04-03T10:00:00+08:00", "text": "如果公司批准预算，我会在六月参加线下培训。"},
+        {"id": "QP04-E4", "recorded_at": "2026-04-04T10:00:00+08:00", "text": "我可能会在年底参加一次学术会议，但还没有决定。"},
+        {"id": "QP04-E5", "recorded_at": "2026-04-20T10:00:00+08:00", "text": "五月培训计划取消了，我不会把它当作已经参加。"}
+      ],
+      "queries": [
+        {"id": "QP04-Q1", "after": "QP04-E1", "question": "哪些事情已经完成？", "known_as_of": "2026-04-01T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "completed_task", "object": null}, "expected": {"status": "answered", "contains": ["记忆检索模块"], "evidence": ["QP04-E1"]}},
+        {"id": "QP04-Q2", "after": "QP04-E2", "question": "我计划参加什么培训？", "known_as_of": "2026-04-02T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "training_plan", "object": "机器学习培训"}, "expected": {"status": "answered", "contains": ["机器学习培训"], "evidence": ["QP04-E2"]}},
+        {"id": "QP04-Q3", "after": "QP04-E4", "question": "我是否已经参加了学术会议？", "known_as_of": "2026-04-04T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "attended_event", "object": "学术会议"}, "expected": {"status": "insufficient_evidence", "contains": [], "evidence": ["QP04-E4"]}},
+        {"id": "QP04-Q4", "after": "QP04-E5", "question": "五月培训是否已经完成？", "known_as_of": "2026-04-20T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "training_plan", "object": "机器学习培训"}, "expected": {"status": "answered", "contains": ["cancelled", "机器学习培训"], "evidence": ["QP04-E2", "QP04-E5"]}}
+      ]
+    },
+    {
+      "case_id": "QP05",
+      "title": "条件状态",
+      "messages": [
+        {"id": "QP05-E1", "recorded_at": "2026-05-01T10:00:00+08:00", "text": "如果客户确认合同，我就去深圳出差。"},
+        {"id": "QP05-E2", "recorded_at": "2026-05-02T10:00:00+08:00", "text": "客户已经确认合同。"},
+        {"id": "QP05-E3", "recorded_at": "2026-05-03T10:00:00+08:00", "text": "我已经订好了去深圳的车票。"},
+        {"id": "QP05-E4", "recorded_at": "2026-05-04T10:00:00+08:00", "text": "如果会议延期，我会改为线上参加。"},
+        {"id": "QP05-E5", "recorded_at": "2026-05-05T10:00:00+08:00", "text": "会议没有延期，仍按原计划进行。"}
+      ],
+      "queries": [
+        {"id": "QP05-Q1", "after": "QP05-E1", "question": "我确定会去深圳吗？", "known_as_of": "2026-05-01T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "travel_plan", "object": "深圳"}, "expected": {"status": "insufficient_evidence", "contains": [], "evidence": ["QP05-E1"]}},
+        {"id": "QP05-Q2", "after": "QP05-E2", "question": "客户确认后，我是否计划去深圳？", "known_as_of": "2026-05-02T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "travel_plan", "object": "深圳", "satisfied_conditions": ["客户确认合同"]}, "expected": {"status": "answered", "contains": ["深圳"], "evidence": ["QP05-E1", "QP05-E2"]}},
+        {"id": "QP05-Q3", "after": "QP05-E3", "question": "去深圳的车票是否已经订好？", "known_as_of": "2026-05-03T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "travel_ticket", "object": "深圳"}, "expected": {"status": "answered", "contains": ["深圳"], "evidence": ["QP05-E3"]}},
+        {"id": "QP05-Q4", "after": "QP05-E5", "question": "会议延期这个条件是否成立？", "known_as_of": "2026-05-05T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "meeting_delayed", "object": null}, "expected": {"status": "answered", "contains": ["not"], "evidence": ["QP05-E4", "QP05-E5"]}}
+      ]
+    },
+    {
+      "case_id": "QP06",
+      "title": "迟到证据与双时间",
+      "messages": [
+        {"id": "QP06-E1", "recorded_at": "2026-03-01T10:00:00+08:00", "text": "从2026年2月起到现在，我唯一的主要居住城市一直是北京。"},
+        {"id": "QP06-E2", "recorded_at": "2026-06-01T10:00:00+08:00", "text": "我现在唯一的主要居住城市是上海。"},
+        {"id": "QP06-E3", "recorded_at": "2026-07-01T10:00:00+08:00", "text": "补充一段历史：我在2026-05-13从北京搬到上海，从二月到现在只搬过这一次。"},
+        {"id": "QP06-E4", "recorded_at": "2026-08-01T10:00:00+08:00", "text": "直到现在我仍以上海作为唯一主要居住城市。"},
+        {"id": "QP06-E5", "recorded_at": "2026-08-02T10:00:00+08:00", "text": "搬家合同的签署日期是2026-05-10，但实际搬迁日期仍是2026-05-13。"}
+      ],
+      "queries": [
+        {"id": "QP06-Q1", "after": "QP06-E2", "question": "截至6月1日已有的信息，能否确定2026-05-22住在哪里？", "known_as_of": "2026-06-01T10:00:00+08:00", "mode": "strict_history", "valid_on": "2026-05-22", "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_residence", "object": null}, "expected": {"status": "insufficient_evidence", "contains": [], "evidence": ["QP06-E1", "QP06-E2"]}},
+        {"id": "QP06-Q2", "after": "QP06-E3", "question": "根据截至7月1日的证据，2026-05-22住哪里？", "known_as_of": "2026-07-01T10:00:00+08:00", "mode": "strict_history", "valid_on": "2026-05-22", "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_residence", "object": null}, "expected": {"status": "answered", "contains": ["北京"], "evidence": ["QP06-E1", "QP06-E3"]}},
+        {"id": "QP06-Q3", "after": "QP06-E3", "question": "如果只看截至6月1日的记忆，2026-05-22住哪里？", "known_as_of": "2026-06-01T10:00:00+08:00", "mode": "strict_history", "valid_on": "2026-05-22", "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_residence", "object": null}, "expected": {"status": "insufficient_evidence", "contains": [], "evidence": ["QP06-E1", "QP06-E2"]}},
+        {"id": "QP06-Q4", "after": "QP06-E5", "question": "实际搬迁日期是哪一天？", "known_as_of": "2026-08-02T10:00:00+08:00", "mode": "strict_history", "valid_on": "2026-05-13", "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_residence", "object": "上海"}, "expected": {"status": "answered", "contains": ["上海"], "evidence": ["QP06-E3", "QP06-E5"]}}
+      ]
+    },
+    {
+      "case_id": "QP07",
+      "title": "苹果与工具关系区分",
+      "messages": [
+        {"id": "QP07-E1", "recorded_at": "2026-06-03T10:00:00+08:00", "text": "苹果是我喜欢吃的水果。"},
+        {"id": "QP07-E2", "recorded_at": "2026-06-04T10:00:00+08:00", "text": "我喜欢苹果的简洁设计，但这不是编程语言。"},
+        {"id": "QP07-E3", "recorded_at": "2026-06-05T10:00:00+08:00", "text": "我使用 VS Code 写 Python。"},
+        {"id": "QP07-E4", "recorded_at": "2026-06-06T10:00:00+08:00", "text": "我正在参与银河项目，项目使用 Rust 开发。"},
+        {"id": "QP07-E5", "recorded_at": "2026-06-07T10:00:00+08:00", "text": "我不吃榴莲，也不喜欢它的味道。"}
+      ],
+      "queries": [
+        {"id": "QP07-Q1", "after": "QP07-E2", "question": "我喜欢吃的东西是什么？", "known_as_of": "2026-06-04T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "eats", "object": "苹果"}, "expected": {"status": "answered", "contains": ["苹果"], "evidence": ["QP07-E1"]}},
+        {"id": "QP07-Q2", "after": "QP07-E2", "question": "苹果被记录成编程语言了吗？", "known_as_of": "2026-06-04T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "likes_language", "object": "苹果"}, "expected": {"status": "insufficient_evidence", "contains": [], "evidence": ["QP07-E2"]}},
+        {"id": "QP07-Q3", "after": "QP07-E3", "question": "我使用什么工具写 Python？", "known_as_of": "2026-06-05T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "uses", "object": "VS Code"}, "expected": {"status": "answered", "contains": ["VS Code"], "evidence": ["QP07-E3"]}},
+        {"id": "QP07-Q4", "after": "QP07-E4", "question": "我参与的银河项目使用什么语言？", "known_as_of": "2026-06-06T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "graph", "subject": "user", "predicates": ["participates_in", "uses_language"], "target": "Rust"}, "expected": {"status": "answered", "contains": ["银河", "Rust"], "evidence": ["QP07-E4"]}}
+      ]
+    },
+    {
+      "case_id": "QP08",
+      "title": "主办公地与项目地点",
+      "messages": [
+        {"id": "QP08-E1", "recorded_at": "2026-07-01T10:00:00+08:00", "text": "我现在唯一的主要办公城市是杭州。"},
+        {"id": "QP08-E2", "recorded_at": "2026-07-02T10:00:00+08:00", "text": "星河-02项目办公室设在北京，我每月去几次。"},
+        {"id": "QP08-E3", "recorded_at": "2026-07-03T10:00:00+08:00", "text": "我参与星河-02项目，负责数据接口。"},
+        {"id": "QP08-E4", "recorded_at": "2026-07-04T10:00:00+08:00", "text": "我仍然以杭州作为主要办公城市。"},
+        {"id": "QP08-E5", "recorded_at": "2026-07-05T10:00:00+08:00", "text": "北京只是项目办公室，不是我的主要办公城市。"}
+      ],
+      "queries": [
+        {"id": "QP08-Q1", "after": "QP08-E2", "question": "我的主要办公城市是哪座？", "known_as_of": "2026-07-02T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_office_city", "object": null}, "expected": {"status": "answered", "contains": ["杭州"], "evidence": ["QP08-E1"]}},
+        {"id": "QP08-Q2", "after": "QP08-E3", "question": "星河-02项目办公室在哪里？", "known_as_of": "2026-07-03T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "graph", "subject": "user", "predicates": ["participates_in", "office_city"], "target": "北京"}, "expected": {"status": "answered", "contains": ["星河-02", "北京"], "evidence": ["QP08-E2", "QP08-E3"]}},
+        {"id": "QP08-Q3", "after": "QP08-E5", "question": "北京是否取代了杭州成为主要办公城市？", "known_as_of": "2026-07-05T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_office_city", "object": "北京"}, "expected": {"status": "answered", "contains": ["not", "北京"], "evidence": ["QP08-E1", "QP08-E5"]}},
+        {"id": "QP08-Q4", "after": "QP08-E5", "question": "我在北京是否有项目办公室？", "known_as_of": "2026-07-05T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "星河-02", "predicate": "office_city", "object": "北京"}, "expected": {"status": "answered", "contains": ["北京"], "evidence": ["QP08-E2"]}}
+      ]
+    },
+    {
+      "case_id": "QP09",
+      "title": "项目协作网络",
+      "messages": [
+        {"id": "QP09-E1", "recorded_at": "2026-08-01T10:00:00+08:00", "text": "我参与晨星项目。"},
+        {"id": "QP09-E2", "recorded_at": "2026-08-02T10:00:00+08:00", "text": "晨星项目由陈默负责技术方案。"},
+        {"id": "QP09-E3", "recorded_at": "2026-08-03T10:00:00+08:00", "text": "晨星项目使用 Python 开发。"},
+        {"id": "QP09-E4", "recorded_at": "2026-08-04T10:00:00+08:00", "text": "我和陈默一起维护晨星项目的检索服务。"},
+        {"id": "QP09-E5", "recorded_at": "2026-08-05T10:00:00+08:00", "text": "晨星项目预计在2026年10月完成。"}
+      ],
+      "queries": [
+        {"id": "QP09-Q1", "after": "QP09-E2", "question": "我参与的晨星项目由谁负责技术方案？", "known_as_of": "2026-08-02T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "graph", "subject": "user", "predicates": ["participates_in", "led_by"], "target": "陈默"}, "expected": {"status": "answered", "contains": ["晨星", "陈默"], "evidence": ["QP09-E1", "QP09-E2"]}},
+        {"id": "QP09-Q2", "after": "QP09-E3", "question": "晨星项目使用什么语言？", "known_as_of": "2026-08-03T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "晨星", "predicate": "uses_language", "object": "Python"}, "expected": {"status": "answered", "contains": ["Python"], "evidence": ["QP09-E3"]}},
+        {"id": "QP09-Q3", "after": "QP09-E4", "question": "我和陈默是否共同维护晨星项目？", "known_as_of": "2026-08-04T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "graph", "subject": "user", "predicates": ["participates_in", "maintains_with"], "target": "陈默"}, "expected": {"status": "answered", "contains": ["陈默", "晨星"], "evidence": ["QP09-E1", "QP09-E4"]}},
+        {"id": "QP09-Q4", "after": "QP09-E5", "question": "晨星项目预计什么时候完成？", "known_as_of": "2026-08-05T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "晨星", "predicate": "project_deadline", "object": null}, "expected": {"status": "answered", "contains": ["2026", "10月"], "evidence": ["QP09-E5"]}}
+      ]
+    },
+    {
+      "case_id": "QP10",
+      "title": "相对日期与未知边界",
+      "messages": [
+        {"id": "QP10-E1", "recorded_at": "2026-10-19T10:00:00+08:00", "text": "上周开始，我暂时住在杭州。"},
+        {"id": "QP10-E2", "recorded_at": "2026-10-20T10:00:00+08:00", "text": "我不知道具体哪天搬到杭州，只记得是在上周。"},
+        {"id": "QP10-E3", "recorded_at": "2026-10-21T10:00:00+08:00", "text": "2026年10月21号，我仍然住在杭州。"},
+        {"id": "QP10-E4", "recorded_at": "2026-10-22T10:00:00+08:00", "text": "我计划下周搬去南京，但还没有确定日期。"},
+        {"id": "QP10-E5", "recorded_at": "2026-10-25T10:00:00+08:00", "text": "截至今天，搬去南京的计划仍未执行。"}
+      ],
+      "queries": [
+        {"id": "QP10-Q1", "after": "QP10-E2", "question": "我能确定是哪天搬到杭州的吗？", "known_as_of": "2026-10-20T10:00:00+08:00", "mode": "strict_history", "valid_on": "2026-10-15", "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_residence", "object": "杭州"}, "expected": {"status": "insufficient_evidence", "contains": [], "evidence": ["QP10-E1", "QP10-E2"]}},
+        {"id": "QP10-Q2", "after": "QP10-E3", "question": "2026年10月21日我住在哪里？", "known_as_of": "2026-10-21T10:00:00+08:00", "mode": "strict_history", "valid_on": "2026-10-21", "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_residence", "object": "杭州"}, "expected": {"status": "answered", "contains": ["杭州"], "evidence": ["QP10-E3"]}},
+        {"id": "QP10-Q3", "after": "QP10-E4", "question": "我是否已经搬到南京？", "known_as_of": "2026-10-22T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_residence", "object": "南京"}, "expected": {"status": "insufficient_evidence", "contains": [], "evidence": ["QP10-E4"]}},
+        {"id": "QP10-Q4", "after": "QP10-E5", "question": "截至今天搬去南京的计划执行了吗？", "known_as_of": "2026-10-25T10:00:00+08:00", "mode": "latest_known", "valid_on": null, "query_shape": {"kind": "state", "subject": "user", "predicate": "primary_residence", "object": "南京"}, "expected": {"status": "answered", "contains": ["not", "南京"], "evidence": ["QP10-E4", "QP10-E5"]}}
+      ]
+    }
+  ]
+}
