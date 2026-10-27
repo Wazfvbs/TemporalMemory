@@ -1,6 +1,7 @@
 /** Transport DTOs. Raw evidence stays separate from display labels. */
 export type Session = {id: string; title: string; mode: "mock" | "live"; protocol: string};
 export type Capabilities = {live_enabled: boolean; predicates: Record<string, string>; state_predicates: string[];
+  natural_query?: boolean;
   memory_space_version?: string; generation_max_tokens?: number;
   fixtures: {id: string; text: string}[]; call_limit_per_run: number};
 export type Source = {episode_id: string; source_text: string; recorded_at: string; created_at: string};
@@ -27,17 +28,23 @@ export type PathResult = {status: string; incomplete: boolean; reasons: string[]
   paths: {status: string; assertion_ids: string[]; episode_ids: string[]; reasons: string[];
     steps: {edge_id: string; reversed: boolean; from_entity_id: string; to_entity_id: string}[]}[];
   budget: {fact_count: number; assertion_count: number; source_chars: number}};
-export type QuerySpec = {kind: "state" | "graph"; subject: string; predicate?: string | null; target?: string | null;
+export type QuerySpec = {kind: "state" | "graph" | "recall"; subject: string; predicate?: string | null; target?: string | null;
+  object_types?: string[]; modalities?: string[];
   predicates?: string[]; mode: "latest_known" | "strict_history"; known_as_of: string; reference_at?: string | null;
   valid_on?: string | null; interpretation?: "reanalysis" | "recorded"; condition?: string | null;
   satisfied_conditions?: string[]; max_hops?: 1 | 2; include_uncertain?: boolean;
   fact_budget?: number; assertion_budget?: number; context_char_budget?: number};
-export type Draft = {status: string; question: string; query: QuerySpec | null; gaps: string[]; note: string};
+export type Draft = {status: string; question: string; query: QuerySpec | null; gaps: string[]; note?: string;
+  auto_execute?: boolean; parser?: string; plan?: Record<string, unknown>};
 export type Event = {run_id: string; seq: number; stage: string; status: string; occurred_at: string;
   artifact: Record<string, unknown>};
+export type AnswerDetail = {status: string; text: string; citations: string[]; gaps: string[];
+  mode: string; model_used: boolean; fallback_reason?: string; error_code?: string};
 export type Run = {id: string; session_id: string; kind: "message" | "query"; status: string;
-  request: {text?: string; query?: QuerySpec}; created_at: string; events?: Event[];
+  request: {text?: string; question?: string; query?: QuerySpec; known_as_of?: string}; created_at: string; events?: Event[];
   result: {answer?: string; status?: string; kind?: string; gaps?: string[]; decision?: {resolution: Resolution};
+    answer_detail?: AnswerDetail; query?: QuerySpec; evidence_bundle?: {assertion_ids: string[];
+      evidence: {assertion?: Record<string, unknown>; record?: Record<string, unknown>; source: Source}[]};
     result?: PathResult; graph?: GraphView; evidence?: {assertion: {assertion_id: string}; source: Source}[];
     error?: {category: string; code: string}; usage?: {chat_calls: number; embedding_calls: number;
       real_api_calls: number; cost: number | null; calls: unknown[]}; [key: string]: unknown} | null};
@@ -81,6 +88,7 @@ export function localTime(value: string) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 23);
 }
 export const labels: Record<string, string> = {
+  partial: "部分回答", needs_clarification: "需要补充说明", unsupported: "暂不支持",
   supported: "有证据支持", unknown: "证据不足", conflicting: "证据冲突", not_applicable: "非单值状态",
   succeeded: "处理完成", failed: "执行失败", interrupted: "执行中断", queued: "排队中", running: "处理中",
   completed: "已完成", skipped: "已跳过", evidence_found: "找到证据路径", uncertain_evidence: "路径尚不确定",

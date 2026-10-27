@@ -425,6 +425,11 @@ h1 {
 .memory-node.graph-zone-facts { border-color: #b7c5d8; }
 .memory-node.graph-ring-2 { opacity: .82; box-shadow: 0 5px 18px #596a9614; }
 .memory-node.graph-ring-3 { opacity: .72; border-style: dashed; }
+.memory-node.graph-layer-fact {
+  opacity: 1;
+  border-style: solid;
+  box-shadow: 0 10px 26px #596a9620, 0 1px 2px #52658c07;
+}
 .memory-node.amber {
   background: linear-gradient(135deg, #fffdf8, #fffaf1ea);
   border-color: #f0dfc1;
@@ -547,6 +552,24 @@ h1 {
   border-color: #8996e8;
   background: linear-gradient(145deg, #f2f4ff, #fff);
   box-shadow: 0 0 0 8px #e8ebff, 0 14px 34px #596a9626;
+}
+.entity-node.graph-layer-entity {
+  opacity: .72;
+  min-width: 150px;
+  padding: 10px 14px 10px 10px;
+  border-color: #c8d3e4;
+  background: linear-gradient(145deg, #fbfcff, #f1f4fa);
+  box-shadow: 0 0 0 6px #ffffff40, 0 8px 24px #8494ca10;
+  transition: opacity .28s, box-shadow .28s, border-color .28s, transform .28s;
+}
+.entity-node.graph-layer-entity:hover,
+.entity-node.graph-layer-entity.selected {
+  opacity: 1;
+  border-color: #9da9d7;
+  box-shadow: 0 0 0 5px #b7c0f218, 0 10px 28px #8494ca20;
+}
+.entity-node.graph-layer-center {
+  opacity: 1;
 }
 .graph-zone-label {
   width: 116px;

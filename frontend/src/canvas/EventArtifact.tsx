@@ -22,6 +22,9 @@ export function EventArtifact({event}: {event: Event}) {
   const episode = record(a.episode || input.episode);
   const decisions = rows(a.decisions);
   switch (event.stage) {
+    case "interpretation": return <><h4>{event.status === "running" ? "正在理解问题" : "查询意图与范围"}</h4><blockquote>{text(a.question)}</blockquote><p>{text(a.clarification) || text(a.unsupported_reason) || text(a.status)}</p></>;
+    case "evidence": return <><h4>本次回答证据包</h4><p>来源、时间资格与信息缺口已保存；回答模型只读取此证据包。</p><FactList values={rows(record(a.bundle).evidence).map(e => record(e.assertion || e.record))}/></>;
+    case "answer": return <><h4>{event.status === "running" ? "正在组织回答" : event.status === "failed" ? "模型回答未通过，已保留回退结果" : "回答结果"}</h4><p>{text(a.text) || text(a.reason)}</p><p>{a.model_used === true ? "已使用回答模型" : "本地结果 / 待执行"}</p></>;
     case "source": return <><h4>收到的原始对话</h4><blockquote>{text(episode.source_text)}</blockquote>
       <p>原文已留存；抽取和写入结果在后续阶段分别展示。</p><small>消息参照：{text(episode.recorded_at)} · 系统留存：{text(episode.created_at)}</small></>;
     case "extraction": return event.status === "running" ? <><h4>正在理解这段对话</h4>

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MemoryCanvas } from "./MemoryCanvas";
 import { Icon } from "./Icon";
-import { EvidenceDetail, EventFlow, ResultPanel, DraftForm, GraphDetail, Raw } from "./OnlinePanels";
+import { EvidenceDetail, EventFlow, ResultPanel, GraphDetail, Raw } from "./OnlinePanels";
 import { api, ApiError, graphParams, label, localTime, terminal, type Session, type Capabilities, type MemoryItem,
-  type GraphView, type QuerySpec, type Draft, type Run, type Accepted, type Source } from "./api";
+  type GraphView, type QuerySpec, type Run, type Accepted, type Source } from "./api";
 import { useRun } from "./useRun";
 import { DevScenarios } from "./DevScenarios";
 import { ExperienceMode } from "./ExperienceMode";
 import { factTitle, runFailure, rows, text as fieldText } from "./presentation";
 import type { Memory, Mode, Action } from "./model";
 
-type Pending = {sid: string; kind: "messages" | "queries"; body: Record<string, unknown>};
+type Pending = {sid: string; kind: "messages" | "queries" | "questions"; body: Record<string, unknown>};
 const pendingKey = "tm-online-pending-v1";
 const isDebugSession = (s: Session) => s.mode === "mock";
 function readPending(): Pending | null {
@@ -59,7 +59,6 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
   const [error, setError] = useState(""), [loading, setLoading] = useState(false), [posting, setPosting] = useState(false);
   const [pending, setPending] = useState<Pending | null>(readPending);
   const [runId, setRunId] = useState<string | null>(null), [showAnswer, setShowAnswer] = useState(true);
-  const [draft, setDraft] = useState<QuerySpec | null>(null), [draftNote, setDraftNote] = useState("");
   const {run, events, connection} = useRun(runId);
   const requestLock = useRef(false), version = useRef(0), currentSid = useRef(sid);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -113,7 +112,7 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
     return () => { version.current++; };
   }, [sid, refresh]);
   useEffect(() => {
-    setRunId(null); setDraft(null); setRuns([]); setText(""); setError(""); setSampleId(""); setRecorded("");
+    setRunId(null); setRuns([]); setText(""); setError(""); setSampleId(""); setRecorded("");
     setItems([]); setGraph(null); setSources([]); setSelected(null); setEdgeId(null);
     if (!sid) return;
     let disposed = false;
@@ -133,7 +132,7 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
   }, [run, sid, refresh]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setSelected(null); setEdgeId(null); setSettings(false); setHistory(false); setDraft(null); setNewSession(false); setPresets(false); setDevScenarios(false); requestAnimationFrame(() => inputRef.current?.focus()); }
+      if (e.key === "Escape") { setSelected(null); setEdgeId(null); setSettings(false); setHistory(false); setNewSession(false); setPresets(false); setDevScenarios(false); requestAnimationFrame(() => inputRef.current?.focus()); }
       if (e.key === "Tab") {
         const modal = document.querySelector('[aria-modal="true"]');
         const fields = modal?.querySelectorAll<HTMLElement>('button:not(:disabled),input,select,textarea,summary');
@@ -167,7 +166,7 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
       const accepted = await api<Accepted>("/sessions/" + job.sid + "/" + job.kind, job.body);
       savePending(null);
       if (currentSid.current === job.sid) {
-        setRunId(accepted.run_id); setText(""); setDraft(null); setSelected(null); setEdgeId(null); setShowAnswer(true);
+        setRunId(accepted.run_id); setText(""); setSelected(null); setEdgeId(null); setShowAnswer(true);
         if (job.kind === "messages") {setRecorded(""); setSampleId("");}
         setRuns(old => [...old.filter(r => r.id !== accepted.run_id), {id: accepted.run_id, session_id: job.sid,
           kind: job.kind === "messages" ? "message" : "query", status: accepted.status, request: {}, created_at: "", result: null}]);
@@ -186,15 +185,10 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
       if (recorded) body.recorded_at = new Date(recorded).toISOString();
       await send({sid, kind: "messages", body});
     } else {
-      setPosting(true); setError("");
-      try {
-        const response = await api<Draft>("/sessions/" + sid + "/query-drafts", {question: text, known_as_of: known});
-        const spec = response.query || {kind: "state", subject: "user", predicate: caps?.state_predicates[0],
-          mode: "latest_known", known_as_of: known} as QuerySpec;
-        setDraft({...spec, mode: strict ? "strict_history" : "latest_known", valid_on: strict ? date : null, reference_at: null,
-          satisfied_conditions: conditions.split(";").filter(Boolean)});
-        setDraftNote(response.status === "needs_input" ? "该问法暂不支持，请自行补充结构化参数。 " + response.gaps.join(" · ") : "尚未执行查询。请核对范围、日期和获知截止。");
-      } catch (e) { report(e); } finally { setPosting(false); }
+      if (!caps?.natural_query) {setError("请重启后端以加载完整查询与回答链路。"); return;}
+      await send({sid, kind: "questions", body: {idempotency_key: crypto.randomUUID(),
+        question: text, known_as_of: cutoff ? new Date(cutoff).toISOString() : new Date().toISOString(),
+        valid_on: strict ? date : null, satisfied_conditions: conditions.split(";").map(v => v.trim()).filter(Boolean)}});
     }
   }
   const select = useCallback((id: string | null) => { setSelected(id); setEdgeId(null); }, []);
@@ -218,7 +212,7 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
   const visibleGraph = graph ? {...graph, edges: graphEdges, nodes: graph.nodes.filter(n => graphNodeIds.has(n.id))} : null;
   const entity = graph?.nodes.find(n => n.id === selected && n.kind !== "memory");
   const highlightedAssertions = run?.kind === "message" ? rows(run.result?.assertions).map(a => fieldText(a.assertion_id))
-    : run?.result?.decision?.resolution.assertion_ids || [];
+    : run?.result?.answer_detail?.citations || run?.result?.decision?.resolution.assertion_ids || [];
   const highlights = items.filter(i => (i.assertion_ids || [i.id]).some(id => highlightedAssertions.includes(id))).map(i => i.id);
   const title = mode === "space" ? "记忆，在这里生长。" : mode === "timeline" ? "沿着时间，重新理解。" : "每一次关联，都有依据。";
 
@@ -262,7 +256,7 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
       {run && <EventFlow run={run} events={events} connection={connection} onClose={() => setRunId(null)} onEvidence={locate}
         visibleIds={items.flatMap(i => i.assertion_ids || [i.id])} executionMode={session?.mode || "mock"}/>}
       {run?.result?.error && <div className="online-error glass" role="alert">{runFailure(run.result.error)}</div>}
-      {presets && session?.mode === "mock" && showDebugSessions && <div className="preset-menu glass"><div className="preset-heading"><span className="eyebrow">{inputKind === "write" ? "后端预置原文 · 不是实验 Gold" : "先生成草稿，确认后查询"}</span><button className="icon-button" aria-label="关闭示例" onClick={() => setPresets(false)}><Icon name="close"/></button></div><div className="query-presets">
+      {presets && session?.mode === "mock" && showDebugSessions && <div className="preset-menu glass"><div className="preset-heading"><span className="eyebrow">{inputKind === "write" ? "后端预置原文 · 不是实验 Gold" : "Mock 预置问法 · 本地证据摘要"}</span><button className="icon-button" aria-label="关闭示例" onClick={() => setPresets(false)}><Icon name="close"/></button></div><div className="query-presets">
         {(inputKind === "write" ? caps?.fixtures.map(f => f.text) || [] : ["我现在住哪里", "我喜欢哪些编程语言", "我与 Python 有什么关联"]).map(t => <button key={t} onClick={() => {setText(t); setPresets(false); inputRef.current?.focus();}}>{t}<Icon name="arrow" size={14}/></button>)}</div></div>}
       <form className="composer glass" onSubmit={e => {e.preventDefault(); void submit();}}>
         <div className="composer-top"><div className="composer-tabs"><button type="button" className={inputKind === "write" ? "active" : ""} onClick={() => {setInputKind("write"); setText("");}}>＋ 新增记忆</button><button type="button" className={inputKind === "query" ? "active" : ""} onClick={() => {setInputKind("query"); setText("");}}>⌕ 查询记忆</button></div>
@@ -270,7 +264,7 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
         {sampleId && inputKind === "write" && <div className="sample-context">参考样例：{sampleId}（文本可编辑） · 消息参照时间：{recorded.replace("T", " ")}<button type="button" onClick={() => {setSampleId(""); setRecorded("");}}>清除参照时间</button></div>}
         <div className="composer-input"><textarea ref={inputRef} rows={1} aria-label={inputKind === "write" ? "输入新的记忆" : "输入查询问题"} maxLength={inputKind === "write" ? 8000 : 2000} value={text} onChange={e => setText(e.target.value)} placeholder={inputKind === "write" ? "此刻，有什么值得记住？" : "你想从记忆中找到什么？"}
           onKeyDown={e => {if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {e.preventDefault(); void submit();}}}/>
-          <button className="send-button" type="submit" disabled={!text.trim() || !sid || busy || !!pending || loading} aria-label={inputKind === "write" ? "发送到后端" : "生成查询草稿"}><Icon name={busy ? "time" : "send"} size={20}/></button></div>
+          <button className="send-button" type="submit" disabled={!text.trim() || !sid || busy || !!pending || loading} aria-label={inputKind === "write" ? "发送到后端" : "查询并回答"}><Icon name={busy ? "time" : "send"} size={20}/></button></div>
         <div className="composer-footer"><span><i/>{session?.mode === "live" ? "真实模型 · 可能计费 · 每运行上限 " + caps?.call_limit_per_run + " 次调用" : "后端 Mock · 仅支持预置抽取 · 数据持久化"}</span><span>↵ 发送 <kbd>Ctrl K</kbd></span></div>
       </form><p className="dock-tagline">A living space for evolving memory.</p>
     </div>
@@ -280,7 +274,7 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
       {strict && <label>事实日期<input type="date" aria-label="事实日期" value={date} onChange={e => setDate(e.target.value)}/></label>}
       <label>已满足的条件（分号分隔）<input value={conditions} onChange={e => setConditions(e.target.value)}/></label>
       <label>时间线排列<select value={axis} onChange={e => setAxis(e.target.value as "record" | "valid")}><option value="record">系统获知时间</option><option value="valid">有证据的时间角色</option></select></label>
-      <p className="inline-note">图谱浏览展示本会话的记忆；起点、跳数与回答预算请在查询草稿中指定。</p>
+      <p className="inline-note">直接提问即可查询记忆；时间与条件设置限制证据范围。回答最多使用 3 条事实、3 条断言与 8,000 字符来源，多跳最多 2 跳。</p>
       <p className="inline-note">当前模型输出上限：{caps?.generation_max_tokens ?? "未记录"} Token。启动参数 -MaxTokens 可显式调整；已有服务需重启后生效。</p>
       <label>图谱关系范围<select value={graphPredicate} onChange={e => setGraphPredicate(e.target.value)}><option value="">全部已配置事实关系</option>{Object.keys(caps?.predicates || {}).map(p => <option key={p}>{p}</option>)}</select></label>
       <label>新消息参照时间（可选）<input aria-label="消息参照时间" type="datetime-local" step="0.001" value={recorded} onChange={e => setRecorded(e.target.value)}/></label>
@@ -293,12 +287,10 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
       <button className="secondary-button full" onClick={exportData}>导出当前视图与运行</button><p className="settings-note">online-v1 · 原文、状态裁定与存储动作分开。费用缺单价时未知。当前截止：{known || "未读取"}</p><a href="/replay.html">实验归档</a> · <a href="/?demo=1">纯前端演示</a>
     </aside></>}
     {history && <aside className="detail-panel glass online-history" aria-label="运行与来源审查"><div className="panel-top"><h2>运行与来源审查</h2><button className="icon-button" onClick={() => setHistory(false)} aria-label="关闭审查"><Icon name="close"/></button></div><p>运行列表为完整审查历史，不参与当前截止下的查询。</p>
-      {runs.slice().reverse().map(r => <button key={r.id} className="secondary-button full" onClick={() => {setRunId(r.id); setShowAnswer(true); setHistory(false); select(null);}}>{label(r.status)} · {r.kind === "message" ? r.request.text || "消息写入" : "结构化查询"}<small>{r.id.slice(0, 10)}</small></button>)}
+      {runs.slice().reverse().map(r => <button key={r.id} className="secondary-button full" onClick={() => {setRunId(r.id); setShowAnswer(true); setHistory(false); select(null);}}>{label(r.status)} · {r.kind === "message" ? r.request.text || "消息写入" : r.request.question || "结构化查询"}<small>{r.id.slice(0, 10)}</small></button>)}
       <h3>当前截止前的原消息（含失败输入）</h3>{sources.map(s => <section key={s.episode_id}><small>{s.episode_id}</small><blockquote>{s.source_text}</blockquote><time>{s.recorded_at}</time></section>)}
       {run && <Raw value={{run, events}} title="选中运行的完整审查记录"/>}{graph && <Raw value={{exclusions: graph.exclusions, transitions: graph.transitions, result: graph.path_result}} title="图谱排除项与迁移审计"/>}
     </aside>}
     {newSession && <div className="modal-backdrop"><section className="reset-dialog glass online-session-dialog" role="dialog" aria-modal="true" aria-labelledby="session-title"><h2 id="session-title">新建记忆空间</h2><label>会话名称<input aria-label="会话名称" value={sessionTitle} onChange={e => setSessionTitle(e.target.value)}/></label>{showDebugSessions ? <label>执行模式<select aria-label="执行模式" value={newMode} onChange={e => setNewMode(e.target.value as "mock" | "live")}><option value="mock">联调 Mock · 仅供开发</option><option value="live" disabled={!caps?.live_enabled}>真实模型{!caps?.live_enabled && "（后端未启用）"}</option></select></label> : <p>真实模型 · {caps?.live_enabled ? "发送消息时调用已配置服务，可能产生费用。" : "尚未启用，请使用启动脚本 -Mode live 或 -Mode scenarios。"}</p>}<p>新建会话不会覆盖或删除已有记忆。</p><div><button className="secondary-button" onClick={() => setNewSession(false)}>取消</button><button className="primary-button" disabled={posting || !sessionTitle.trim() || (newMode === "live" && !caps?.live_enabled)} onClick={() => void createSession()}>创建会话</button></div></section></div>}
-    {draft && caps && <DraftForm value={draft} change={setDraft} predicates={caps.predicates} single={caps.state_predicates} note={draftNote} busy={busy || !!pending}
-      close={() => setDraft(null)} confirm={() => void send({sid, kind: "queries", body: {idempotency_key: crypto.randomUUID(), confirmed: true, query: draft}})}/>}
   </div>;
 }

@@ -34,9 +34,11 @@ import {
 type CardData = {
   memory?: Memory;
   label?: string;
+  entityKey?: string;
   entity?: boolean;
   role?: string;
   graphRole?: string;
+  graphLayer?: "center" | "fact" | "entity";
   historical?: boolean;
   highlighted?: boolean;
   faded?: boolean;
@@ -105,7 +107,7 @@ function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
   const m = data.memory;
   if (data.entity)
     return (
-      <div className={`entity-node ${data.center ? "radial-center" : ""} ${selected ? "selected" : ""}`}>
+      <div className={`entity-node ${data.center ? "radial-center" : ""} ${data.graphLayer ? `graph-layer-${data.graphLayer}` : ""} ${selected ? "selected" : ""}`}>
         <Ports />
         <div className={`entity-avatar ${data.label === "林舟" ? "person-avatar" : ""}`}>
           {data.label === "林舟" ? "林" : <Icon name="graph" size={22} />}
@@ -138,7 +140,7 @@ function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
             : "最新已知");
   return (
     <div
-      className={`memory-node ${tone} ${data.graphZone ? `graph-zone-${data.graphZone}` : ""} ${data.graphRing ? `graph-ring-${data.graphRing}` : ""} ${selected ? "selected" : ""} ${data.historical ? "historical" : ""} ${data.highlighted ? "highlighted" : ""} ${data.faded ? "faded" : ""} ${data.draft ? "draft-node" : ""} ${data.compact ? "compact-node" : ""}`}
+      className={`memory-node ${tone} ${data.graphZone ? `graph-zone-${data.graphZone}` : ""} ${data.graphRing ? `graph-ring-${data.graphRing}` : ""} ${data.graphLayer ? `graph-layer-${data.graphLayer}` : ""} ${selected ? "selected" : ""} ${data.historical ? "historical" : ""} ${data.highlighted ? "highlighted" : ""} ${data.faded ? "faded" : ""} ${data.draft ? "draft-node" : ""} ${data.compact ? "compact-node" : ""}`}
     >
       {data.timeLabel && <div className="node-time-label">{data.timeLabel}</div>}
       <Ports />
@@ -220,65 +222,149 @@ type GraphLayoutEdge = {
   predicate?: string;
   temporal_status?: string;
   condition_status?: string;
+  kind?: string;
+  assertion_ids?: string[];
+  memory_status?: string;
 };
-function radialGraphNodes(nodes: CanvasNode[], edges: GraphLayoutEdge[]): CanvasNode[] {
-  const center = nodes.find((node) => node.data.entity && (node.data.graphRole === "subject" || node.id === "person" || node.id === "user")) || nodes.find((node) => node.data.entity);
-  if (!center) return nodes;
-  const centerX = 560;
-  const centerY = 370;
-  const edgeFor = (id: string) => edges.find((edge) => edge.source === id || edge.target === id);
-  const zoneForNode = (node: CanvasNode): GraphZoneId => {
-    const edge = edgeFor(node.id);
-    return graphZoneFor(node.data.memory, edge?.predicate, "");
-  };
-  const ringForNode = (node: CanvasNode): 1 | 2 | 3 => {
-    const edge = edgeFor(node.id);
-    return graphRingFor(node.data.memory, edge?.temporal_status, edge?.condition_status);
-  };
-  const candidates = nodes
-    .filter((node) => node.id !== center.id && !node.data.graphZoneLabel)
-    .map((node) => ({node, zone: graphZones.find((item) => item.id === zoneForNode(node)) || graphZones.at(-1)!, ring: node.data.entity ? 2 : ringForNode(node)}))
-    .sort((a, b) => a.ring - b.ring || Number(a.node.data.entity) - Number(b.node.data.entity));
-  const placed: {node: CanvasNode; x: number; y: number; zone: typeof graphZones[number]; ring: 1 | 2 | 3}[] = [];
-  const cardWidth = 244;
-  const cardHeight = 154;
-  const radii: Record<1 | 2 | 3, number> = {1: 245, 2: 405, 3: 565};
-  const angleOffsets = [0, -0.24, 0.24, -0.48, 0.48, -0.72, 0.72, -0.96, 0.96];
-  const overlaps = (x: number, y: number) => placed.some((item) =>
-    Math.abs((x + cardWidth / 2) - (item.x + cardWidth / 2)) < cardWidth + 22 &&
-    Math.abs((y + cardHeight / 2) - (item.y + cardHeight / 2)) < cardHeight + 22,
-  );
-  for (const candidate of candidates) {
-    let accepted = false;
-    for (let lane = 0; lane < 7 && !accepted; lane += 1) {
-      const radius = radii[candidate.ring] + lane * 155;
-      for (const offset of angleOffsets) {
-        const angle = candidate.zone.angle + offset;
-        const x = centerX + Math.cos(angle) * radius - cardWidth / 2;
-        const y = centerY + Math.sin(angle) * radius - cardHeight / 2;
-        if (overlaps(x, y)) continue;
-        placed.push({node: candidate.node, x, y, zone: candidate.zone, ring: candidate.ring});
-        accepted = true;
-        break;
+
+type LayoutItem = {
+  node: CanvasNode;
+  zone: (typeof graphZones)[number];
+  x: number;
+  y: number;
+  targetX: number;
+  targetY: number;
+  radius: number;
+  layer: "fact" | "entity";
+};
+
+function stableJitter(value: string) {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) hash = (hash * 31 + value.charCodeAt(i)) | 0;
+  return ((Math.abs(hash) % 1000) / 1000 - 0.5);
+}
+
+function relaxLayer(items: LayoutItem[], width: number, height: number, minRadius: number) {
+  // This is deliberately constrained: attraction keeps a node in its semantic
+  // sector while the small collision pass prevents cards from stacking.
+  for (let iteration = 0; iteration < 9; iteration += 1) {
+    for (const item of items) {
+      item.x += (item.targetX - item.x) * 0.12;
+      item.y += (item.targetY - item.y) * 0.12;
+    }
+    for (let i = 0; i < items.length; i += 1) {
+      for (let j = i + 1; j < items.length; j += 1) {
+        const left = items[i];
+        const right = items[j];
+        const dx = (right.x + width / 2) - (left.x + width / 2);
+        const dy = (right.y + height / 2) - (left.y + height / 2);
+        const overlapX = width + 30 - Math.abs(dx);
+        const overlapY = height + 26 - Math.abs(dy);
+        if (overlapX <= 0 || overlapY <= 0) continue;
+        const length = Math.max(1, Math.hypot(dx, dy));
+        const push = Math.min(24, Math.max(overlapX, overlapY) * 0.18);
+        const px = (dx / length) * push;
+        const py = (dy / length) * push;
+        left.x -= px;
+        left.y -= py;
+        right.x += px;
+        right.y += py;
       }
     }
-    if (!accepted) {
-      const radius = radii[candidate.ring] + placed.length * 30;
-      placed.push({node: candidate.node, x: centerX + radius - cardWidth / 2, y: centerY - cardHeight / 2, zone: candidate.zone, ring: candidate.ring});
+    for (const item of items) {
+      const cx = item.x + width / 2 - 600;
+      const cy = item.y + height / 2 - 410;
+      const radius = Math.max(minRadius, Math.hypot(cx, cy));
+      if (radius <= minRadius) continue;
+      const scale = minRadius / radius;
+      if (scale < 1) {
+        item.x = 600 + cx * scale - width / 2;
+        item.y = 410 + cy * scale - height / 2;
+      }
     }
   }
+}
+
+function radialGraphNodes(nodes: CanvasNode[], edges: GraphLayoutEdge[]): CanvasNode[] {
+  const center = nodes.find((node) => node.data.entity && (node.data.entityKey === "user" || node.id === "person" || node.id === "user"))
+    || nodes.find((node) => node.data.entity && node.data.graphRole === "subject")
+    || nodes.find((node) => node.data.entity);
+  if (!center) return nodes;
+  const centerX = 600;
+  const centerY = 410;
+  const facts = nodes.filter((node) => node.data.memory && !node.data.graphZoneLabel);
+  const entities = nodes.filter((node) => node.data.entity && node.id !== center.id && !node.data.graphZoneLabel);
+  const factById = new Map(facts.map((node) => [node.id, node]));
+  const edgeFor = (id: string) => edges.filter((edge) => edge.source === id || edge.target === id);
+  const zoneForFact = (node: CanvasNode): (typeof graphZones)[number] => {
+    const edge = edgeFor(node.id)[0];
+    return graphZones.find((item) => item.id === graphZoneFor(node.data.memory, edge?.predicate, "")) || graphZones.at(-1)!;
+  };
+  const zoneForEntity = (node: CanvasNode): (typeof graphZones)[number] => {
+    const connected = edgeFor(node.id)
+      .map((edge) => factById.get(edge.source) || factById.get(edge.target))
+      .filter(Boolean) as CanvasNode[];
+    if (!connected.length) return graphZones[Math.abs(Math.floor(stableJitter(node.id) * 100)) % graphZones.length];
+    const vectors = connected.map((fact) => {
+      const zone = zoneForFact(fact);
+      return {x: Math.cos(zone.angle), y: Math.sin(zone.angle)};
+    });
+    const x = vectors.reduce((sum, value) => sum + value.x, 0);
+    const y = vectors.reduce((sum, value) => sum + value.y, 0);
+    const angle = Math.atan2(y, x);
+    return graphZones.reduce((best, zone) => {
+      const distance = Math.abs(Math.atan2(Math.sin(angle - zone.angle), Math.cos(angle - zone.angle)));
+      const bestDistance = Math.abs(Math.atan2(Math.sin(angle - best.angle), Math.cos(angle - best.angle)));
+      return distance < bestDistance ? zone : best;
+    }, graphZones[0]);
+  };
+  const groupByZone = <T extends {zone: (typeof graphZones)[number]}>(items: T[]) => {
+    const grouped = new Map<string, T[]>();
+    for (const item of items) grouped.set(item.zone.id, [...(grouped.get(item.zone.id) || []), item]);
+    return grouped;
+  };
+  const factCandidates = facts.map((node) => ({node, zone: zoneForFact(node)}));
+  const entityCandidates = entities.map((node) => ({node, zone: zoneForEntity(node)}));
+  const placed: LayoutItem[] = [];
+  const place = (candidates: {node: CanvasNode; zone: (typeof graphZones)[number]}[], layer: "fact" | "entity") => {
+    const groups = groupByZone(candidates);
+    for (const zone of graphZones) {
+      const group = groups.get(zone.id) || [];
+      if (!group.length) continue;
+      const perLane = layer === "fact" ? 3 : 4;
+      const laneCount = Math.ceil(group.length / perLane);
+      const actualPerLane = Math.ceil(group.length / laneCount);
+      group.forEach((candidate, index) => {
+        const lane = Math.floor(index / actualPerLane);
+        const laneIndex = index % actualPerLane;
+        const width = layer === "fact" ? 236 : 190;
+        const height = layer === "fact" ? 154 : 90;
+        const spacing = layer === "fact" ? 0.43 : 0.34;
+        const angle = zone.angle + (laneIndex - (actualPerLane - 1) / 2) * spacing + stableJitter(candidate.node.id) * 0.06;
+        const radius = (layer === "fact" ? 430 : 790) + lane * (layer === "fact" ? 190 : 150);
+        const targetX = centerX + Math.cos(angle) * radius - width / 2;
+        const targetY = centerY + Math.sin(angle) * radius - height / 2;
+        placed.push({node: candidate.node, zone, x: targetX, y: targetY, targetX, targetY, radius, layer});
+      });
+    }
+  };
+  place(factCandidates, "fact");
+  place(entityCandidates, "entity");
+  relaxLayer(placed.filter((item) => item.layer === "fact"), 236, 154, 390);
+  relaxLayer(placed.filter((item) => item.layer === "entity"), 190, 90, 720);
   const positionsById = new Map(placed.map((item) => [item.node.id, item]));
   const positioned: CanvasNode[] = nodes.map((node) => {
     if (node.id === center.id)
-      return {...node, zIndex: 3, position: {x: centerX - 115, y: centerY - 70}, data: {...node.data, center: true}};
+      return {...node, zIndex: 5, position: {x: centerX - 115, y: centerY - 70}, data: {...node.data, center: true, graphLayer: "center"}};
     if (node.data.graphZoneLabel) return node;
     const item = positionsById.get(node.id);
     if (!item) return node;
-    return {...node, zIndex: 2, position: {x: item.x, y: item.y}, data: {...node.data, graphZone: item.zone.id, graphRing: item.ring}};
+    return {...node, zIndex: item.layer === "fact" ? 3 : 2, position: {x: item.x, y: item.y}, data: {...node.data,
+      graphZone: item.zone.id, graphRing: item.layer === "fact" ? 2 : 3, graphLayer: item.layer}};
   });
   const activeZones = [...new Set(placed.map((item) => item.zone.id))];
-  const labelRadius = Math.max(650, ...placed.map((item) => Math.hypot(item.x + cardWidth / 2 - centerX, item.y + cardHeight / 2 - centerY) + 90));
-  const ringGuides: CanvasNode[] = ([245, 405, 565] as const).map((radius) => ({
+  const labelRadius = Math.max(980, ...placed.map((item) => item.radius + 105));
+  const ringGuides: CanvasNode[] = ([430, 790] as const).map((radius) => ({
     id: `graph-ring-${radius}`,
     type: "memory",
     position: {x: centerX - radius, y: centerY - radius},
@@ -334,8 +420,8 @@ function CanvasInner(props: Props) {
             ? {x: node.role === "subject" ? 0 : 690, y: (node.role === "subject" ? subjectRow++ : objectRow++) * 210 + 40}
             : {x: (i % 3) * 330, y: Math.floor(i / 3) * 200},
           selected: node.id === selected,
-          data: memory ? {memory, historical: memory.serverHistorical, highlighted: props.highlights.includes(memory.id), strict, date}
-            : {entity: true, label: entityLabel(node.label), role: roles[node.role || ""], graphRole: node.role},
+            data: memory ? {memory, historical: memory.serverHistorical, highlighted: props.highlights.includes(memory.id), strict, date}
+            : {entity: true, entityKey: node.label, label: entityLabel(node.label), role: roles[node.role || ""], graphRole: node.role},
           ariaLabel: memory ? `${memory.title}，查看记忆与来源` : `${node.label}，图谱实体`,
         };
       });
@@ -476,18 +562,40 @@ function CanvasInner(props: Props) {
       });
   }, [props.focusId, getNode, setCenter, props.reduced]);
   const edges = useMemo<Edge[]>(() => {
-    if (props.online) return mode !== "graph" ? [] : (props.serverGraph?.edges || []).map(e => ({
-      id: e.id, source: e.source, target: e.target, type: "soft", label: e.display_label || predicateLabel(e.predicate),
-      sourceHandle: (nodes.find(n => n.id === e.target)?.position.x || 0) >= (nodes.find(n => n.id === e.source)?.position.x || 0) ? "out-right" : "out-left",
-      targetHandle: (nodes.find(n => n.id === e.target)?.position.x || 0) >= (nodes.find(n => n.id === e.source)?.position.x || 0) ? "in-left" : "in-right",
-      markerEnd: {type: MarkerType.ArrowClosed, color: "#929af4"},
-      animated: !props.reduced && (e.source === selected || e.target === selected),
-      style: {stroke: "#929af4", strokeWidth: 1.5,
-        strokeDasharray: (e.kind === "assertion_reference"
+    if (props.online) {
+      if (mode !== "graph") return [];
+      const byId = new Map(nodes.map((node) => [node.id, node]));
+      const centerId = nodes.find((node) => node.data.graphLayer === "center")?.id;
+      return (props.serverGraph?.edges || []).map(e => {
+        const source = byId.get(e.source);
+        const target = byId.get(e.target);
+        const memoryNode = source?.data.memory ? source : target?.data.memory ? target : undefined;
+        const isCenterEdge = e.source === centerId || e.target === centerId;
+        const isObjectEdge = !!memoryNode && (source?.data.memory ? target?.data.entity : source?.data.entity);
+        const highlighted = (e.assertion_ids || []).some(id => props.highlights.includes(id));
+        const active = highlighted || e.source === selected || e.target === selected;
+        const muted = !active && !isCenterEdge;
+        const toRight = (target?.position.x || 0) >= (source?.position.x || 0);
+        const uncertain = e.kind === "assertion_reference"
           ? ["needs_review", "pending", "conflicting", "correction_pending"].includes(e.memory_status || "") || (strict && e.temporal_status !== "supported")
-          : e.temporal_status !== "supported" || e.condition_status !== "supported") ? "5 6" : undefined},
-      data: {inspect: () => props.onRelation({id: e.id, source: e.source, target: e.target, label: e.predicate, evidence: e.assertion_ids})},
-    }));
+          : e.temporal_status !== "supported" || e.condition_status !== "supported";
+        return {
+          id: e.id, source: e.source, target: e.target, type: "soft",
+          label: active ? (e.display_label || predicateLabel(e.predicate)) : undefined,
+          sourceHandle: toRight ? "out-right" : "out-left",
+          targetHandle: toRight ? "in-left" : "in-right",
+          markerEnd: {type: MarkerType.ArrowClosed, color: active ? "#7883ed" : "#c8d0dc"},
+          animated: !props.reduced && active,
+          style: {
+            stroke: active ? "#7883ed" : isCenterEdge ? "#aab5d2" : "#cbd3df",
+            strokeWidth: active ? 1.9 : isCenterEdge ? 1.35 : 1,
+            strokeDasharray: uncertain ? "5 6" : undefined,
+            opacity: props.highlights.length && !active ? 0.12 : muted ? (isObjectEdge ? 0.22 : 0.32) : 0.94,
+          },
+          data: {inspect: () => props.onRelation({id: e.id, source: e.source, target: e.target, label: e.predicate, evidence: e.assertion_ids})},
+        };
+      });
+    }
     if (mode === "timeline") return [];
     const result: Edge[] = [];
     const relation = (

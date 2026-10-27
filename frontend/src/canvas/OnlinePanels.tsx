@@ -27,6 +27,7 @@ export function EvidenceDetail({item, close}: {item: MemoryItem; close: () => vo
 }
 
 const stages: Record<string, string> = {run: "运行", source: "原文留存", source_checkpoint: "来源检查",
+  interpretation: "理解问题", evidence: "证据校验与汇总", answer: "生成回答",
   extraction: "抽取与校验", assertions: "断言留存", embedding: "语义检索", retrieval: "候选检索",
   relations: "关系分析", preparation: "写入准备", policy: "写入策略", storage: "事务结果",
   state: "状态裁定", graph: "图谱投影", chat: "模型调用", model_attempt: "响应校验", pipeline: "处理链路", query: "查询与证据"};
@@ -67,19 +68,24 @@ export function EventFlow({run, events, connection, onClose, onEvidence, visible
 export function ResultPanel({run, close, onEvidence}: {run: Run; close: () => void; onEvidence: (id: string) => void}) {
   const r = run.result;
   if (!r) return null;
-  const evidence = r.evidence || [], paths = r.result?.paths || [];
+  const detail = r.answer_detail;
+  const evidence = r.evidence_bundle?.evidence.map(e => ({assertion: e.assertion || e.record || {}, source: e.source})) || r.evidence || [];
+  const paths = r.result?.paths || [], query = r.query || run.request.query;
   const resolved = r.decision?.resolution;
-  const answer = r.kind === "state" && resolved?.status === "supported" && resolved.value && run.request.query
+  const legacyAnswer = r.kind === "state" && resolved?.status === "supported" && resolved.value && run.request.query
     ? (run.request.query.mode === "strict_history" ? "该日证据支持：" : "最新已知：") + factTitle({
       subject: run.request.query.subject, predicate: run.request.query.predicate, object: resolved.value,
       condition: run.request.query.condition, modality: "current_fact"}) : r.answer || label(run.status);
   return <aside className="answer-panel glass online-answer" aria-label="查询结果">
     <div className="panel-top"><span className="eyebrow">保存的查询结果 · online-v1</span><button className="icon-button" onClick={close} aria-label="关闭答案"><Icon name="close"/></button></div>
-    <h2>{answer}</h2><p>{label(r.status || run.status)}</p>
-    <p className="muted">本结果获知截止：{run.request.query?.known_as_of}<br/>模式：{run.request.query?.mode} {run.request.query?.valid_on || ""}</p>
+    <h2 style={{whiteSpace: "pre-wrap"}}>{detail?.text || legacyAnswer}</h2><p>{label(detail?.status || r.status || run.status)}</p>
+    {detail && <p className="inline-note">{detail.model_used ? "基于本次证据的模型回答" : detail.mode === "deterministic_fallback" ? "回答模型失败，以下为本地证据回退" : detail.mode === "clarification" ? "请补充说明后重新提问" : "本地证据摘要"}</p>}
+    {detail?.fallback_reason && <p role="alert">{detail.fallback_reason} {detail.error_code || ""}</p>}
+    <p className="muted">本结果获知截止：{query?.known_as_of || run.request.known_as_of}<br/>模式：{query?.mode || "问题解析"} {query?.valid_on || ""}</p>
+    <div className="online-chips">{detail?.citations.map(id => <button key={id} onClick={() => onEvidence(id)}>引用 {id.slice(-6)}</button>)}</div>
     {r.error && <p role="alert">{r.error.category} · {r.error.code}</p>}
-    {r.gaps?.map(gap => <p key={gap} className="inline-note">{gap}</p>)}
-    {evidence.map(e => <section key={e.assertion.assertion_id}><h3>{factTitle(e.assertion)}</h3><button className="text-link" onClick={() => onEvidence(e.assertion.assertion_id)}>在记忆空间查看</button><blockquote>{e.source.source_text}</blockquote><small>{e.source.episode_id}</small></section>)}
+    {(detail?.gaps || r.gaps)?.map(gap => <p key={gap} className="inline-note">{gap}</p>)}
+    {evidence.map(e => <section key={String(e.assertion.assertion_id)}><h3>{factTitle(e.assertion)}</h3><button className="text-link" onClick={() => onEvidence(String(e.assertion.assertion_id))}>在记忆空间查看</button><blockquote>{e.source.source_text}</blockquote><small>{e.source.episode_id}</small></section>)}
     {paths.map((p, i) => <section key={i}><h3>路径 {i + 1} · {label(p.status)}</h3>{p.steps.map((s, j) => {
       const edge = r.graph?.edges.find(e => e.id === s.edge_id);
       return <p key={j}>{edge ? edge.subject + " — " + predicateLabel(edge.predicate) + " → " + edge.object : s.edge_id}{s.reversed && "（逆向遍历）"}</p>;
