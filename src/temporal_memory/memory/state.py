@@ -78,6 +78,16 @@ class StateMemoryManager(RetentionMemoryManager):
         with self.store.read_snapshot():
             return self._evaluate(request)[0]
 
+    def evaluate(self, request):
+        """Evaluate a state request inside the caller's read snapshot.
+
+        Graph and presentation adapters use this public boundary instead of
+        reaching into the private evaluator. The method does not append a
+        decision or mutate storage; callers that need an auditable decision
+        should use :meth:`query_state`.
+        """
+        return self._evaluate(request)
+
     def query_state(self, request, *, decision_id=None):
         """Answer and append its exact input set, evidence, uncertainty and rules."""
         with self.store.transaction():

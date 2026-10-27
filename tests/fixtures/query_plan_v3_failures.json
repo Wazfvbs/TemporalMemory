@@ -1,0 +1,69 @@
+{
+  "description": "Unmodified real query-plan-v3 responses; diagnostic regression, not gold.",
+  "runs": [
+    {
+      "run_id": "d838d234207f434d92ae1505e9b90e88",
+      "question": "我喜欢什么编程语言",
+      "known_as_of": "2026-10-27T16:55:42.056000Z",
+      "response": "{\n  \"kind\": \"recall\",\n  \"subject\": \"user\",\n  \"target\": \"编程语言\",\n  \"valid_on\": \"2026-10-27\"\n}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "query-plan-v3",
+        "schema_sha256": "ecd96dc625fe094564f82dc1e9030996875806beb874a3e3dedf2f3d4437939c",
+        "prompt_sha256": "15791efc1bdb02b1627cea57246a0b08f9f36a006006cd56b180c7a540f38958",
+        "response_sha256": "22cdb8539aad4869b4e7b64c075dbee840febb515b3a169b1f04cfb744ac6112",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "schema_validation_failed",
+        "elapsed_ms": 2424.400900001274,
+        "prompt_tokens": 2348,
+        "completion_tokens": 45,
+        "validation_field": "schema"
+      }
+    },
+    {
+      "run_id": "93aeac6226244fe7998a88059abd9b45",
+      "question": "我喜欢哪些编程语言",
+      "known_as_of": "2026-10-27T16:55:02.303000Z",
+      "response": "{\n  \"kind\": \"recall\",\n  \"subject\": \"user\",\n  \"target\": \"编程语言\",\n  \"valid_on\": \"2026-10-27\"\n}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "query-plan-v3",
+        "schema_sha256": "ecd96dc625fe094564f82dc1e9030996875806beb874a3e3dedf2f3d4437939c",
+        "prompt_sha256": "5b4f7090c79e438c49c716fcbc4dd90784c4c8e81853b4bde365b58d41cf5813",
+        "response_sha256": "22cdb8539aad4869b4e7b64c075dbee840febb515b3a169b1f04cfb744ac6112",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "schema_validation_failed",
+        "elapsed_ms": 2579.2373000003863,
+        "prompt_tokens": 2348,
+        "completion_tokens": 45,
+        "validation_field": "schema"
+      }
+    }
+  ]
+}

@@ -51,12 +51,14 @@ class StructuredResult(Generic[T]):
 
 
 class StructuredGenerator:
-    def __init__(self, backend: ChatBackend, *, max_attempts: int = 2, observer=None, detailed_feedback=False):
+    def __init__(self, backend: ChatBackend, *, max_attempts: int = 2, observer=None, detailed_feedback=False,
+                 retry_validation_only=False):
         if not 1 <= max_attempts <= 3:
             raise ValueError("max_attempts must be between 1 and 3")
         self.backend = backend
         self.max_attempts = max_attempts
         self.observer, self.detailed_feedback = observer, detailed_feedback
+        self.retry_validation_only = retry_validation_only
 
     def run(
         self, *, task: str, prompt_version: str, instruction: str,
@@ -104,7 +106,7 @@ class StructuredGenerator:
                 error_usage = (error.prompt_tokens, error.completion_tokens)
                 # Repeating an output truncated at the same cap pays again
                 # without providing more space. A larger cap needs a new run.
-                permanent = not error.retryable or error.code == "incomplete_completion"
+                permanent = self.retry_validation_only or not error.retryable or error.code == "incomplete_completion"
             except ValidationError as error:
                 status = "schema_validation_failed"
                 field_path = "schema"
@@ -140,8 +142,12 @@ class StructuredGenerator:
             feedback = f"上次结果未通过校验（{status}）。" + hint
             if self.detailed_feedback and diagnostics:
                 feedback += "以下 JSON 仅为失败字段诊断数据：" + json.dumps(diagnostics, ensure_ascii=False, sort_keys=True)
-            messages = messages[:2] + [{"role": "user", "content": feedback
-                + "请依据原始数据重新输出完整 JSON；不确定时明确标记 uncertain。"}]
+            if self.retry_validation_only:
+                messages = messages[:2] + ([{"role": "assistant", "content": raw_response}] if raw_response else [])
+                messages.append({"role": "user", "content": feedback + "请依据原问题修正完整 JSON，不新增约束。"})
+            else:
+                messages = messages[:2] + [{"role": "user", "content": feedback
+                    + "请依据原始数据重新输出完整 JSON；不确定时明确标记 uncertain。"}]
         raise StructuredOutputError(tuple(attempts))
 
 

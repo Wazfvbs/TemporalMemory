@@ -1,17 +1,19 @@
 """One local writer, persistent jobs, isolated session databases."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from datetime import datetime
 
-from temporal_memory.api.contracts import MessageInput, QueryInput, now
+from temporal_memory.api.contracts import MessageInput, QueryInput, QuestionInput, QuerySpec, now
 from temporal_memory.api.instrumentation import EventStore, MeteredBackend, OnlineGenerator, wire
 from temporal_memory.api.ledger import Ledger
 from temporal_memory.api.mock import FixtureChat
-from temporal_memory.api.views import execute_query
 from temporal_memory.contracts import Episode
 from temporal_memory.extraction.pipeline import PipelineError
 from temporal_memory.providers.base import ModelCallError
 from temporal_memory.providers.config import build_backends
 from temporal_memory.providers.state import build_state_pipeline
+from temporal_memory.query.service import QueryService
+from temporal_memory.query.catalog import visible_records, read_policy
 from temporal_memory.storage.state import StateStore
 
 
@@ -44,9 +46,11 @@ class Runtime:
         session = self.ledger.session(sid)
         if session["mode"] == "live" and not self.allow_live and kind == "message":
             raise PermissionError("live_mode_disabled")
-        if kind == "query":
+        if kind == "query" and isinstance(body, QueryInput):
             predicates = set(body.query.predicates) | ({body.query.predicate} if body.query.predicate else set())
-            if not predicates <= set(self.config.predicates):
+            with StateStore(self.path(sid), read_only=True) as store:
+                policy = read_policy(self.config.policy, visible_records(store, sid, body.query.known_as_of))
+            if not predicates <= policy.single_valued_predicates | policy.multi_valued_predicates:
                 raise ValueError("unconfigured_predicate")
             if body.query.kind == "state" and body.query.predicate not in self.config.policy.single_valued_predicates:
                 raise ValueError("state_requires_single_valued_predicate_use_graph_or_memories")
@@ -55,6 +59,28 @@ class Runtime:
             self.worker.submit(self._execute, rid)
         return {"run_id": rid, "created": fresh, "status": self.ledger.run(rid)["status"],
                 "events_url": f"/api/runs/{rid}/events", "result_url": f"/api/runs/{rid}"}
+
+    def query_draft(self, sid, body):
+        """Interpret a question; live parsing is metered and retained in the draft."""
+        session = self.ledger.session(sid)
+        meter = {"chat_calls": 0, "embedding_calls": 0, "real_api_calls": 0, "calls": [],
+                 "cost": None, "currency": None, "cost_reason": "unit_prices_not_configured"}
+        chat = None
+        traces = []
+        if session["mode"] == "live" and self.allow_live:
+            backend, _ = self.backend_factory(self.config)
+            chat = MeteredBackend(backend, lambda *_args: None, meter, "chat", self.call_limit)
+        with StateStore(self.path(sid), read_only=True) as store:
+            # QueryService performs its bounded store reads before invoking a
+            # model.  Do not hold a SQLite read snapshot across the network
+            # call; model interpretation must remain outside database I/O.
+            result = QueryService(self.config.policy, chat=chat, max_attempts=1, relation_descriptions=self.config.predicates,
+                observer=lambda trace, response, diagnostics: traces.append({
+                    "trace": wire(trace), "response": response, "diagnostics": diagnostics})).draft(
+                store, sid, body, model_allowed=chat is not None)
+        result["usage"] = meter
+        result["model_traces"] = traces
+        return result
 
     def _execute(self, rid):
         run = self.ledger.run(rid)
@@ -66,10 +92,53 @@ class Runtime:
             if run["kind"] == "message":
                 result = self._message(run, emit, meter)
             else:
-                body = QueryInput.model_validate(run["request"])
-                emit("query", "running", {"query": wire(body.query)})
+                natural = "query" not in run["request"]
+                body = (QuestionInput if natural else QueryInput).model_validate(run["request"])
+                emit("query", "running", {"question": body.question} if natural else {"query": wire(body.query)})
+                chat = None
+                session = self.ledger.session(run["session_id"])
+                answer_mode = "auto" if natural else body.answer_mode
+                if answer_mode == "auto":
+                    answer_mode = "model" if body.question and session["mode"] == "live" else "deterministic"
+                if answer_mode == "model":
+                    if session["mode"] != "live" or not self.allow_live:
+                        raise ValueError("model_answer_requires_live_session")
+                    backend = self.backend_factory(self.config)
+                    chat = MeteredBackend(backend[0], emit, meter, "chat", self.call_limit)
                 with StateStore(self.path(run["session_id"])) as store:
-                    result = execute_query(store, self.config.policy, run["session_id"], body.query, rid)
+                    service = QueryService(self.config.policy, chat=chat, max_attempts=1, relation_descriptions=self.config.predicates,
+                        observer=lambda trace, response, diagnostics: emit("model_attempt",
+                            "completed" if trace.status == "valid" else "failed",
+                            {"trace": wire(trace), "response": response, "diagnostics": diagnostics}))
+                    if natural:
+                        emit("interpretation", "running", {"question": body.question})
+                        draft = service.draft(store, run["session_id"], body, model_allowed=chat is not None,
+                                              reference_at=datetime.fromisoformat(run["created_at"]).astimezone())
+                        emit("interpretation", "failed" if draft["status"] == "failed" else "completed", draft)
+                        if not draft.get("query"):
+                            status = {"needs_input": "needs_clarification", "unsupported": "unsupported",
+                                      "failed": "failed"}.get(draft["status"], "needs_clarification")
+                            text = (draft.get("clarification") or draft.get("unsupported_reason") or
+                                    ("查询解析执行失败，请查看运行记录后重试。" if status == "failed"
+                                     else "请补充要查询的对象、关系或明确日期。"))
+                            result = {"kind": "query", "status": status, "question": body.question,
+                                "answer": text, "draft": draft, "answer_model_used": False,
+                                "answer_detail": {"protocol": "answer-v1", "status": status,
+                                    "mode": "clarification" if status == "needs_clarification" else "deterministic",
+                                    "text": text, "citations": [], "gaps": draft.get("gaps", []), "model_used": False}}
+                            if status == "failed":
+                                result["error"] = {"category": "model", "code": "query_interpretation_failed"}
+                            emit("answer", "skipped", {"reason": status})
+                            self.ledger.finish(rid, "failed" if status == "failed" else "succeeded",
+                                               {**result, "usage": meter, "protocol": "online-v1"})
+                            return
+                        spec = QuerySpec.model_validate(draft["query"])
+                    else:
+                        spec = body.query
+                    result = service.execute(
+                        store, run["session_id"], spec, rid, question=body.question,
+                        answer_mode=answer_mode, emit=emit)
+                    result["query"] = wire(spec)
                 emit("query", "completed", result)
             self.ledger.finish(rid, "succeeded", {**result, "usage": meter, "protocol": "online-v1"})
         except Exception as error:

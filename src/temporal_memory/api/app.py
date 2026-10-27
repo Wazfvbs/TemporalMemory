@@ -14,12 +14,12 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import AwareDatetime
 
 from temporal_memory.api.contracts import (
-    DraftInput, MessageInput, QueryInput, QuerySpec, SessionInput, SessionView, SessionList, RunAccepted, RunView, now,
+    DraftInput, MessageInput, QueryInput, QuestionInput, QuerySpec, SessionInput, SessionView, SessionList, RunAccepted, RunView, now,
 )
 from temporal_memory.api.ledger import TERMINAL, dump
 from temporal_memory.api.mock import FIXTURES
 from temporal_memory.api.runtime import Runtime
-from temporal_memory.api.views import graph_request, graph_view, memory_view, query_draft
+from temporal_memory.api.views import graph_request, graph_view, memory_view
 from temporal_memory.api.v2 import V2Service, create_v2_router
 from temporal_memory.graph.state import StateGraphService
 from temporal_memory.providers.config import load_settings
@@ -93,7 +93,8 @@ def create_app(*, data_dir="runs/online", config=None, allow_live=False, call_li
     def capabilities():
         return {"protocol": "online-v1", "live_enabled": allow_live, "call_limit_per_run": call_limit,
                 "memory_space_version": "memory-space-v1", "generation_max_tokens": config.generation.max_tokens,
-                "query_parser": "bounded-rules-v1", "state_predicates": sorted(config.policy.single_valued_predicates),
+                "query_parser": "question-intent-v1", "answer_protocol": "answer-v1", "natural_query": True,
+                "state_predicates": sorted(config.policy.single_valued_predicates),
                 "predicates": config.predicates, "graph_max_hops": 2,
                 "evidence_budget": {"facts": 3, "assertions": 3, "source_chars": 8000},
                 "fixtures": [{"id": k, "text": v[0]} for k, v in FIXTURES.items()],
@@ -153,11 +154,14 @@ def create_app(*, data_dir="runs/online", config=None, allow_live=False, call_li
 
     @app.post("/api/sessions/{sid}/query-drafts")
     def draft(sid: str, body: DraftInput):
-        with StateStore(runtime().path(sid), read_only=True) as store:
-            return query_draft(store, config.policy, sid, body)
+        return runtime().query_draft(sid, body)
 
     @app.post("/api/sessions/{sid}/queries", status_code=202, response_model=RunAccepted)
     def query(sid: str, body: QueryInput):
+        return runtime().submit(sid, "query", body)
+
+    @app.post("/api/sessions/{sid}/questions", status_code=202, response_model=RunAccepted)
+    def question(sid: str, body: QuestionInput):
         return runtime().submit(sid, "query", body)
 
     @app.get("/api/sessions/{sid}/graph")

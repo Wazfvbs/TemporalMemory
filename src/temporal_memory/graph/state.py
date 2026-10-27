@@ -90,7 +90,7 @@ class StateGraphService:
             if predicate in self.policy.single_valued_predicates and condition_ok:
                 # The entire projection already holds one SQLite read snapshot;
                 # reuse its evaluator without opening a nested transaction.
-                resolution, _ = manager._evaluate(query.for_slot(subject, predicate, condition))
+                resolution, _ = manager.evaluate(query.for_slot(subject, predicate, condition))
                 resolutions.append(resolution)
                 selected = self._single(query, items, resolution)
             else:
