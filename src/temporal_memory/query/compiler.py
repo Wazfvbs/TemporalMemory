@@ -91,18 +91,28 @@ def local_binding(intent, options):
 
 
 def check_binding(binding, intent, options):
+    selected = binding.relevant_assertion_ids
+    if "candidates" in options:
+        allowed = {c["assertion_id"] for c in options["candidates"]}
+        if selected is None or not set(selected) <= allowed:
+            raise OutputRejected("binding_invalid_evidence_selection")
+        if not set(binding.predicates) <= set(options["predicates"]) or not set(binding.object_types) <= set(options["object_types"]):
+            raise OutputRejected("binding_outside_vocabulary")
+        if not selected:
+            return  # No match is an empty answer, not a malformed user question.
     if binding.clarification:
         return
-    for phrase, selected in ((intent.subject, binding.subject), (intent.target, binding.target)):
+    for phrase, entity in ((intent.subject, binding.subject), (intent.target, binding.target)):
         exact = _exact(phrase, options["entities"]) if phrase else None
-        if exact is not None and selected != exact:
+        if exact is not None and entity != exact:
             raise OutputRejected("binding_changed_entity")
     if (binding.subject not in options["entities"] or
             (binding.target is not None and binding.target not in options["entities"]) or
             not set(binding.predicates) <= set(options["predicates"]) or
             not set(binding.object_types) <= set(options["object_types"])):
         raise OutputRejected("binding_outside_vocabulary")
-    if (bool(intent.target) != bool(binding.target) or bool(intent.category) != bool(binding.object_types)
+    if (bool(intent.target) != bool(binding.target)
+            or (selected is None and bool(intent.category) != bool(binding.object_types))
             or bool(intent.relations) != bool(binding.predicates)
             or (intent.subject is None and binding.subject != "user")):
         raise OutputRejected("binding_changed_intent")
@@ -110,8 +120,11 @@ def check_binding(binding, intent, options):
 
 def compile_query(intent, binding, scope, policy, *, satisfied_conditions=()):
     check_capability(intent)
-    if intent.operation == "association":
-        if intent.category or intent.condition or intent.modalities:
+    semantic_selection = binding.relevant_assertion_ids is not None
+    if binding.relevant_assertion_ids == []:
+        kind = "recall"
+    elif intent.operation == "association":
+        if not semantic_selection and (intent.category or intent.condition or intent.modalities):
             raise QueryClarification("association_filter_not_supported",
                                      "当前关联查询暂不支持类别、模态或指定条件筛选，请明确关联目标。")
         if not binding.target and not binding.predicates:
@@ -120,14 +133,16 @@ def compile_query(intent, binding, scope, policy, *, satisfied_conditions=()):
     else:
         # State selection is a business capability, never a model-selected engine.
         single = (len(binding.predicates) == 1 and binding.predicates[0] in policy.single_valued_predicates)
-        kind = "state" if single and not (binding.target or binding.object_types or intent.modalities) else "recall"
+        filters = (intent.condition or intent.modalities if semantic_selection else binding.object_types or intent.modalities)
+        kind = "state" if single and not (binding.target or filters) else "recall"
     return QuerySpec(kind=kind, subject=binding.subject, target=binding.target,
         predicate=binding.predicates[0] if kind == "state" else None,
         predicates=binding.predicates if kind != "state" else [],
-        object_types=binding.object_types, modalities=list(dict.fromkeys(intent.modalities)),
+        object_types=[] if semantic_selection else binding.object_types,
+        modalities=[] if semantic_selection else list(dict.fromkeys(intent.modalities)),
         mode="strict_history" if scope.valid_on else "latest_known",
         valid_on=scope.valid_on, known_as_of=scope.known_as_of,
         condition=intent.condition if kind == "state" else None,
-        condition_filter=intent.condition if kind == "recall" else None,
+        condition_filter=intent.condition if kind == "recall" and not semantic_selection else None,
         max_hops=intent.path_length.hops if intent.path_length else 2,
         satisfied_conditions=list(satisfied_conditions))

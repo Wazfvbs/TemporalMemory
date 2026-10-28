@@ -46,12 +46,13 @@ def evidence(store, sid, assertion_ids, cutoff):
     return [{"assertion": wire(a), "source": wire(store.get_episode(a.episode_id))} for a in records]
 
 
-def execute_query(store, policy, sid, spec, run_id, *, ranked_ids=()):
+def execute_query(store, policy, sid, spec, run_id, *, ranked_ids=(), relevant_ids=None):
     from temporal_memory.query.catalog import visible_records, read_policy
     policy = read_policy(policy, visible_records(store, sid, spec.known_as_of))
     if spec.kind == "recall":
         from temporal_memory.query.recall import recall
-        return recall(store, policy, sid, spec, graph_request(sid, spec), ranked_ids=ranked_ids)
+        return recall(store, policy, sid, spec, graph_request(sid, spec), ranked_ids=ranked_ids,
+                      relevant_ids=relevant_ids)
     if spec.kind == "state":
         if spec.predicate not in policy.single_valued_predicates:
             # The existing state resolver is deliberately single-valued. Do not coerce a
@@ -71,7 +72,20 @@ def execute_query(store, policy, sid, spec, run_id, *, ranked_ids=()):
         return {"kind": "state", "status": result.status, "answer": text,
                 "decision": wire(decision), "evidence": evidence(store, sid, set(result.assertion_ids) | input_ids, spec.known_as_of),
                 "gaps": list(result.gaps), "answer_model_used": False}
-    snapshot, result = StateGraphService(store, policy).query(graph_request(sid, spec))
+    if relevant_ids is None:
+        snapshot, result = StateGraphService(store, policy).query(graph_request(sid, spec))
+    else:
+        from temporal_memory.reasoning.state_paths import query_paths
+        from temporal_memory.graph.state import validate_snapshot
+        snapshot = validate_snapshot(StateGraphService(store, policy).project(graph_request(sid, spec)))
+        # Eligibility used the full state input. Filter whole qualified edges
+        # for traversal only; retain all dependencies and opposite evidence.
+        selected = set(relevant_ids)
+        snapshot = snapshot.model_copy(update={"edges": tuple(
+            e for e in snapshot.edges if selected.intersection(e.assertion_ids))})
+        # The source projection was validated above. This local subset is a
+        # traversal scope, not an imported/frozen canonical graph snapshot.
+        result = query_paths(snapshot, validate=False)
     ids = {step.edge_id for path in result.paths for step in path.steps}
     return {"kind": "graph", "status": result.status, "answer":
             "找到有证据的关联路径。" if result.status == "evidence_found" else

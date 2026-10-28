@@ -8,7 +8,7 @@ from temporal_memory.graph.state import StateGraphService
 from temporal_memory.query.catalog import object_type
 
 
-def recall(store, policy, sid, spec, graph_query, *, ranked_ids=()):
+def recall(store, policy, sid, spec, graph_query, *, ranked_ids=(), relevant_ids=None):
     snapshot = StateGraphService(store, policy).project(graph_query)
     # Use projection inputs as the canonical snapshot for factual evidence.
     by_id = {i.record.assertion_id: (i.record, i.source) for i in snapshot.inputs}
@@ -75,6 +75,15 @@ def recall(store, policy, sid, spec, graph_query, *, ranked_ids=()):
         statement_groups[key] = group
         groups.append(group)
 
+    # Relevance chooses answer topics, never a subset of a topic's proof.
+    if relevant_ids is not None:
+        selected_ids = set(relevant_ids)
+        def topic(aid):
+            r = by_id[aid][0]
+            return (r.memory.subject, r.memory.predicate, r.memory.object, r.memory.modality,
+                    r.memory.condition, r.condition_scope)
+        selected_topics = {topic(aid) for aid in selected_ids if aid in by_id}
+        groups = [g for g in groups if any(topic(aid) in selected_topics for aid in g["assertion_ids"])]
     # Reorder whole proof groups, never remove contradictory/dependent evidence
     # or restrict the state resolver to just the ranked candidates.
     order = {key: i for i, key in enumerate(ranked_ids)}

@@ -13,7 +13,9 @@ from temporal_memory.contracts.layered import LayeredAssertionRecord
 from temporal_memory.extraction.structured import StructuredOutputError
 from temporal_memory.providers.base import ChatReply, ModelCallError
 from temporal_memory.providers.config import load_settings
-from temporal_memory.query.contracts import EvidenceBundle
+from temporal_memory.query.contracts import EvidenceBundle, QueryIntent, QueryBinding, AnswerOutput
+from temporal_memory.core.vocabulary import canonical_relation
+from pydantic import ValidationError
 from temporal_memory.query.service import QueryService
 from temporal_memory.storage.state import StateStore
 from test_online_api import complete, session
@@ -43,6 +45,19 @@ def add(store, sid, key, value, *, predicate="likes", modality="preference", ent
     return record
 
 
+def fixture_response(value, schema, payload):
+    """Complete deliberately constructed fixtures; saved raw strings stay raw."""
+    model = {'QueryIntent': QueryIntent, 'QueryBinding': QueryBinding, 'AnswerOutput': AnswerOutput}[schema['title']]
+    if model is QueryBinding and 'relevant_assertion_ids' not in value:
+        value = {**value, 'relevant_assertion_ids': [c['assertion_id'] for c in payload['options'].get('candidates', [])
+                 if not value.get('predicates') or c['predicate'] in value['predicates']]}
+    try:
+        value = model.model_validate_json(json.dumps(value)).model_dump(mode='json')
+    except ValidationError:
+        pass
+    return json.dumps(value, ensure_ascii=False)
+
+
 class Model:
     info = ModelInfo(provider="fixture", model_id="natural-query-fixture", is_mock=True)
     settings = GenerationSettings()
@@ -57,7 +72,19 @@ class Model:
         payload = json.loads(messages[1]["content"])
         self.calls.append(payload)
         if schema["title"] == "QueryIntent":
-            return ChatReply(json.dumps(self.plan), prompt_tokens=5, completion_tokens=8)
+            return ChatReply(fixture_response(self.plan, schema, payload), prompt_tokens=5, completion_tokens=8)
+        if schema['title'] == 'QueryBinding':
+            i, options = payload['intent'], payload['options']
+            meanings = {canonical_relation(t['meaning']) for t in i['relations']}
+            predicates = [p for p in options['predicates'] if not meanings or canonical_relation(p) in meanings]
+            types = [i['category']['meaning']] if i['category'] and i['category']['meaning'] in options['object_types'] else []
+            relevant = [c['assertion_id'] for c in options['candidates'] if c['predicate'] in predicates
+                        and (not types or c['object_type'] in types)
+                        and (not i['condition'] or c['condition'] == i['condition'])
+                        and (i['operation'] == 'association' or c['subject'] == (i['subject'] or 'user'))]
+            return ChatReply(fixture_response({'subject': i['subject'] or 'user', 'target': i['target'],
+                'predicates': predicates if i['relations'] else [], 'object_types': types,
+                'relevant_assertion_ids': relevant}, schema, payload))
         if isinstance(self.answer, Exception):
             raise self.answer
         bundle = payload["evidence"]
@@ -68,7 +95,7 @@ class Model:
         answer = self.answer or {"status": status, "text": "根据记忆：" + "、".join(values) if values
                     else "当前没有找到相关记忆。", "citations": bundle["assertion_ids"],
                     "gaps": bundle["gaps"] or (["证据尚不完整"] if status == "partial" else [])}
-        return ChatReply(json.dumps(answer, ensure_ascii=False), prompt_tokens=11, completion_tokens=9)
+        return ChatReply(fixture_response(answer, schema, payload), prompt_tokens=11, completion_tokens=9)
 
 
 def test_live_question_runs_parser_recall_answer_once_and_resumes(tmp_path):
@@ -91,17 +118,17 @@ def test_live_question_runs_parser_recall_answer_once_and_resumes(tmp_path):
         assert result["answer"] == result["answer_detail"]["text"] == "根据记忆：Go、Python"
         assert result["answer_model_used"] is True
         assert set(result["answer_detail"]["citations"]) == {"a_python", "a_go"}
-        assert result["usage"]["chat_calls"] == 2
+        assert result["usage"]["chat_calls"] == 3
         assert result["usage"]["real_api_calls"] == 0
-        assert len(model.calls) == 2
-        assert "苹果" not in json.dumps(model.calls[1], ensure_ascii=False)
+        assert len(model.calls) == 3
+        assert "苹果" not in json.dumps(model.calls[-1], ensure_ascii=False)
         stages = [(e["stage"], e["status"]) for e in run["events"]]
         assert stages.index(("evidence", "completed")) < stages.index(("answer", "running"))
         assert stages.index(("answer", "running")) < stages.index(("answer", "completed"))
-        assert len([e for e in run["events"] if e["stage"] == "model_attempt" and e["artifact"]["response"]]) == 2
+        assert len([e for e in run["events"] if e["stage"] == "model_attempt" and e["artifact"]["response"]]) == 3
         assert client.post(path, json=body).json()["run_id"] == rid
         assert "event: end" in client.get(f"/api/runs/{rid}/events", headers={"Last-Event-ID": "2"}).text
-        assert len(model.calls) == 2
+        assert len(model.calls) == 3
 
 
 @pytest.mark.parametrize("plan,question", [
@@ -126,7 +153,7 @@ def test_all_query_routes_reach_answer_model_even_without_evidence(tmp_path, pla
         assert run["result"]["answer_detail"]["citations"] == []
         if plan.get("fact_time"):
             assert run["result"]["query"]["valid_on"] == "2025-01-01"
-        assert len(model.calls) == 2
+        assert len(model.calls) == (3 if plan['operation'] == 'association' else 2)
 
 
 def test_open_relation_and_nonfactual_recall_keep_modality_and_conditions():
@@ -244,9 +271,9 @@ def test_two_hop_answer_includes_intermediate_evidence_and_no_transaction_during
         bundle = model.calls[-1]["evidence"]
         assert set(bundle["assertion_ids"]) == {"a_member", "a_uses"}
         assert len(bundle["paths"][0]["steps"]) == 2
-        assert bundle["budget"]["fact_count"] == 2
-        assert bundle["temporal_qualification"] == "relaxed_unknown"
-        assert bundle["engine_status"] == "uncertain_evidence"
+        assert result["evidence_bundle"]["budget"]["fact_count"] == 2
+        assert result["evidence_bundle"]["temporal_qualification"] == "relaxed_unknown"
+        assert result["evidence_bundle"]["engine_status"] == "uncertain_evidence"
         assert bundle["status"] == "evidence_found"
 
 

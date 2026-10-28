@@ -106,7 +106,8 @@ def test_model_answer_is_limited_to_bundle_citations():
     cutoff = datetime.now(timezone.utc)
     spec = QuerySpec(kind="graph", known_as_of=cutoff)
     bundle = EvidenceBundle(kind="graph", status="evidence_found", known_as_of=cutoff,
-                            assertion_ids=("a1",), evidence=({"record": {"assertion_id": "a1"}},))
+                            assertion_ids=("a1",), evidence=({"record": {"assertion_id": "a1"},
+                                "source": {"source_text": "Python"}},))
     answer = QueryService(None, chat=AnswerFixture(), max_attempts=1)._model_answer("what?", spec, bundle)
     assert answer["model_used"] is True
     assert answer["citations"] == ["a1"]

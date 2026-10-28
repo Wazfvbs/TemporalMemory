@@ -7,9 +7,28 @@ itself; the local query engines remain the authority for evidence and time.
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
-from typing import Any, Literal
+from typing import Any, Literal, get_args
+from copy import copy
+from functools import lru_cache
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, create_model, model_validator
+from pydantic_core import PydanticUndefined
+
+
+@lru_cache
+def complete_output(model, nonnull_fields=()):
+    """Model responses must explicitly supply even null/empty fields.
+
+    Local DTO defaults remain convenient for structured callers and old records.
+    """
+    fields = {}
+    for name, field in model.model_fields.items():
+        required = copy(field)
+        required.default, required.default_factory = PydanticUndefined, None
+        if name in nonnull_fields:
+            required.annotation = next(t for t in get_args(field.annotation) if t is not type(None))
+        fields[name] = (required.annotation, required)
+    return create_model(model.__name__, __base__=model, **fields)
 
 
 class QueryTerm(BaseModel):
@@ -55,6 +74,8 @@ class QueryBinding(BaseModel):
     predicates: list[str] = Field(default_factory=list, max_length=30)
     object_types: list[str] = Field(default_factory=list, max_length=10)
     clarification: str | None = None
+    relevant_assertion_ids: list[str] | None = Field(default=None, max_length=30,
+        description="Relevant candidate IDs; [] means no relevant memory, null only for local alias binding")
 
 
 class QuerySpec(BaseModel):

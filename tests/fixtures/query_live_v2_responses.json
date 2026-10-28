@@ -1,0 +1,453 @@
+{
+  "description": "Unmodified live diagnostic responses, before required model fields and evidence selection",
+  "responses": [
+    {
+      "question_id": "Q1",
+      "run_id": "2f3b3e28a54749ce8dac4bd3a56cbe98",
+      "question": "我喜欢哪些编程语言？",
+      "response": "{\n  \"operation\": \"recall\",\n  \"relations\": [\n    {\n      \"meaning\": \"likes\",\n      \"text\": \"喜欢\"\n    }\n  ],\n  \"target\": \"编程语言\"\n}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v2",
+        "schema_sha256": "6ba3d5ac128906091641ef92a6d29638449f728e919cc0fd17043a7f167d6381",
+        "prompt_sha256": "e27627406e02fd31f76296d194bdf98a669ff448ffe3afdea4e12dad837eb05c",
+        "response_sha256": "0ad77bd111e6f6b4658301aa45964e3592f903a55accc7b0da90e2f7f8e21111",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 2159.3941999999515,
+        "prompt_tokens": 1043,
+        "completion_tokens": 50,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q1",
+      "run_id": "2f3b3e28a54749ce8dac4bd3a56cbe98",
+      "question": "我喜欢哪些编程语言？",
+      "response": "{\n  \"subject\": \"user\",\n  \"target\": \"编程语言\"\n}",
+      "trace": {
+        "task": "query_binding",
+        "prompt_version": "query-binding-v1",
+        "schema_sha256": "a8ec0933315f0a0a1549f27550435f6f4c8caad9363ce18e784248f546c2775f",
+        "prompt_sha256": "bc671b3fd544d085131c3e1b267185dece88e7f121b19d31f0dbc159db7b9806",
+        "response_sha256": "ca5ec1f58af0a632772bb36d1de67b75ea7cb3b1cfde77e6ac35c795ef83c3d6",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "binding_changed_intent",
+        "elapsed_ms": 1268.2604999972682,
+        "prompt_tokens": 803,
+        "completion_tokens": 19,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q2",
+      "run_id": "a6b09e847db5440ab596313557f2e97a",
+      "question": "我平时用什么记录研究笔记和项目日志？",
+      "response": "{\n  \"operation\": \"recall\",\n  \"subject\": null,\n  \"target\": null\n}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v2",
+        "schema_sha256": "6ba3d5ac128906091641ef92a6d29638449f728e919cc0fd17043a7f167d6381",
+        "prompt_sha256": "4dce4dfb6e9cec302206d19d7009c629bd92726e3fa724ce3b46d04184b777a4",
+        "response_sha256": "a0c683bd8825433bd0457e1e5b38997470b7621f0643762389cf7f69944e4ed0",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 1098.9371000032406,
+        "prompt_tokens": 1048,
+        "completion_tokens": 24,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q2",
+      "run_id": "a6b09e847db5440ab596313557f2e97a",
+      "question": "我平时用什么记录研究笔记和项目日志？",
+      "response": "{\n  \"citations\": [\n    \"seed_v2_assertion_07\"\n  ],\n  \"gaps\": [\n    \"answer_evidence_budget_exceeded\"\n  ],\n  \"status\": \"partial\",\n  \"text\": \"根据现有证据，用户用Obsidian记录研究笔记和项目日志。但证据预算已超出限制，可能无法提供完整的回答。\"\n}",
+      "trace": {
+        "task": "query_answer",
+        "prompt_version": "answer-v2",
+        "schema_sha256": "b0b3ca5813263944eb308bd01b20fd1f3457b0cb5f7c0bfaa0039fa22e720678",
+        "prompt_sha256": "69abd05dda27e33f48ad9eb413a23759c48a03329078ec2003ffb4e16687d38f",
+        "response_sha256": "d94cb20159aa9d5dc7bbad2b2c2ad4937c49b919eae9ca97d4df7ffe4185c4ed",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 3731.0876000010467,
+        "prompt_tokens": 3198,
+        "completion_tokens": 87,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q3",
+      "run_id": "a0742fc44d5c4b07961352de794fef93",
+      "question": "星河-01用哪些语言开发？",
+      "response": "{\n  \"operation\": \"recall\",\n  \"subject\": \"星河-01\",\n  \"target\": null\n}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v2",
+        "schema_sha256": "6ba3d5ac128906091641ef92a6d29638449f728e919cc0fd17043a7f167d6381",
+        "prompt_sha256": "046a222c6ec58fbecb8c65beedff6e049a4302d566f56b63048990eca79ccd80",
+        "response_sha256": "9eb6396416b88d94a111a2f47501ca7b94e5006e929dd0a1980c8b56f0163ebf",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 1988.3389999995416,
+        "prompt_tokens": 1048,
+        "completion_tokens": 28,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q3",
+      "run_id": "a0742fc44d5c4b07961352de794fef93",
+      "question": "星河-01用哪些语言开发？",
+      "response": "{\n  \"status\": \"partial\",\n  \"text\": \"根据现有证据，星河-01被记录为使用Go开发后端服务，以及使用Python编写数据处理脚本。然而，证据的资格状态显示，这些事实的当前有效性在时间上未被证明（temporal_status: unknown），且没有证据覆盖所请求的特定日期。因此，虽然记录了这两种语言的使用，但无法确认它们在当前时刻是否仍然有效。此外，关于项目截止日期的信息（2026-09-10）与当前查询时间（2026-10-28）存在时间上的冲突，进一步增加了状态的不确定性。已知部分为Go和Python的使用记录，缺失部分为这些语言在当前时刻的持续有效性确认。[seed_v2_assertion_14, seed_v2_assertion_15, seed_v2_assertion_20]\"}",
+      "trace": {
+        "task": "query_answer",
+        "prompt_version": "answer-v2",
+        "schema_sha256": "b0b3ca5813263944eb308bd01b20fd1f3457b0cb5f7c0bfaa0039fa22e720678",
+        "prompt_sha256": "a805800221b6dabdf3615eab03fb4628d9a4ee1a996982af512d2eb010c67d14",
+        "response_sha256": "88cf70ca973b22cf890dd8675e12d90081c21e160e45736b45659fa8e0c5ddd3",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "answer_requires_citations",
+        "elapsed_ms": 5344.204199998785,
+        "prompt_tokens": 3271,
+        "completion_tokens": 189,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q4",
+      "run_id": "b3dc80f1c63643a6979e7c49e37dd8ea",
+      "question": "如果周末有时间，我计划学习什么？",
+      "response": "{\n  \"operation\": \"recall\",\n  \"subject\": null,\n  \"target\": null\n}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v2",
+        "schema_sha256": "6ba3d5ac128906091641ef92a6d29638449f728e919cc0fd17043a7f167d6381",
+        "prompt_sha256": "d839b81527de14eef4115f09fa3292a013b1e531ec2794fec0d0829af5c3408d",
+        "response_sha256": "a0c683bd8825433bd0457e1e5b38997470b7621f0643762389cf7f69944e4ed0",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 1093.4042999979283,
+        "prompt_tokens": 1048,
+        "completion_tokens": 24,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q4",
+      "run_id": "b3dc80f1c63643a6979e7c49e37dd8ea",
+      "question": "如果周末有时间，我计划学习什么？",
+      "response": "{\n  \"citations\": [\n    \"seed_v2_assertion_18\"\n  ],\n  \"gaps\": [\n    \"answer_evidence_budget_exceeded\"\n  ],\n  \"status\": \"partial\",\n  \"text\": \"根据记录，如果周末有时间，用户计划学习Rust异步编程训练。但证据包显示不完整，可能还有其他计划未被包含。\"\n}",
+      "trace": {
+        "task": "query_answer",
+        "prompt_version": "answer-v2",
+        "schema_sha256": "b0b3ca5813263944eb308bd01b20fd1f3457b0cb5f7c0bfaa0039fa22e720678",
+        "prompt_sha256": "ac173909049c1b166e94f0f903e42ef2437e6e361079dc9c524f6013a892d1d7",
+        "response_sha256": "484298fcbe1f66a8446c210935be6e45589d8acdae79897872cc20a0bb21f54a",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 2668.375200002629,
+        "prompt_tokens": 3240,
+        "completion_tokens": 88,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q5",
+      "run_id": "40162dca72ef4c41992c688c30554aac",
+      "question": "我现在主要住在哪里？",
+      "response": "{\"operation\": \"recall\", \"subject\": null, \"target\": null}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v2",
+        "schema_sha256": "6ba3d5ac128906091641ef92a6d29638449f728e919cc0fd17043a7f167d6381",
+        "prompt_sha256": "29157d87dac18b28b52b48a3d780e20e3d25bf7f3ef0d5a8f9c4e49adf6f7946",
+        "response_sha256": "ebc52c1bc824c60ed1d8e13a30e13ec60fac6f4c82e530b2a81675084b970a9b",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 1043.652700001985,
+        "prompt_tokens": 1044,
+        "completion_tokens": 16,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q6",
+      "run_id": "0c2159bf2c5543e9b1cc7130a5bee3c7",
+      "question": "我参与的项目和 Go 有什么联系？",
+      "response": "{\n  \"operation\": \"association\",\n  \"subject\": \"我\",\n  \"target\": \"Go\"\n}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v2",
+        "schema_sha256": "6ba3d5ac128906091641ef92a6d29638449f728e919cc0fd17043a7f167d6381",
+        "prompt_sha256": "fb97e1d2e50f259317a1f74d9cc1a73a2d0d833aed4c796781a41e00de1e2f25",
+        "response_sha256": "4af441a128ebf3f7e1037f6997d9df501fc1d8b788a24c086090c5026badeccd",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 1117.659300001833,
+        "prompt_tokens": 1048,
+        "completion_tokens": 27,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q6",
+      "run_id": "0c2159bf2c5543e9b1cc7130a5bee3c7",
+      "question": "我参与的项目和 Go 有什么联系？",
+      "response": "{\"subject\": \"user\", \"target\": \"Go\"}",
+      "trace": {
+        "task": "query_binding",
+        "prompt_version": "query-binding-v1",
+        "schema_sha256": "a8ec0933315f0a0a1549f27550435f6f4c8caad9363ce18e784248f546c2775f",
+        "prompt_sha256": "4a9f644117176b9fafbbd66385ad136965762a6544f09c30f15d7ee1d45693af",
+        "response_sha256": "09c0e51b1db4ecbacd756308890dbb37256165c8b6c524174964a8d83180e72d",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 945.0448999996297,
+        "prompt_tokens": 804,
+        "completion_tokens": 12,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q6",
+      "run_id": "0c2159bf2c5543e9b1cc7130a5bee3c7",
+      "question": "我参与的项目和 Go 有什么联系？",
+      "response": "{\n  \"status\": \"partial\",\n  \"text\": \"根据现有证据，用户参与了项目“星河-01”（assertion_id: seed_v2_assertion_12），且该项目使用Go语言开发后端服务（assertion_id: seed_v2_assertion_14）。因此，用户参与的项目“星河-01”与Go语言的联系在于该项目使用Go进行开发。然而，证据中的时间界限未经验证（temporal_bounds_unverified），且路径状态标记为“uncertain”，表明虽然存在事实关联，但无法在时间上严格证明这些事实同时有效或覆盖特定查询日（no_evidence_covers_requested_day）。此外，用户个人喜欢Go（assertion_id: seed_v2_assertion_10），但这属于用户个人偏好，与项目技术栈的关联是间接的。由于时间状态的不确定性，无法完全确认这种联系在特定时间点的持续有效性。已知部分为用户参与星河-01且该项目使用Go；缺失部分为确证这些事实在同一时间窗口内同时成立的历史连续性证据。\"\n}",
+      "trace": {
+        "task": "query_answer",
+        "prompt_version": "answer-v2",
+        "schema_sha256": "b0b3ca5813263944eb308bd01b20fd1f3457b0cb5f7c0bfaa0039fa22e720678",
+        "prompt_sha256": "1dd59daeada9330b4dcf76bc467ca06f8b70bd88904b9074e87f430bdaf39529",
+        "response_sha256": "42ec0ff49f156b669c1a8bf3acfc08ba9f8cea4c361fdec8b80c6ab8bcd609d9",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "answer_requires_citations",
+        "elapsed_ms": 6504.635699999199,
+        "prompt_tokens": 4667,
+        "completion_tokens": 229,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q7",
+      "run_id": "71948a78cbcb46f7829d9e5ed0d947e6",
+      "question": "我喜欢什么语言模型？",
+      "response": "{\n  \"operation\": \"recall\",\n  \"relations\": [\n    {\n      \"meaning\": \"likes\",\n      \"text\": \"喜欢\"\n    }\n  ],\n  \"target\": \"语言模型\"\n}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v2",
+        "schema_sha256": "6ba3d5ac128906091641ef92a6d29638449f728e919cc0fd17043a7f167d6381",
+        "prompt_sha256": "55080ebdaa9cb2b1bb2d61f3ab23df85666bd215361a1bd2632f3d6dc2431ffb",
+        "response_sha256": "1bd226797f0fb6276de07167b8721cb683d7e7b7beb944c7c72ff0e6c86191e7",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 1782.1923999981664,
+        "prompt_tokens": 1044,
+        "completion_tokens": 51,
+        "validation_field": null
+      }
+    },
+    {
+      "question_id": "Q7",
+      "run_id": "71948a78cbcb46f7829d9e5ed0d947e6",
+      "question": "我喜欢什么语言模型？",
+      "response": "{\n  \"subject\": \"user\",\n  \"target\": \"语言模型\"\n}",
+      "trace": {
+        "task": "query_binding",
+        "prompt_version": "query-binding-v1",
+        "schema_sha256": "a8ec0933315f0a0a1549f27550435f6f4c8caad9363ce18e784248f546c2775f",
+        "prompt_sha256": "a48042a88223b886a36107ccbf5f56b6c83fbdb66950443c5cf6cc8e53ccd291",
+        "response_sha256": "f8992955b37a80f0aa7a81e14792e0976d34d755c85883d302529b2e21264797",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "binding_outside_vocabulary",
+        "elapsed_ms": 1031.7070999990392,
+        "prompt_tokens": 804,
+        "completion_tokens": 20,
+        "validation_field": null
+      }
+    }
+  ]
+}

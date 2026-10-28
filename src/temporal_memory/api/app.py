@@ -93,7 +93,7 @@ def create_app(*, data_dir="runs/online", config=None, allow_live=False, call_li
     def capabilities():
         return {"protocol": "online-v1", "live_enabled": allow_live, "call_limit_per_run": call_limit,
                 "memory_space_version": "memory-space-v1", "generation_max_tokens": config.generation.max_tokens,
-                "query_parser": "question-intent-v1", "answer_protocol": "answer-v1", "natural_query": True,
+                "query_parser": "question-intent-v3.1", "answer_protocol": "answer-v1", "natural_query": True,
                 "state_predicates": sorted(config.policy.single_valued_predicates),
                 "predicates": config.predicates, "graph_max_hops": 2,
                 "evidence_budget": {"facts": 3, "assertions": 3, "source_chars": 8000},

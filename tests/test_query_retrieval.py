@@ -13,7 +13,7 @@ from temporal_memory.query.contracts import QueryIntent, QuerySpec
 from temporal_memory.query.service import QueryService
 from temporal_memory.retrieval.query import QueryCandidateRetriever
 from temporal_memory.storage.state import StateStore
-from test_natural_query import Model, POLICY, add
+from test_natural_query import Model, POLICY, add, fixture_response
 from test_online_api import complete, session
 
 
@@ -123,8 +123,8 @@ class SemanticModel(Model):
     def generate(self, messages, schema):
         if schema['title'] == 'QueryBinding':
             self.calls.append(json.loads(messages[1]['content']))
-            return ChatReply(json.dumps({'subject': 'user', 'predicates': ['likes', 'enjoys'],
-                                         'object_types': ['programming_language']}))
+            return ChatReply(fixture_response({'subject': 'user', 'predicates': ['likes', 'enjoys'],
+                                         'object_types': ['programming_language']}, schema, self.calls[-1]))
         return super().generate(messages, schema)
 
 

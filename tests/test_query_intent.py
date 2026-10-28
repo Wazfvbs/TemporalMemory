@@ -16,7 +16,7 @@ from temporal_memory.query.compiler import (QueryClarification, QueryScope, chec
 from temporal_memory.query.contracts import QueryBinding, QueryIntent, QuerySpec
 from temporal_memory.query.service import QueryService
 from temporal_memory.storage.state import StateStore
-from test_natural_query import Model, POLICY, add
+from test_natural_query import Model, POLICY, add, fixture_response
 
 
 def intent(relation="喜欢", meaning="likes", **fields):
@@ -36,12 +36,17 @@ class Replies(Model):
         self.messages = []
 
     def generate(self, messages, schema):
+        try:
+            value = next(self.replies)
+        except StopIteration:
+            if schema['title'] == 'QueryBinding':
+                return super().generate(messages, schema)
+            raise
         self.calls.append(json.loads(messages[1]["content"]))
         self.messages.append(messages)
-        value = next(self.replies)
         if isinstance(value, Exception):
             raise value
-        return ChatReply(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))
+        return ChatReply(value if isinstance(value, str) else fixture_response(value, schema, self.calls[-1]))
 
 
 @pytest.mark.parametrize("index", [0, 1])
@@ -61,10 +66,11 @@ def test_real_invalid_plan_is_preserved_and_corrected_once(index):
             store, 'u', DraftInput(question=saved['question']), model_allowed=True)
     assert draft['query']['valid_on'] is None
     assert draft['query']['target'] is None
-    assert draft['query']['object_types'] == ['programming_language']
-    assert draft['model_calls'] == 2
+    assert draft['binding']['object_types'] == ['programming_language']
+    assert draft['retrieval']['relevant_assertion_ids'] == ['a_py']
+    assert draft['model_calls'] == 3
     assert traces[0][1] == raw
-    assert [a['status'] for a in draft['attempts']] == ['schema_validation_failed', 'valid']
+    assert [a['status'] for a in draft['attempts']] == ['schema_validation_failed', 'valid', 'valid']
     assert model.messages[1][2] == {'role': 'assistant', 'content': raw}
 
 
@@ -75,7 +81,7 @@ def test_interpreter_sees_only_question_even_with_polluted_memory():
         model = Model()
         draft = QueryService(POLICY, chat=model).draft(store, 'u', DraftInput(
             question='我喜欢哪些编程语言'), model_allowed=True)
-        assert model.calls == [{'question': '我喜欢哪些编程语言'}]
+        assert model.calls[0] == {'question': '我喜欢哪些编程语言'}
         assert draft['query']['target'] is None
         assert set(draft['query']['predicates']) == {'likes', 'likes_language'}
 
@@ -192,7 +198,7 @@ def test_conditional_plan_filters_statement_without_claiming_condition_fulfilled
         draft = service.draft(store, 'u', DraftInput(question='晴天我周末有什么计划'), model_allowed=True)
         spec = QuerySpec.model_validate(draft['query'])
         assert spec.satisfied_conditions == []
-        result = service.execute(store, 'u', spec, 'q')
+        result = service.execute(store, 'u', spec, 'q', retrieval=draft['retrieval'])
         assert result['evidence_bundle']['assertion_ids'] == ['a_sun']
         assert result['evidence_bundle']['qualifications'][0]['condition'] == '晴天'
 
