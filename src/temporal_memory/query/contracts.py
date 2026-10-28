@@ -19,6 +19,13 @@ class QueryTerm(BaseModel):
     meaning: str = Field(min_length=1, description="Short normalized semantic name, not a database ID")
 
 
+class QueryPathLength(BaseModel):
+    """An explicit path-length request, not the model's complexity estimate."""
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    text: str = Field(min_length=1, description="Exact path-length phrase from the question")
+    hops: int = Field(ge=1, description="Number of edges explicitly requested by the user")
+
+
 class QueryIntent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
     operation: Literal["recall", "association"]
@@ -31,7 +38,13 @@ class QueryIntent(BaseModel):
     condition: str | None = Field(default=None, description="Exact condition phrase; does not assert it is satisfied")
     modalities: list[Literal["current_fact", "historical_fact", "preference", "future_plan", "hypothesis"]] = Field(default_factory=list)
     clarification: str | None = None
-    unsupported_reason: str | None = None
+    path_length: QueryPathLength | None = None
+
+    @model_validator(mode="after")
+    def path_is_an_association_constraint(self):
+        if self.path_length is not None and self.operation != "association":
+            raise ValueError("path_length requires an association query")
+        return self
 
 
 class QueryBinding(BaseModel):

@@ -12,7 +12,7 @@ from temporal_memory.api.instrumentation import wire
 from temporal_memory.extraction.structured import StructuredGenerator, StructuredOutputError, OutputRejected
 from temporal_memory.providers.base import ChatBackend
 from temporal_memory.query.contracts import AnswerOutput, EvidenceBundle, QueryIntent, QueryBinding, QuerySpec
-from temporal_memory.query.compiler import (QueryClarification, check_quotes, resolve_scope, local_binding,
+from temporal_memory.query.compiler import (QueryClarification, QueryUnsupported, check_capability, check_quotes, resolve_scope, local_binding,
                                             check_binding, compile_query)
 from temporal_memory.query.eligibility import qualify_result
 from temporal_memory.query.runtime import execute_query, query_draft
@@ -48,15 +48,15 @@ class QueryService:
 
         reference_at = reference_at or datetime.now().astimezone()
         attempts = ()
-        result = {"protocol": "query-intent-v1", "parser": "question-intent-v1",
+        result = {"protocol": "query-intent-v2", "parser": "question-intent-v2",
                   "question": body.question, "reference_at": reference_at.isoformat(), "query": None}
         try:
             intent, attempts = self._interpret_model(body.question)
             result["intent"] = intent.model_dump(mode="json")
-            if intent.clarification or intent.unsupported_reason:
-                result.update(status="unsupported" if intent.unsupported_reason else "needs_input",
-                              clarification=intent.clarification, unsupported_reason=intent.unsupported_reason,
-                              gaps=["unsupported_question" if intent.unsupported_reason else "needs_clarification"])
+            check_capability(intent)
+            if intent.clarification:
+                result.update(status="needs_input", clarification=intent.clarification,
+                              gaps=["needs_clarification"])
             else:
                 scope = resolve_scope(intent, known_as_of=body.known_as_of, reference_at=reference_at,
                                       valid_on=getattr(body, "valid_on", None))
@@ -96,6 +96,8 @@ class QueryService:
                 result.update(status="needs_confirmation", query=spec.model_dump(mode="json"),
                               binding=binding.model_dump(mode="json"), binding_method=method,
                               gaps=[], auto_execute=True)
+        except QueryUnsupported as error:
+            result.update(status="unsupported", unsupported_reason=str(error), gaps=[error.code])
         except QueryClarification as error:
             result.update(status="needs_input", clarification=str(error), gaps=[error.code])
         except StructuredOutputError as error:
@@ -121,18 +123,18 @@ class QueryService:
     def _interpret_model(self, question):
         generator = StructuredGenerator(self.chat, max_attempts=2, detailed_feedback=True,
                                         observer=self.observer, retry_validation_only=True)
-        result = generator.run(task="query_interpretation", prompt_version="question-intent-v1",
+        result = generator.run(task="query_interpretation", prompt_version="question-intent-v2",
             instruction=(
-                "理解用户的记忆问题，只提取问题含义，不回答，不生成数据库参数。"
-                "subject/target 是问题中具体命名的对象原文；第一人称或本人的记忆 subject=null。"
-                "relations 用 text 保留原问题的关系短语，用 meaning 表达简短通用语义名称。"
-                "category 是所求对象的类别，与具体 target 分开；meaning 用通用英文类别名。"
-                "列举或询问属性用 recall；询问实体间关联或经过中间对象的关系用 association。"
-                "fact_time 仅摘录问题要求事实成立的时间，knowledge_time 仅摘录限制当时获知信息的时间。"
-                "未提及时间则为 null，不提供当前日期，不推算日期。condition 仅摘录条件，不证明条件成立。"
-                "只有明确限定事实、计划、假设或偏好时才设置 modalities。"
-                "所有 text、主体、目标、时间与条件必须逐字来自问题，不能增添限制。"
-                "存在实质歧义用 clarification；无法用一次直接召回或最多两跳表达的任务用 unsupported_reason。"),
+                "帮助用户从自己的记忆中查找信息。请理解日常说法，提取有用的检索线索，不回答问题。"
+                "不知道数据库里有什么也可以提取；不要判断系统是否支持、答案是否存在或需要几跳。"
+                "普通属性、偏好、愿望、计划和概括性回忆用 recall；询问对象之间的联系用 association。"
+                "例如‘我平时爱玩点什么’可提取‘爱玩’这一关系；‘和晨光项目有关的人’可查找人物类别及项目关联。"
+                "relations.text 保留关系原文，meaning 用自然的通用英文语义名称，不需要猜数据库字段。"
+                "category 表达想找的类别，target 表达具体对象，不能混淆。自己的信息 subject=null，具名主体保留原文。"
+                "text、具名主体、对象、时间与条件从原问题摘录；meaning 可以归纳含义。未提及的限制留空，不猜日期、条件或模态。"
+                "fact_time 是事实时间，knowledge_time 是获知截止，condition 只表示所问条件。"
+                "path_length 仅在用户明确指定路径长度时摘录原文及边数，否则留空，不估计问题复杂度。"
+                "宽泛表达通常可以先查找，不要求用户懂关系名或结构化问法；仅当指代或意图确有不同解释且无法合理检索时填写 clarification。"),
             payload={"question": question}, output_type=QueryIntent,
             validate=lambda value: check_quotes(value, question))
         return result.value, result.attempts

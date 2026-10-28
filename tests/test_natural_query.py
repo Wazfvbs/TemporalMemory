@@ -202,14 +202,15 @@ def test_answer_failure_preserves_retrieved_evidence_and_emits_failure(failure):
         assert len(model.calls) == 1
 
 
-@pytest.mark.parametrize("plan,status", [({"operation": "recall", "clarification": "你指哪一年的夏天？"}, "needs_clarification"),
-                                        ({"operation": "association", "unsupported_reason": "暂不支持三跳以上路径"}, "unsupported")])
-def test_clarification_and_unsupported_do_not_run_retrieval_or_answer(tmp_path, plan, status):
+@pytest.mark.parametrize("plan,status,question", [
+    ({"operation": "recall", "clarification": "你指哪一年的夏天？"}, "needs_clarification", "那个夏天我住哪里"),
+    ({"operation": "association", "path_length": {"text": "三跳", "hops": 3}}, "unsupported", "查询三跳关联")])
+def test_clarification_and_unsupported_do_not_run_retrieval_or_answer(tmp_path, plan, status, question):
     model = Model(plan)
     with TestClient(create_app(data_dir=tmp_path, allow_live=True, backend_factory=lambda _: (model, None))) as client:
         sid = session(client, "live")
         run = complete(client, client.post(f"/api/sessions/{sid}/questions", json={
-            "idempotency_key": "q", "question": "查询", "known_as_of": now().isoformat()}).json()["run_id"])
+            "idempotency_key": "q", "question": question, "known_as_of": now().isoformat()}).json()["run_id"])
         assert run["result"]["answer_detail"]["status"] == status
         assert len(model.calls) == 1
         assert not any(e["stage"] == "evidence" for e in run["events"])

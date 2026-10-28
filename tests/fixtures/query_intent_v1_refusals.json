@@ -1,0 +1,98 @@
+{
+  "description": "Saved real v1 outputs; no generated corrections or gold answers.",
+  "runs": [
+    {
+      "run_id": "09f372d41eec478e80ffb8b4f2992d10",
+      "question": "我喜欢什么语言模型",
+      "response": "{\"operation\": \"recall\", \"subject\": \"我\", \"target\": null, \"unsupported_reason\": \"无法用一次直接召回或最多两跳表达的任务\"}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v1",
+        "schema_sha256": "5939d51a0d5f695d4802fbdcbaea1df6fc9f9ec7104786a3eccab922799750aa",
+        "prompt_sha256": "475b9740cb4a9bb57dfe1ca124690b7fd3825ae4077d9daa4ec41418ab72809f",
+        "response_sha256": "a6e54c91f5cf2d849481e8d8cb653cfe6d933e006a328e3435f47c88b97639c6",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 1522.670599999401,
+        "prompt_tokens": 861,
+        "completion_tokens": 35,
+        "validation_field": null
+      }
+    },
+    {
+      "run_id": "ca7391a76d90498380f80b70cf13afd0",
+      "question": "我喜欢什么编程语言",
+      "response": "{\n  \"operation\": \"recall\",\n  \"subject\": null,\n  \"target\": null,\n  \"unsupported_reason\": \"无法用一次直接召回或最多两跳表达的任务\"\n}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v1",
+        "schema_sha256": "5939d51a0d5f695d4802fbdcbaea1df6fc9f9ec7104786a3eccab922799750aa",
+        "prompt_sha256": "ef8188e3dc1191cf47c3f9e818c5c4fb258c05b48e7cc891f63020f574650f16",
+        "response_sha256": "dc4ba47ebe9592925ae0639cb800c3031657b20423742ae03e867150acea810c",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 5418.183300000237,
+        "prompt_tokens": 860,
+        "completion_tokens": 45,
+        "validation_field": null
+      }
+    },
+    {
+      "run_id": "ae1dcae3679f4e3f9471c0daa486df94",
+      "question": "我喜欢什么",
+      "response": "{\"operation\": \"recall\", \"subject\": null, \"target\": null, \"unsupported_reason\": \"无法用一次直接召回或最多两跳表达的任务\"}",
+      "trace": {
+        "task": "query_interpretation",
+        "prompt_version": "question-intent-v1",
+        "schema_sha256": "5939d51a0d5f695d4802fbdcbaea1df6fc9f9ec7104786a3eccab922799750aa",
+        "prompt_sha256": "79d1251a9244e903d9dc5aef7f44fa6a60f0e64410f4b5b8a142625fc03c6708",
+        "response_sha256": "be61ac1b4566d9866877500801668a679ff041a9d313562c0cda143999d19bd6",
+        "model": {
+          "provider": "http-chat",
+          "model_id": "Qwen/Qwen3.5-35B-A3B",
+          "revision": null,
+          "is_mock": false
+        },
+        "settings": {
+          "temperature": 0.0,
+          "max_tokens": 4096,
+          "seed": 0,
+          "response_mode": "json_schema",
+          "enable_thinking": false
+        },
+        "attempt": 1,
+        "status": "valid",
+        "elapsed_ms": 2268.4789999984787,
+        "prompt_tokens": 859,
+        "completion_tokens": 34,
+        "validation_field": null
+      }
+    }
+  ]
+}

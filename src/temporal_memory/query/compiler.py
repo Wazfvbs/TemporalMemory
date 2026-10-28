@@ -14,6 +14,15 @@ class QueryClarification(ValueError):
         super().__init__(message)
 
 
+class QueryUnsupported(QueryClarification):
+    """A local executor capability limit, never a model-authored refusal."""
+
+
+def check_capability(intent):
+    if intent.path_length is not None and intent.path_length.hops > 2:
+        raise QueryUnsupported("path_length_not_supported", "当前支持最多两跳的关联查询；你明确要求的路径长度超出此范围。")
+
+
 def check_quotes(intent: QueryIntent, question: str):
     """Validate source anchors once, at the interpretation boundary."""
     phrases = {name: getattr(intent, name) for name in
@@ -21,6 +30,8 @@ def check_quotes(intent: QueryIntent, question: str):
     phrases.update({f"relations.{i}.text": t.text for i, t in enumerate(intent.relations)})
     if intent.category:
         phrases["category.text"] = intent.category.text
+    if intent.path_length:
+        phrases["path_length.text"] = intent.path_length.text
     for field, text in phrases.items():
         if text is not None and (not text.strip() or text not in question):
             # Static error codes are safe to retain in traces and correction feedback.
@@ -98,6 +109,7 @@ def check_binding(binding, intent, options):
 
 
 def compile_query(intent, binding, scope, policy, *, satisfied_conditions=()):
+    check_capability(intent)
     if intent.operation == "association":
         if intent.category or intent.condition or intent.modalities:
             raise QueryClarification("association_filter_not_supported",
@@ -117,4 +129,5 @@ def compile_query(intent, binding, scope, policy, *, satisfied_conditions=()):
         valid_on=scope.valid_on, known_as_of=scope.known_as_of,
         condition=intent.condition if kind == "state" else None,
         condition_filter=intent.condition if kind == "recall" else None,
+        max_hops=intent.path_length.hops if intent.path_length else 2,
         satisfied_conditions=list(satisfied_conditions))
