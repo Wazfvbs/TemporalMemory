@@ -69,8 +69,13 @@ def execute_query(store, policy, sid, spec, run_id, *, ranked_ids=(), relevant_i
         # unknown. The query layer may explain or relax that uncertainty, but
         # it must never manufacture evidence after the fact.
         input_ids = {item.assertion_id for item in decision.inputs}
+        # The decision retains every audited input. A factual state answer
+        # receives factual witnesses only; plans/hypotheses are separate recall
+        # topics and must not block or accompany a current-state answer.
+        witnesses = [item for item in evidence(store, sid, set(result.assertion_ids) | input_ids, spec.known_as_of)
+                     if item["assertion"]["memory"]["modality"] in {"current_fact", "historical_fact"}]
         return {"kind": "state", "status": result.status, "answer": text,
-                "decision": wire(decision), "evidence": evidence(store, sid, set(result.assertion_ids) | input_ids, spec.known_as_of),
+                "decision": wire(decision), "evidence": witnesses,
                 "gaps": list(result.gaps), "answer_model_used": False}
     if relevant_ids is None:
         snapshot, result = StateGraphService(store, policy).query(graph_request(sid, spec))

@@ -8,6 +8,39 @@ from temporal_memory.graph.state import StateGraphService
 from temporal_memory.query.catalog import object_type
 
 
+def _statement_key(record):
+    f = record.memory
+    return (f.subject, f.predicate, f.object, f.modality, f.condition, record.condition_scope,
+            f.valid_from, f.valid_to,
+            record.assertion_id if record.condition_scope == "unknown" else None)
+
+
+def _representative(group, by_id, policy, spec):
+    """Reduce interchangeable direct confirmations, never a joint proof.
+
+    Qualification has already seen the complete source set. State decisions,
+    historical support, observations, transitions and conflicts stay intact.
+    """
+    ids = group["assertion_ids"]
+    if (len(ids) < 2 or spec.mode != "latest_known" or group["status"] != "supported"
+            or group["predicate"] in policy.single_valued_predicates
+            or group["support_kind"] not in {"direct", "reported_statement_only"}):
+        return ids
+    records = [by_id[aid][0] for aid in ids]
+    if any(r.polarity != "affirmed" or r.content_status != "explicit"
+           or r.condition_scope == "unknown" or r.current_observation or r.transition is not None
+           or set(r.uncertainty_dimensions) & {"content", "condition", "modality"} for r in records):
+        return ids
+    signatures = {(_statement_key(r), r.evidence.earliest_start, r.evidence.latest_start,
+                   r.evidence.earliest_end, r.evidence.latest_end, tuple(r.uncertainty_dimensions)) for r in records}
+    if len(signatures) != 1:
+        return ids
+    # Prefer a short sufficient source; recency only breaks ties between
+    # equivalent confirmations and never establishes factual validity.
+    return [min(ids, key=lambda aid: (len(by_id[aid][1].source_text),
+                                     -by_id[aid][0].known_at.timestamp(), aid))]
+
+
 def recall(store, policy, sid, spec, graph_query, *, ranked_ids=(), relevant_ids=None):
     snapshot = StateGraphService(store, policy).project(graph_query)
     # Use projection inputs as the canonical snapshot for factual evidence.
@@ -54,16 +87,13 @@ def recall(store, policy, sid, spec, graph_query, *, ranked_ids=(), relevant_ids
                  and not set(r.uncertainty_dimensions) & {"content", "modality", "condition"})
         # A reported conditional plan is recallable WITH its condition; this
         # does not mean that the condition is satisfied or the plan completed.
-        key = (r.memory.subject, r.memory.predicate, r.memory.object, r.memory.modality,
-               r.memory.condition, r.condition_scope)
+        key = _statement_key(r)
         previous = statement_groups.get(key)
         if previous is not None:
+            previous["assertion_ids"].append(r.assertion_id)
             if previous["polarity"] != r.polarity:
                 previous["status"] = "conflicting"
-                previous["assertion_ids"].append(r.assertion_id)
                 previous["reasons"].append("opposing_reported_statements")
-            # One exact repeated statement already supplies a sufficient
-            # direct quote; raw sources remain stored and independently visible.
             continue
         group = {"assertion_ids": [r.assertion_id], "status":
             "supported" if clear and spec.mode == "latest_known" else "unknown",
@@ -88,6 +118,13 @@ def recall(store, policy, sid, spec, graph_query, *, ranked_ids=(), relevant_ids
     # or restrict the state resolver to just the ranked candidates.
     order = {key: i for i, key in enumerate(ranked_ids)}
     groups.sort(key=lambda g: min((order.get(aid, len(order)) for aid in g["assertion_ids"]), default=len(order)))
+    selections = []
+    for group in groups:
+        original = list(group["assertion_ids"])
+        chosen = _representative(group, by_id, policy, spec)
+        selections.append({"source_assertion_ids": original, "selected_assertion_ids": list(chosen),
+            "rule": "equivalent_direct_confirmation" if chosen != original else "complete_evidence_group"})
+        group["assertion_ids"] = chosen
     selected, ids, sources = [], set(), {}
     incomplete = False
     for group in groups:
@@ -107,8 +144,10 @@ def recall(store, policy, sid, spec, graph_query, *, ranked_ids=(), relevant_ids
     evidence = [{"assertion": by_id[aid][0].model_dump(mode="json"),
                  "source": by_id[aid][1].model_dump(mode="json")} for aid in sorted(ids)]
     return {"kind": "recall", "status": status, "evidence": evidence,
+            "evidence_selection": {"protocol": "recall-evidence-v2", "groups": selections},
             "qualifications": selected, "incomplete": incomplete,
             "budget": {"fact_count": len(selected), "assertion_count": len(ids),
+                       "available_fact_count": len(groups), "omitted_fact_count": len(groups) - len(selected),
                        "source_chars": sum(len(s.source_text) for s in sources.values())},
             "gaps": (["answer_evidence_budget_exceeded"] if incomplete else []) +
                     (["strict_history_statement_support_unavailable"] if spec.mode == "strict_history"

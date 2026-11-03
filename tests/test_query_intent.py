@@ -81,7 +81,7 @@ def test_interpreter_sees_only_question_even_with_polluted_memory():
         model = Model()
         draft = QueryService(POLICY, chat=model).draft(store, 'u', DraftInput(
             question='我喜欢哪些编程语言'), model_allowed=True)
-        assert model.calls[0] == {'question': '我喜欢哪些编程语言'}
+        assert model.calls[0] == {'question': '我喜欢哪些编程语言', 'reference_at': draft['reference_at']}
         assert draft['query']['target'] is None
         assert set(draft['query']['predicates']) == {'likes', 'likes_language'}
 
@@ -130,7 +130,7 @@ def test_knowledge_cutoff_is_applied_before_binding_reads_any_memory():
                         {'subject': 'user', 'predicates': ['likes', 'likes_language']})
         draft = QueryService(POLICY, chat=model).draft(store, 'u', DraftInput(question=question), model_allowed=True)
         assert draft['query']['known_as_of'] == cutoff.isoformat().replace('+00:00', 'Z')
-        assert model.calls[0] == {'question': question}
+        assert model.calls[0] == {'question': question, 'reference_at': draft['reference_at']}
         assert 'secret_project' not in json.dumps(model.calls)
         assert 'special_relation' not in json.dumps(model.calls)
 
@@ -164,8 +164,9 @@ def test_binding_cannot_substitute_a_different_explicit_entity():
 
 def test_invalid_model_binding_is_failure_not_user_ambiguity():
     model = Replies(intent('热衷', 'enjoy').model_dump(mode='json'),
-                    {'subject': 'user', 'predicates': ['not_in_catalog']})
+                    {'subject': 'user', 'predicates': ['not_in_catalog'], 'relevant_assertion_ids': ['a_py']})
     with StateStore() as store:
+        add(store, 'u', 'py', 'Python')
         result = QueryService(POLICY, chat=model).draft(store, 'u', DraftInput(
             question='我热衷什么'), model_allowed=True)
     assert result['status'] == 'failed'

@@ -1,0 +1,95 @@
+[
+  {
+    "case": "Q1",
+    "run_id": "671b5a619c3c48eb904617cdcda12063",
+    "response": "{\n  \"clarification\": null,\n  \"object_types\": [\n    \"date\",\n    \"literal\"\n  ],\n  \"predicates\": [\n    \"project_official_deadline\"\n  ],\n  \"relevant_assertion_ids\": [\n    \"seed_v3_assertion_E20.1\",\n    \"seed_v3_assertion_E50.1\"\n  ],\n  \"subject\": \"星河 -01\",\n  \"target\": null\n}",
+    "trace": {
+      "task": "query_binding",
+      "prompt_version": "query-binding-v2.1",
+      "schema_sha256": "71bb4b99af24e72243f697a9f7c82ee019aad44f704da1b2924b2c8914d084b5",
+      "prompt_sha256": "6e00a80795a7fdeb88568d069869d6d83c9d04a2413579275e11feaa2aa63c8e",
+      "response_sha256": "3000586b3cf8fb8a89b8507b705853edaa19a00c962697c8bc452992b3279d62",
+      "model": {
+        "provider": "http-chat",
+        "model_id": "Qwen/Qwen3.5-35B-A3B",
+        "revision": null,
+        "is_mock": false
+      },
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 4096,
+        "seed": 0,
+        "response_mode": "json_schema",
+        "enable_thinking": false
+      },
+      "attempt": 1,
+      "status": "binding_changed_entity",
+      "elapsed_ms": 4777.498700001161,
+      "prompt_tokens": 1624,
+      "completion_tokens": 107,
+      "validation_field": null
+    }
+  },
+  {
+    "case": "Q3",
+    "run_id": "6947020f21284516a83209d6f2bf0716",
+    "response": "{\n  \"clarification\": null,\n  \"object_types\": [\n    \"tool\"\n  ],\n  \"predicates\": [\n    \"uses\"\n  ],\n  \"relevant_assertion_ids\": [\n    \"seed_v3_assertion_E38.1\",\n    \"seed_v3_assertion_E39.1\"\n  ],\n  \"subject\": \"user\",\n  \"target\": \"个人笔记\"\n}",
+    "trace": {
+      "task": "query_binding",
+      "prompt_version": "query-binding-v2.1",
+      "schema_sha256": "71bb4b99af24e72243f697a9f7c82ee019aad44f704da1b2924b2c8914d084b5",
+      "prompt_sha256": "9f1ae865593e0ca0b4f644cff52841f91e2ab36312b074449c902d78a6a8a38b",
+      "response_sha256": "e2a9dfd7361ac4b5aa1e6f72a6e5d2f9cfcb48f451216ab5a53ae8aaa602d3b1",
+      "model": {
+        "provider": "http-chat",
+        "model_id": "Qwen/Qwen3.5-35B-A3B",
+        "revision": null,
+        "is_mock": false
+      },
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 4096,
+        "seed": 0,
+        "response_mode": "json_schema",
+        "enable_thinking": false
+      },
+      "attempt": 1,
+      "status": "binding_outside_vocabulary",
+      "elapsed_ms": 4792.52710000037,
+      "prompt_tokens": 3758,
+      "completion_tokens": 98,
+      "validation_field": null
+    }
+  },
+  {
+    "case": "Q8",
+    "run_id": "f8268e257b6245d5839b767c065d5fa3",
+    "response": "{\n  \"clarification\": null,\n  \"object_types\": [\n    \"movie\"\n  ],\n  \"predicates\": [\n    \"likes\"\n  ],\n  \"relevant_assertion_ids\": [],\n  \"subject\": \"user\",\n  \"target\": null\n}",
+    "trace": {
+      "task": "query_binding",
+      "prompt_version": "query-binding-v2.1",
+      "schema_sha256": "71bb4b99af24e72243f697a9f7c82ee019aad44f704da1b2924b2c8914d084b5",
+      "prompt_sha256": "6c7ac7e2d2e9783efe9f2d0308c3eef66a7aa47ee856711542fd73ffc21ef0d4",
+      "response_sha256": "f023ecdd37dc1582ac2717cae064910545fe623c44993490696ffe73447285da",
+      "model": {
+        "provider": "http-chat",
+        "model_id": "Qwen/Qwen3.5-35B-A3B",
+        "revision": null,
+        "is_mock": false
+      },
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 4096,
+        "seed": 0,
+        "response_mode": "json_schema",
+        "enable_thinking": false
+      },
+      "attempt": 1,
+      "status": "binding_outside_vocabulary",
+      "elapsed_ms": 4370.813700001236,
+      "prompt_tokens": 3649,
+      "completion_tokens": 64,
+      "validation_field": null
+    }
+  }
+]

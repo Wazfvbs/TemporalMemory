@@ -301,7 +301,7 @@ def test_repeated_preferences_aggregate_but_opposing_reports_are_conflicting():
         add(store, "u", "three", "Python", polarity="negated")
         result = QueryService(POLICY).execute(store, "u", spec.model_copy(update={"known_as_of": now()}), "q2")
         assert result["answer_detail"]["status"] == "conflicting"
-        assert len(result["evidence_bundle"]["assertion_ids"]) == 2
+        assert len(result["evidence_bundle"]["assertion_ids"]) == 3
 
 
 def test_state_answer_does_not_send_unselected_old_observation(tmp_path):

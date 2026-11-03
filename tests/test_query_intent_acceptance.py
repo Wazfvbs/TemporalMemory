@@ -33,7 +33,7 @@ def test_saved_refusal_requires_reinterpretation_not_a_silent_override(index):
         add(store, 'u', 'right', 'Qwen' if index == 0 else 'Python', entity_type=category[1])
         service = QueryService(POLICY, chat=model)
         draft = service.draft(store, 'u', DraftInput(question=saved['question']), model_allowed=True)
-        assert draft['parser'] == 'question-intent-v3.1'
+        assert draft['parser'] == 'question-intent-v3.4'
         assert draft['model_calls'] == 3
         assert [a['status'] for a in draft['attempts']] == ['schema_validation_failed', 'valid', 'valid']
         assert model.messages[1][2]['content'] == raw

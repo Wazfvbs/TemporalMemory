@@ -1,0 +1,64 @@
+[
+  {
+    "case": "Q6",
+    "run_id": "e6a88b57f2624f908c67465cc833555d",
+    "response": "{\n  \"category\": null,\n  \"clarification\": null,\n  \"condition\": null,\n  \"context\": null,\n  \"fact_time\": \"2026 年 5 月 1 日\",\n  \"knowledge_time\": null,\n  \"modalities\": [\n    \"current_fact\"\n  ],\n  \"operation\": \"recall\",\n  \"path_length\": null,\n  \"relations\": [\n    {\n      \"meaning\": \"resides in\",\n      \"text\": \"住在\"\n    }\n  ],\n  \"subject\": null,\n  \"target\": null\n}",
+    "trace": {
+      "task": "query_interpretation",
+      "prompt_version": "question-intent-v3.3",
+      "schema_sha256": "bf4d45dea97d81b843702cddf8d0bd2f6e39e9e719e960f6375fcb12729c5cc9",
+      "prompt_sha256": "32627f79f813de97f5e163ca401c30c81ba8408c7a1a97637eb8c9e1e26fb172",
+      "response_sha256": "67cbd6cbd3d443dd2fc4d5ce1675919b401159cce0effd8c4ecdc5005215f20d",
+      "model": {
+        "provider": "http-chat",
+        "model_id": "Qwen/Qwen3.5-35B-A3B",
+        "revision": null,
+        "is_mock": false
+      },
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 4096,
+        "seed": 0,
+        "response_mode": "json_schema",
+        "enable_thinking": false
+      },
+      "attempt": 1,
+      "status": "query_constraint_not_in_question",
+      "elapsed_ms": 5984.316300000501,
+      "prompt_tokens": 1401,
+      "completion_tokens": 140,
+      "validation_field": "fact_time"
+    }
+  },
+  {
+    "case": "Q7",
+    "run_id": "59a7c0340c164bec874aa70561a227cc",
+    "response": "{\n  \"category\": null,\n  \"clarification\": null,\n  \"condition\": \"2026 年 10 月 10 日\",\n  \"context\": \"使用 Go 开发后端\",\n  \"fact_time\": \"2026 年 10 月 10 日\",\n  \"knowledge_time\": null,\n  \"modalities\": [\n    \"current_fact\"\n  ],\n  \"operation\": \"association\",\n  \"path_length\": null,\n  \"relations\": [\n    {\n      \"meaning\": \"participated in\",\n      \"text\": \"参与的项目\"\n    },\n    {\n      \"meaning\": \"uses Go for backend\",\n      \"text\": \"使用 Go 开发后端\"\n    }\n  ],\n  \"subject\": null,\n  \"target\": null\n}",
+    "trace": {
+      "task": "query_interpretation",
+      "prompt_version": "question-intent-v3.3",
+      "schema_sha256": "bf4d45dea97d81b843702cddf8d0bd2f6e39e9e719e960f6375fcb12729c5cc9",
+      "prompt_sha256": "590e9e50d6862e4b6f9b9ebc59a7f0f835d52ca8aaa7bd157d0f744c76f291c1",
+      "response_sha256": "d92b4c9d2d5c2b93e30640062a314c22d7879f0c2c46b29945e8b960c8ff13cf",
+      "model": {
+        "provider": "http-chat",
+        "model_id": "Qwen/Qwen3.5-35B-A3B",
+        "revision": null,
+        "is_mock": false
+      },
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 4096,
+        "seed": 0,
+        "response_mode": "json_schema",
+        "enable_thinking": false
+      },
+      "attempt": 1,
+      "status": "query_constraint_not_in_question",
+      "elapsed_ms": 8403.645999998844,
+      "prompt_tokens": 1408,
+      "completion_tokens": 194,
+      "validation_field": "fact_time"
+    }
+  }
+]

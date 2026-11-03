@@ -85,6 +85,8 @@ class _JSONClient:
             raise ModelCallError(f"http_{code}", retryable=code in {408, 429, 500, 502, 503, 504},
                                  category="HTTPError", http_status=code) from None
         except (URLError, TimeoutError, OSError, HTTPException) as error:
+            if isinstance(error, TimeoutError) or isinstance(getattr(error, "reason", None), TimeoutError):
+                raise ModelCallError("transport_timeout", retryable=True, category="TimeoutError") from None
             raise ModelCallError("transport_error", retryable=True, category=type(error).__name__) from None
         if len(content) > self.config.max_response_bytes:
             raise ModelCallError("response_too_large")

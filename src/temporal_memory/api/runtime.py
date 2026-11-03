@@ -121,7 +121,7 @@ class Runtime:
                         if not draft.get("query"):
                             status = {"needs_input": "needs_clarification", "unsupported": "unsupported",
                                       "failed": "failed"}.get(draft["status"], "needs_clarification")
-                            text = (draft.get("clarification") or draft.get("unsupported_reason") or
+                            text = (draft.get("clarification") or draft.get("unsupported_reason") or draft.get("failure_message") or
                                     ("查询解析执行失败，请查看运行记录后重试。" if status == "failed"
                                      else "请补充要查询的对象、关系或明确日期。"))
                             result = {"kind": "query", "status": status, "question": body.question,
@@ -130,7 +130,7 @@ class Runtime:
                                     "mode": "clarification" if status == "needs_clarification" else "deterministic",
                                     "text": text, "citations": [], "gaps": draft.get("gaps", []), "model_used": False}}
                             if status == "failed":
-                                result["error"] = {"category": "model", "code": "query_interpretation_failed"}
+                                result["error"] = draft.get("error") or {"category": "model", "code": "query_interpretation_failed"}
                             emit("answer", "skipped", {"reason": status})
                             self.ledger.finish(rid, "failed" if status == "failed" else "succeeded",
                                                {**result, "usage": meter, "protocol": "online-v1"})

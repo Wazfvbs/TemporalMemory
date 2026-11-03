@@ -33,3 +33,13 @@ def test_explicit_process_environment_takes_precedence(tmp_path, monkeypatch):
     path.write_text("TEMPORAL_MEMORY_QWEN_MODEL=file-model\n", encoding="utf-8")
     monkeypatch.setenv("TEMPORAL_MEMORY_QWEN_MODEL", "shell-model")
     assert load_env_settings(path, template()).chat.model_id == "shell-model"
+
+
+def test_provider_timeout_override_preserves_common_fallback(tmp_path, monkeypatch):
+    for name in ('TIMEOUT_SECONDS', 'QWEN_TIMEOUT_SECONDS', 'BGE_TIMEOUT_SECONDS'):
+        monkeypatch.delenv('TEMPORAL_MEMORY_' + name, raising=False)
+    path = tmp_path / '.env'
+    path.write_text('TEMPORAL_MEMORY_TIMEOUT_SECONDS=30\nTEMPORAL_MEMORY_QWEN_TIMEOUT_SECONDS=60\n', encoding='utf-8')
+    config = load_env_settings(path, template())
+    assert config.chat.timeout_seconds == 60
+    assert config.embedding.timeout_seconds == 30

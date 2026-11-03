@@ -1,6 +1,7 @@
 """Compile question intent into local queries. No HTTP, storage or model calls."""
 from dataclasses import dataclass
 from datetime import date, datetime
+import re
 
 from temporal_memory.core.vocabulary import canonical_relation
 from temporal_memory.extraction.structured import OutputRejected
@@ -26,7 +27,7 @@ def check_capability(intent):
 def check_quotes(intent: QueryIntent, question: str):
     """Validate source anchors once, at the interpretation boundary."""
     phrases = {name: getattr(intent, name) for name in
-               ("subject", "target", "fact_time", "knowledge_time", "condition")}
+               ("subject", "target", "fact_time", "knowledge_time", "condition", "context")}
     phrases.update({f"relations.{i}.text": t.text for i, t in enumerate(intent.relations)})
     if intent.category:
         phrases["category.text"] = intent.category.text
@@ -36,6 +37,35 @@ def check_quotes(intent: QueryIntent, question: str):
         if text is not None and (not text.strip() or text not in question):
             # Static error codes are safe to retain in traces and correction feedback.
             raise OutputRejected("query_constraint_not_in_question", field_path=field)
+
+
+def normalize_intent(intent, question):
+    """Recover unique source spans with whitespace changes only, before validation."""
+    notes = {}
+    def phrase(value, field):
+        if value is None or value in question:
+            return value
+        compact = "".join(value.split())
+        if not compact:
+            return value
+        matches = list(re.finditer(r"\s*".join(re.escape(c) for c in compact), question))
+        if len(matches) != 1:
+            return value
+        resolved = matches[0].group()
+        notes[field] = {"raw": value, "resolved": resolved, "rule": "source-whitespace-v1"}
+        return resolved
+    fields = {name: phrase(getattr(intent, name), name) for name in
+              ("subject", "target", "fact_time", "knowledge_time", "condition", "context")}
+    fields["relations"] = [term.model_copy(update={"text": phrase(term.text, f"relations.{i}.text")})
+                           for i, term in enumerate(intent.relations)]
+    for name in ("category", "path_length"):
+        term = getattr(intent, name)
+        if term is not None:
+            fields[name] = term.model_copy(update={"text": phrase(term.text, f"{name}.text")})
+    if fields["fact_time"] is not None and fields["condition"] == fields["fact_time"]:
+        notes["condition"] = {"raw": intent.condition, "resolved": None, "rule": "date-is-temporal-scope"}
+        fields["condition"] = None
+    return intent.model_copy(update=fields), notes
 
 
 @dataclass(frozen=True)
@@ -72,6 +102,30 @@ def _exact(value, choices):
     return matches[0] if len(matches) == 1 else None
 
 
+def normalize_binding(binding, options, intent=None):
+    """Resolve unique whitespace-only variants; never guess identity by similarity.
+
+    Raw model output remains in the attempt. Ambiguous compact names are left
+    untouched so normal vocabulary/identity validation still rejects them.
+    """
+    changes = {}
+    if intent is not None and intent.target is None and binding.target is not None:
+        # An answer candidate is not a user-supplied endpoint constraint.
+        # Leave evidence selection intact; do not silently narrow to one answer.
+        changes["target"] = None
+    for field in ("subject", "target"):
+        if field in changes:
+            continue
+        value = getattr(binding, field)
+        if value is None or value in options["entities"]:
+            continue
+        key = "".join(value.split()).casefold()
+        matches = [v for v in options["entities"] if "".join(v.split()).casefold() == key]
+        if len(matches) == 1:
+            changes[field] = matches[0]
+    return binding.model_copy(update=changes)
+
+
 def local_binding(intent, options):
     """Only existing exact names and shared aliases; unresolved meanings need binding."""
     subject = "user" if intent.subject is None else _exact(intent.subject, options["entities"])
@@ -96,8 +150,6 @@ def check_binding(binding, intent, options):
         allowed = {c["assertion_id"] for c in options["candidates"]}
         if selected is None or not set(selected) <= allowed:
             raise OutputRejected("binding_invalid_evidence_selection")
-        if not set(binding.predicates) <= set(options["predicates"]) or not set(binding.object_types) <= set(options["object_types"]):
-            raise OutputRejected("binding_outside_vocabulary")
         if not selected:
             return  # No match is an empty answer, not a malformed user question.
     if binding.clarification:
@@ -122,7 +174,10 @@ def compile_query(intent, binding, scope, policy, *, satisfied_conditions=()):
     check_capability(intent)
     semantic_selection = binding.relevant_assertion_ids is not None
     if binding.relevant_assertion_ids == []:
-        kind = "recall"
+        # Empty selection never executes model-invented entities or predicates.
+        return QuerySpec(kind="recall", subject=intent.subject or "user",
+                         known_as_of=scope.known_as_of, valid_on=scope.valid_on,
+                         mode="strict_history" if scope.valid_on else "latest_known")
     elif intent.operation == "association":
         if not semantic_selection and (intent.category or intent.condition or intent.modalities):
             raise QueryClarification("association_filter_not_supported",
@@ -133,13 +188,15 @@ def compile_query(intent, binding, scope, policy, *, satisfied_conditions=()):
     else:
         # State selection is a business capability, never a model-selected engine.
         single = (len(binding.predicates) == 1 and binding.predicates[0] in policy.single_valued_predicates)
-        filters = (intent.condition or intent.modalities if semantic_selection else binding.object_types or intent.modalities)
+        # Factual modality is the state engine's scope, not a reason to bypass it.
+        nonfactual = set(intent.modalities) - {"current_fact", "historical_fact"}
+        filters = (intent.context or nonfactual if semantic_selection else binding.object_types or nonfactual)
         kind = "state" if single and not (binding.target or filters) else "recall"
     return QuerySpec(kind=kind, subject=binding.subject, target=binding.target,
         predicate=binding.predicates[0] if kind == "state" else None,
         predicates=binding.predicates if kind != "state" else [],
         object_types=[] if semantic_selection else binding.object_types,
-        modalities=[] if semantic_selection else list(dict.fromkeys(intent.modalities)),
+        modalities=[] if semantic_selection or kind != "recall" else list(dict.fromkeys(intent.modalities)),
         mode="strict_history" if scope.valid_on else "latest_known",
         valid_on=scope.valid_on, known_as_of=scope.known_as_of,
         condition=intent.condition if kind == "state" else None,

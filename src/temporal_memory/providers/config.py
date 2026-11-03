@@ -127,7 +127,8 @@ def load_env_settings(path: str | Path, template: RuntimeSettings) -> RuntimeSet
             backend="http", model_id=value(prefix + "_MODEL", existing.model_id),
             base_url=value(prefix + "_BASE_URL", existing.base_url), revision=value(prefix + "_REVISION"),
             api_key_env="TEMPORAL_MEMORY_" + prefix + "_API_KEY" if key else None,
-            api_key=SecretStr(key) if key else None, timeout_seconds=timeout,
+            api_key=SecretStr(key) if key else None,
+            timeout_seconds=float(value(prefix + "_TIMEOUT_SECONDS", str(timeout))),
         )
 
     generation = GenerationSettings(

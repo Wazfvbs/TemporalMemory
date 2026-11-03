@@ -147,7 +147,8 @@ def test_api_meters_retrieval_and_binds_semantic_candidates_before_answering(tmp
         assert result['usage']['chat_calls'] == 3
         assert result['usage']['real_api_calls'] == 0
         assert result['answer_model_used']
-        assert model.calls[0] == {'question': '我喜欢哪些编程语言'}
+        assert model.calls[0]['question'] == '我喜欢哪些编程语言'
+        assert set(model.calls[0]) == {'question', 'reference_at'}
         assert any(e['stage'] == 'retrieval' and 'query_retrieval' in e['artifact'] for e in run['events'])
         assert client.post(f'/api/sessions/{sid}/questions', json=run['request']).json()['run_id'] == run['id']
         assert len(embedding.calls) == 1

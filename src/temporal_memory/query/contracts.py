@@ -52,6 +52,7 @@ class QueryIntent(BaseModel):
     relations: list[QueryTerm] = Field(default_factory=list, max_length=10)
     target: str | None = Field(default=None, description="Exact specific object phrase, never a requested category")
     category: QueryTerm | None = None
+    context: str | None = Field(default=None, description="Exact purpose or topic phrase for semantic selection; not an entity or a condition")
     fact_time: str | None = Field(default=None, description="Exact phrase constraining fact validity; null if absent")
     knowledge_time: str | None = Field(default=None, description="Exact phrase limiting what was known; null if absent")
     condition: str | None = Field(default=None, description="Exact condition phrase; does not assert it is satisfied")
