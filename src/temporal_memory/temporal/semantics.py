@@ -6,6 +6,8 @@ integration can use its eligibility results in memory and graph entry points.
 
 from __future__ import annotations
 
+from datetime import timezone
+
 from temporal_memory.contracts.temporal import (
     TemporalAnnotation, TemporalRequest, TemporalResolution, TemporalSupport,
 )
@@ -118,7 +120,16 @@ class TemporalResolver:
         return supports, {r.assertion_id for r in conflicts}
 
     def _latest(self, query, records, supports):
-        day = query.reference_at.date()
+        # UTC transport clocks and local source clocks can coexist. Only the
+        # reference calendar day matters here; explicit evidence dates remain
+        # untouched. A midnight disagreement is a local semantic gap, not a
+        # reason to fail the entire memory read or write transaction.
+        days = {query.reference_at.astimezone(timezone(r.memory.recorded_at.utcoffset())).date()
+                for r, _ in records}
+        if len(days) > 1:
+            return self._answer(query, "unknown", records,
+                                gaps=("reference_calendar_day_ambiguous",))
+        day = next(iter(days), query.reference_at.date())
         derived, conflicts = self._proofs(query, records, day)
         supports = supports + derived
         if conflicts:

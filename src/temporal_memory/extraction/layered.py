@@ -200,6 +200,10 @@ class LayeredExtractor(AssertionExtractor):
             if len(resolutions) == resolution_count and raw.object not in registry.values():
                 issues.append("new_entity_object")
         values["evidence_text"] = resolve_entity_quote(raw.evidence_text, source.source_text, resolutions, "evidence_text")
+        # New names need the same source-backed formatting resolution as quotes.
+        # Match within the verified quote, never infer identity from similarity.
+        if values["evidence_text"] in source.source_text:
+            values["object"] = resolve_entity_quote(values["object"], values["evidence_text"], resolutions, "object")
         if self.object_kinds.get(raw.predicate) == "place" and re.fullmatch(
                 r"(?:[零〇一二两三四五六七八九十百千万\d]+|这[一1])(?:次|个|条|遍)", values["object"]):
             raise OutputRejected("object_kind_mismatch", field_path=f"memories.{index}.object")

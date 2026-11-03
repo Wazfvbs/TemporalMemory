@@ -179,11 +179,11 @@ class StateGraphService:
 
     def _direct(self, query, items, condition_ok, *, single):
         # Multi-valued membership has no implicit recency-based replacement.
-        offsets = {i.record.memory.recorded_at.utcoffset() for i in items}
-        if len(offsets) > 1:
-            raise ValueError("state-graph-v1 requires one source calendar offset per slot")
-        day = (query.valid_on if query.mode == "strict_history" else
-               query.reference_at.astimezone(timezone(next(iter(offsets)))).date())
+        def supports_on_reference(item):
+            day = (query.valid_on if query.mode == "strict_history" else
+                   query.reference_at.astimezone(timezone(item.record.memory.recorded_at.utcoffset())).date())
+            return [s for s in TemporalResolver._supports(item.record, item.annotation)
+                    if s.from_day <= day <= s.through_day]
         values = sorted({i.record.memory.object for i in items if i.record.polarity == "affirmed"})
         result = []
         for value in values:
@@ -194,10 +194,8 @@ class StateGraphService:
                 negative = [i for i in negative if not self._only_future_support(i, query)]
             if not positive:
                 continue
-            pos_supports = [s for i in positive for s in TemporalResolver._supports(i.record, i.annotation)
-                            if s.from_day <= day <= s.through_day]
-            neg_supports = [s for i in negative for s in TemporalResolver._supports(i.record, i.annotation)
-                            if s.from_day <= day <= s.through_day]
+            pos_supports = [s for i in positive for s in supports_on_reference(i)]
+            neg_supports = [s for i in negative for s in supports_on_reference(i)]
             temporal = "supported" if pos_supports else "unknown"
             reasons = []
             # Like the shared historical resolver, a negative needs support on

@@ -129,12 +129,28 @@ def test_utc_system_reference_uses_source_calendar_at_local_midnight():
         assert manager(store).query_state(request("strict_history", day=date(2026, 6, 1))).resolution.value == "上海"
 
 
-def test_mixed_source_calendars_are_explicit_query_errors_instead_of_wrong_states():
+def test_mixed_source_offsets_with_same_reference_day_allow_state_queries():
     with StateStore(clock=lambda: NOW) as store:
         add(store, "local", "我现在住北京。")
         add(store, "utc", "我现在住上海。", "上海", received=instant(6).astimezone(timezone.utc))
-        with pytest.raises(ValueError, match="calendar offset"):
-            manager(store).query_state(request())
+        assert manager(store).query_state(request()).resolution.value == "上海"
+        historical = manager(store).query_state(request("strict_history", day=date(2026, 3, 1)))
+        assert historical.resolution.value == "北京"
+        before = manager(store).query_state(request(cutoff=instant(5)))
+        assert before.resolution.value == "北京"
+
+
+def test_mixed_reference_days_return_a_local_gap_without_failing_writes():
+    with StateStore(clock=lambda: NOW) as store:
+        add(store, "local", "我现在住北京。")
+        add(store, "utc", "我现在住上海。", "上海", received=instant(6).astimezone(timezone.utc))
+        service = manager(store)
+        result = ingest(service, "utc")
+        assert result.event.action in {UpdateAction.ADD, UpdateAction.COEXIST, UpdateAction.CONFIRM}
+        answer = service.query_state(request(reference=instant(8, hour=0))).resolution
+        assert answer.status == "unknown"
+        assert answer.gaps == ("reference_calendar_day_ambiguous",)
+        assert len(store.assertions("u")) == 2
 
 
 def test_recorded_annotation_mode_and_decision_recording_time_are_not_backdated():
@@ -355,7 +371,7 @@ def test_primary_offline_cli_and_read_only_cli_are_reproducible(tmp_path):
     query = request().model_copy(update={"predicate": "primary_residence"}).model_dump(mode="json")
     # Evaluation time must follow actual annotation generation in this command.
     from datetime import datetime, timezone
-    query["evaluated_at"] = (datetime.now(timezone.utc) + timedelta(seconds=1)).isoformat()
+    query["evaluated_at"] = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
     # Invalid future evaluations are reported separately, never as UNKNOWN.
     valid = {k: v for k, v in query.items() if k != "evaluated_at"}
     payload = dict(episodes=[source.model_dump(mode="json")], mock_replies=[extraction(raw), relation], queries=[valid, query])

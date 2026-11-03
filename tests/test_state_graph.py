@@ -388,12 +388,28 @@ def test_single_future_asserted_date_is_not_latest_state():
         assert snapshot.resolutions[0].status == "unknown" and not answer.paths
 
 
-def test_mixed_source_calendars_remain_explicit_errors():
+def test_mixed_source_offsets_match_main_state_queries():
     with StateStore(clock=lambda: NOW) as store:
         add(store, "one", "我现在住北京。")
         add(store, "two", "我现在住上海。", "上海", received=instant(6).astimezone(timezone.utc))
-        with pytest.raises(ValueError, match="calendar offset"):
-            service(store).project(query())
+        snapshot = service(store).project(query())
+        assert snapshot.resolutions[0].value == "上海"
+        assert {e.object for e in snapshot.edges} == {"上海"}
+        ambiguous = service(store).project(query(reference_at=instant(8, hour=0)))
+        assert ambiguous.resolutions[0].status == "unknown"
+        assert "reference_calendar_day_ambiguous" in ambiguous.resolutions[0].gaps
+
+
+def test_multivalue_graph_accepts_mixed_offsets_without_losing_cutoff():
+    with StateStore(clock=lambda: NOW) as store:
+        span(store, "early", "user", "participates", "ProjectA", received=instant(3))
+        span(store, "late", "user", "participates", "ProjectB", received=instant(6).astimezone(timezone.utc))
+        latest = service(store).project(query())
+        assert {e.object for e in latest.edges} == {"ProjectA", "ProjectB"}
+        historical = service(store).project(query("strict_history"))
+        assert all(e.temporal_status == "supported" for e in historical.edges)
+        before = service(store).project(query(known_as_of=instant(5)))
+        assert {e.object for e in before.edges} == {"ProjectA"}
 
 
 def test_source_cycles_do_not_create_circular_paths():

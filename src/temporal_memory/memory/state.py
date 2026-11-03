@@ -56,9 +56,7 @@ class StateMemoryManager(RetentionMemoryManager):
                    and r.condition_scope == ("unconditional" if request.condition is None else "conditional")
                    and r.memory.condition == request.condition
                    and (request.condition is None or request.condition in request.satisfied_conditions)}
-        if len(offsets) > 1:
-            raise ValueError("state-v1 requires one source calendar offset per slot")
-        if offsets and request.reference_at is not None:
+        if len(offsets) == 1 and request.reference_at is not None:
             request = TemporalRequest.model_validate(request.model_dump() | {
                 "reference_at": request.reference_at.astimezone(timezone(next(iter(offsets))))})
         record_ids = {r.assertion_id for r in records}

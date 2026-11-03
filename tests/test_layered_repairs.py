@@ -94,6 +94,28 @@ def test_source_whitespace_variation_is_resolved_without_rewriting_model_output(
                for item in result.candidates)
 
 
+def test_new_unquoted_object_whitespace_uses_exact_source_and_keeps_prediction():
+    source = "我现在正在参与星河-02项目"
+    predicted = "我现在正在参与星河 -02 项目"
+    ext, backend = extractor([extraction(memory(predicted, predicate="participates_in",
+        object="星河 -02 项目", evidence_text=predicted, modality="current_fact"))])
+    candidate, = ext.extract(episode("new-spaced-object", source, timestamp(3))).candidates
+    assert candidate.fact.object == "星河-02项目"
+    assert candidate.evidence.evidence_text == source
+    assert candidate.original["object"] == "星河 -02 项目"
+    assert any(r.field == "object" and r.rule == "source-whitespace-v1" for r in candidate.resolutions)
+    assert len(backend.calls) == 1
+
+
+@pytest.mark.parametrize("value", ["星河-03项目", "星河02项目", "银河-02项目"])
+def test_new_object_formatting_does_not_repair_identity_changes(value):
+    source = "我现在正在参与星河-02项目"
+    ext, _ = extractor([extraction(memory(source, predicate="participates_in",
+        object=value, evidence_text=source, modality="current_fact"))])
+    with pytest.raises(StructuredOutputError):
+        ext.extract(episode("wrong-new-object", source, timestamp(3)))
+
+
 @pytest.mark.parametrize("aux", ["invalid", {"wrong_key": "value"}, [], 7, True])
 def test_invalid_auxiliary_never_drops_grounded_assertion_and_raw_reply_is_immutable(aux):
     raw = memory(transition=aux)
