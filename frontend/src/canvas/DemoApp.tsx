@@ -456,6 +456,7 @@ export default function DemoApp() {
         )}
         <div className="canvas-area">
           <MemoryCanvas
+            expandMatches={!!search.trim()}
             memories={
               mode === "timeline"
                 ? [...memories].sort((a, b) =>
@@ -481,6 +482,10 @@ export default function DemoApp() {
           />
         </div>
         <div className="canvas-legend">
+          {mode === "space" ? <>
+            <span>按话题聚集 · 展开查看全部</span>
+            <span>同簇不代表同时成立</span>
+          </> : <>
           <span>
             <i className="legend-line" />
             事实关联
@@ -489,6 +494,7 @@ export default function DemoApp() {
             <i className="legend-line dashed" />
             计划 / 不确定
           </span>
+          </>}
           <span className="legend-hint">拖动探索 · 点击查看证据</span>
         </div>
         {selectedMemory && (

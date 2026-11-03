@@ -8,6 +8,7 @@ export type Source = {episode_id: string; source_text: string; recorded_at: stri
 export type Resolution = {status: string; value: string | null; assertion_ids: string[]; gaps: string[];
   assumptions: string[]; request: {mode: string; subject: string; predicate: string; condition: string | null}};
 export type MemoryItem = {id: string; assertion: {known_at: string; polarity: string; condition_scope: string;
+  raw_memory?: {entity_type?: string};
   content_status: string; evidence: {evidence_text: string};
   memory: {subject: string; predicate: string; object: string; modality: string; condition: string | null;
   valid_from: string | null; valid_to: string | null}};

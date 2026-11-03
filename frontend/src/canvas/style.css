@@ -387,6 +387,35 @@ h1 {
     border-color 0.3s;
   position: relative;
 }
+.memory-cluster {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--cluster-color) 24%, transparent);
+  border-radius: 34px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cluster-color) 8%, #fff) 0%, #ffffff52 85%);
+  box-shadow: 0 16px 52px #6e7a9c08;
+  transition: border-color .25s, background .25s;
+}
+.cluster-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 19px 26px 0;
+}
+.cluster-kicker {display: flex; align-items: center; gap: 8px; color: var(--cluster-color); font-size: 9px; letter-spacing: 1.2px;}
+.cluster-kicker i {width: 3px; height: 3px; border-radius: 50%; background: currentColor;}
+.cluster-heading h3 {margin: 5px 0 3px; color: #40506c; font-size: 19px; font-weight: 550; letter-spacing: -.4px; max-width: 310px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.cluster-heading p {margin: 0; font-size: 10px; color: #8f9ab0;}
+.cluster-toggle {display: flex; align-items: center; gap: 9px; flex-shrink: 0; border: 1px solid #dce2ed; border-radius: 12px; background: #ffffffb8; padding: 8px 10px; color: #71819e; font-size: 11px; cursor: pointer;}
+.cluster-toggle:hover {border-color: var(--cluster-color); color: #4c5c7b;}
+.cluster-toggle:focus-visible {outline: 2px solid #8c97e7; outline-offset: 3px;}
+.cluster-toggle:disabled {cursor: default; opacity: .65;}
+.cluster-footer {position: absolute; bottom: 13px; left: 28px; font-size: 10px; color: #96a1b4;}
+.memory-cluster.cluster-muted {border-color: #e6eaf0; background: #ffffff28;}
+.mode-space .memory-node {box-shadow: 0 5px 18px #596a9612;}
+.mode-space .memory-node > strong {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;}
+.mode-space .memory-node.selected,
+.mode-space .memory-node.highlighted {box-shadow: 0 0 0 4px #abb4fd18, 0 10px 28px #596a9622;}
 .memory-node::before {
   content: "";
   position: absolute;
@@ -408,6 +437,11 @@ h1 {
 .memory-node.historical {
   opacity: 0.62;
   background: #f7f9fce0;
+  box-shadow: 0 4px 14px #596a9608;
+}
+.memory-node.correction-pending {
+  opacity: .55;
+  border-style: dashed;
   box-shadow: 0 4px 14px #596a9608;
 }
 .memory-node.faded {
@@ -571,6 +605,28 @@ h1 {
 .entity-node.graph-layer-center {
   opacity: 1;
 }
+/* Answer focus takes precedence over ring/history styling. Inspection stays available. */
+.memory-node.faded,
+.entity-node.faded:not(.graph-layer-center) {
+  opacity: .22;
+}
+.memory-node.highlighted,
+.entity-node.highlighted,
+.memory-node.selected,
+.entity-node.selected,
+.memory-node.faded:hover,
+.memory-node.historical:hover,
+.memory-node.correction-pending:hover,
+.entity-node.faded:hover,
+.react-flow__node:focus-visible .memory-node,
+.react-flow__node:focus-visible .entity-node {
+  opacity: 1;
+}
+.entity-node.highlighted {
+  border-color: #9da9ed;
+  box-shadow: 0 0 0 5px #b7c0f218, 0 10px 28px #8494ca20;
+}
+.entity-node { transition: opacity .28s, border-color .28s, box-shadow .28s; }
 .graph-zone-label {
   width: 116px;
   padding: 6px 8px;

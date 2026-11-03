@@ -24,6 +24,7 @@ function card(item: MemoryItem): Memory {
     item.assertion.content_status !== "explicit" || m.modality === "hypothesis" ? "uncertain" : "fact";
   return {id: item.id, subject: m.subject, predicate: m.predicate, object: m.object,
     title: factTitle(item.assertion), kind, recorded: item.assertion.known_at,
+    objectType: item.assertion.raw_memory?.entity_type,
     condition: m.condition || undefined, serverEvidence: item.assertion.evidence.evidence_text,
     observed: a?.observed_at || a?.asserted_on || a?.asserted_start || undefined,
     valid: a?.coverage_start && a.coverage_through ? [a.coverage_start, a.coverage_through] : undefined,
@@ -32,6 +33,7 @@ function card(item: MemoryItem): Memory {
     reason: item.storage_actions.at(-1)?.event.reason || "已留存断言，存储动作未记录",
     serverKind: label(m.modality) + (item.assertion.polarity === "negated" ? " · 否定" : "") + (m.condition ? " · 有条件" : ""),
     serverHistorical: old, serverSupported: item.memory_status ? item.memory_status === "recorded" : chosen,
+    correctionPending: item.memory_status === "correction_pending",
     serverStatus: item.memory_status ? label(item.memory_status) + (item.source_count && item.source_count > 1 ? " · " + item.source_count + " 次来源" : "") : old ? "未选入最新状态" : chosen ? (r?.request.mode === "strict_history" ? "该日有证据支持" : "最新已知 · 有支持") :
       r ? (r.status === "supported" ? "未选作本次支持证据" : label(r.status)) : "可见断言 · 有效性未裁定"};
 }
@@ -203,7 +205,7 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
   }
   const memories = items.map(card).filter(m => (filter === "all" || (filter === "current" && m.serverSupported) ||
     (filter === "history" && m.serverHistorical) || (filter === "uncertain" && !m.serverSupported && !m.serverHistorical)) &&
-    (!search || (m.title + m.predicate).toLowerCase().includes(search.toLowerCase())));
+    (!search || [m.title, m.predicate, m.subject, m.object, m.condition || ""].join(" ").toLowerCase().includes(search.toLowerCase())));
   const chosen = items.find(i => i.id === selected);
   const displayedIds = new Set(memories.map(m => m.id));
   const memoryIds = new Set(items.filter(i => displayedIds.has(i.id)).flatMap(i => i.assertion_ids || [i.id]));
@@ -219,7 +221,7 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
   return <div className={"memory-app online-app " + (reduced ? "reduce-motion" : "")}>
     <header className="topbar"><div className="brand-group"><a className="brand" href="/"><span className="brand-mark"><i/><i/><i/></span><span>Temporal<span className="brand-light">Memory</span></span></a><ExperienceMode value={experience} disabled={busy || !!pending}/></div>
       <nav className="mode-nav" aria-label="画布模式">{([{id: "space", name: "Memory Space", icon: "space"}, {id: "timeline", name: "Timeline", icon: "time"}, {id: "graph", name: "Knowledge Graph", icon: "graph"}] as const).map(m =>
-        <button data-mode={m.id} key={m.id} className={mode === m.id ? "active" : ""} onClick={() => {setMode(m.id); select(null);}}><Icon name={m.icon} size={16}/><span>{m.name}</span></button>)}</nav>
+        <button data-mode={m.id} key={m.id} className={mode === m.id ? "active" : ""} onClick={() => {setMode(m.id); setEdgeId(null); if (selected && !items.some(i => i.id === selected)) setSelected(null);}}><Icon name={m.icon} size={16}/><span>{m.name}</span></button>)}</nav>
       <div className="header-actions"><select aria-label="选择在线会话" value={sid} onChange={e => setSid(e.target.value)} disabled={posting}>{!sid && <option value="">请选择会话</option>}{visibleSessions.map(s => <option key={s.id} value={s.id}>{s.title} · {s.mode}</option>)}</select>
         <button className="icon-button" aria-label="新建会话" disabled={!caps || posting} onClick={() => setNewSession(true)}><Icon name="plus"/></button>
         <span className="simulation-status"><i/>{session ? (session.mode === "live" ? "真实模型" : "后端联调 Mock") : caps?.live_enabled ? "真实服务已启用" : "真实服务未启用"}</span>
@@ -232,9 +234,10 @@ export default function OnlineApp({experience = "live"}: {experience?: "scenario
         <div className="canvas-context"><input className="search-input" aria-label="搜索记忆内容" placeholder="搜索记忆…" value={search} onChange={e => setSearch(e.target.value)}/><button className="text-link" onClick={() => setSettings(true)}>{strict ? "严格历史 · " + date : "最新已知"} · {cutoff ? "指定获知截止" : "最新获知"}</button><button className="icon-button" aria-label="刷新数据" disabled={!sid || loading} onClick={() => void refresh(sid)}><Icon name="reset" size={16}/></button></div>
       </div>
       <div className="canvas-area"><MemoryCanvas key={sid} memories={memories} relations={[]} mode={mode} selected={selected} onSelect={select}
-        onRelation={r => {setEdgeId(r.id); setSelected(null);}} highlights={showAnswer ? highlights : []} strict={strict} date={date} axis={axis}
+        clusterContext={items.map(card)} expandMatches={!!search.trim()}
+        onRelation={r => {setEdgeId(r.id); setSelected(null);}} highlights={showAnswer ? highlights : []} highlightedAssertions={showAnswer ? highlightedAssertions : []} strict={strict} date={date} axis={axis}
         draft={null} stage={0} reduced={reduced} focusId={focusId} online serverGraph={visibleGraph}/></div>
-      <div className="canvas-legend"><span><i className="legend-line"/>记忆与实体的来源关联</span><span><i className="legend-line dashed"/>{strict ? "待处理 / 该日依据不足" : "有待处理事项"}</span><span className="legend-hint">{graph?.incomplete ? "子图已达展示上限，可按关系筛选" : "浏览全部记忆 · 回答另行校验时间与预算"}</span></div>
+      <div className="canvas-legend">{mode === "space" ? <><span>按话题聚集 · 展开查看全部</span><span>同簇不代表同时成立</span></> : <><span><i className="legend-line"/>记忆与实体的来源关联</span><span><i className="legend-line dashed"/>{strict ? "待处理 / 该日依据不足" : "有待处理事项"}</span></>}<span className="legend-hint">{graph?.incomplete ? "子图已达展示上限，可按关系筛选" : "浏览全部记忆 · 回答另行校验时间与预算"}</span></div>
       {!sid && <div className="online-welcome glass"><h2>{experience === "scenarios" ? "开始一轮对话测试" : "开始你的记忆空间"}</h2><p>{caps?.live_enabled ? (experience === "scenarios" ? "为每组样例新建会话，逐条填入并发送。" : "新建真实模型会话，输入自己的对话。") : "此入口需要真实服务，请用启动脚本的 -Live 参数打开；模拟数据模式无需模型。"}</p><button className="primary-button" disabled={!caps} onClick={() => setNewSession(true)}>新建会话</button><a href="/?app=demo">返回模拟数据</a></div>}
       {chosen && <EvidenceDetail item={chosen} close={() => select(null)}/>}
       {entity && <aside className="detail-panel glass"><div className="panel-top"><h2>{entity.label}</h2><button className="icon-button" onClick={() => select(null)} aria-label="关闭详情"><Icon name="close"/></button></div><p>当前图范围内的事实边</p>{graph?.edges.filter(e => e.source === entity.id || e.target === entity.id).map(e => <button className="secondary-button full" key={e.id} onClick={() => {setEdgeId(e.id); setSelected(null);}}>{e.subject} — {e.predicate} → {e.object}</button>)}</aside>}

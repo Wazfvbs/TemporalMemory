@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -20,6 +20,7 @@ import {
 import { Icon } from "./Icon";
 import type { GraphView } from "./api";
 import { entityLabel, predicateLabel } from "./presentation";
+import { memoryClusters, clusterPositions, clusterHeight, CLUSTER_WIDTH, CLUSTER_PREVIEW } from "./clusters";
 import {
   dateSupport,
   isHistorical,
@@ -32,6 +33,8 @@ import {
 } from "./model";
 
 type CardData = {
+  cluster?: {title: string; caption: string; color: string; count: number; shown: number; height: number;
+    expanded: boolean; automatic: boolean; toggle: () => void};
   memory?: Memory;
   label?: string;
   entityKey?: string;
@@ -93,6 +96,19 @@ function Ports() {
   );
 }
 function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
+  if (data.cluster) {
+    const c = data.cluster;
+    return <section className={`memory-cluster ${data.faded ? "cluster-muted" : ""}`} style={{width: CLUSTER_WIDTH, height: c.height,
+      "--cluster-color": c.color} as React.CSSProperties} aria-label={`${c.title}，${c.count} 条记忆`}>
+      <header className="cluster-heading"><div><span className="cluster-kicker">MEMORY CLUSTER <i/> {c.count} 条</span>
+        <h3>{c.title}</h3><p>{c.caption}</p></div>
+        {c.count > CLUSTER_PREVIEW && <button className="cluster-toggle nodrag nopan" onClick={c.toggle}
+          disabled={c.automatic} aria-expanded={c.expanded} aria-label={`${c.expanded ? "收起" : "展开"}${c.title}`}>
+          {c.automatic ? "已定位相关记忆" : c.expanded ? "收起" : `展开全部 ${c.count}`}<span aria-hidden="true">{c.expanded ? "−" : "+"}</span>
+        </button>}</header>
+      <div className="cluster-footer">{c.shown < c.count ? `另有 ${c.count - c.shown} 条 · 展开查看历史与更多内容` : "话题相关，不代表同时成立"}</div>
+    </section>;
+  }
   if (data.graphRingGuide)
     return <div className="graph-ring-guide" style={{width: data.graphRingGuide * 2, height: data.graphRingGuide * 2}} />;
   if (data.graphZoneLabel)
@@ -107,7 +123,7 @@ function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
   const m = data.memory;
   if (data.entity)
     return (
-      <div className={`entity-node ${data.center ? "radial-center" : ""} ${data.graphLayer ? `graph-layer-${data.graphLayer}` : ""} ${selected ? "selected" : ""}`}>
+      <div className={`entity-node ${data.center ? "radial-center" : ""} ${data.graphLayer ? `graph-layer-${data.graphLayer}` : ""} ${selected ? "selected" : ""} ${data.highlighted ? "highlighted" : ""} ${data.faded ? "faded" : ""}`}>
         <Ports />
         <div className={`entity-avatar ${data.label === "林舟" ? "person-avatar" : ""}`}>
           {data.label === "林舟" ? "林" : <Icon name="graph" size={22} />}
@@ -127,7 +143,7 @@ function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
         : m.kind === "preference"
           ? "blue"
           : "mint";
-  const status = m.serverStatus ?? (data.draft
+  const status = m.correctionPending ? "更正涉及的旧值 · 待处理" : m.serverStatus ?? (data.draft
     ? "候选 · 尚未提交"
     : data.strict
       ? { supported: "该日有证据", unknown: "时间不确定", outside: "该日不适用" }[dateSupport(m, data.date!)]
@@ -140,7 +156,7 @@ function MemoryNode({ data, selected }: NodeProps<CanvasNode>) {
             : "最新已知");
   return (
     <div
-      className={`memory-node ${tone} ${data.graphZone ? `graph-zone-${data.graphZone}` : ""} ${data.graphRing ? `graph-ring-${data.graphRing}` : ""} ${data.graphLayer ? `graph-layer-${data.graphLayer}` : ""} ${selected ? "selected" : ""} ${data.historical ? "historical" : ""} ${data.highlighted ? "highlighted" : ""} ${data.faded ? "faded" : ""} ${data.draft ? "draft-node" : ""} ${data.compact ? "compact-node" : ""}`}
+      className={`memory-node ${tone} ${data.graphZone ? `graph-zone-${data.graphZone}` : ""} ${data.graphRing ? `graph-ring-${data.graphRing}` : ""} ${data.graphLayer ? `graph-layer-${data.graphLayer}` : ""} ${selected ? "selected" : ""} ${data.historical ? "historical" : ""} ${m.correctionPending ? "correction-pending" : ""} ${data.highlighted ? "highlighted" : ""} ${data.faded ? "faded" : ""} ${data.draft ? "draft-node" : ""} ${data.compact ? "compact-node" : ""}`}
     >
       {data.timeLabel && <div className="node-time-label">{data.timeLabel}</div>}
       <Ports />
@@ -190,7 +206,7 @@ function SoftEdge(props: EdgeProps) {
         <EdgeLabelRenderer>
           <button
             className={`relation-label nodrag nopan ${props.selected ? "selected" : ""}`}
-            style={{ transform: `translate(-50%, -50%) translate(${x}px,${y}px)` }}
+            style={{ transform: `translate(-50%, -50%) translate(${x}px,${y}px)`, opacity: props.style?.opacity }}
             onClick={() => (props.data?.inspect as (() => void) | undefined)?.()}
           >
             {props.label}
@@ -234,7 +250,6 @@ type LayoutItem = {
   y: number;
   targetX: number;
   targetY: number;
-  radius: number;
   layer: "fact" | "entity";
 };
 
@@ -246,11 +261,12 @@ function stableJitter(value: string) {
 
 function relaxLayer(items: LayoutItem[], width: number, height: number, minRadius: number) {
   // This is deliberately constrained: attraction keeps a node in its semantic
-  // sector while the small collision pass prevents cards from stacking.
-  for (let iteration = 0; iteration < 9; iteration += 1) {
+  // sector; the final passes only separate cards, without pulling them back together.
+  for (let iteration = 0; iteration < 36; iteration += 1) {
     for (const item of items) {
-      item.x += (item.targetX - item.x) * 0.12;
-      item.y += (item.targetY - item.y) * 0.12;
+      const attraction = iteration < 24 ? 0.035 : 0;
+      item.x += (item.targetX - item.x) * attraction;
+      item.y += (item.targetY - item.y) * attraction;
     }
     for (let i = 0; i < items.length; i += 1) {
       for (let j = i + 1; j < items.length; j += 1) {
@@ -258,13 +274,11 @@ function relaxLayer(items: LayoutItem[], width: number, height: number, minRadiu
         const right = items[j];
         const dx = (right.x + width / 2) - (left.x + width / 2);
         const dy = (right.y + height / 2) - (left.y + height / 2);
-        const overlapX = width + 30 - Math.abs(dx);
-        const overlapY = height + 26 - Math.abs(dy);
+        const overlapX = width + 48 - Math.abs(dx);
+        const overlapY = height + 36 - Math.abs(dy);
         if (overlapX <= 0 || overlapY <= 0) continue;
-        const length = Math.max(1, Math.hypot(dx, dy));
-        const push = Math.min(24, Math.max(overlapX, overlapY) * 0.18);
-        const px = (dx / length) * push;
-        const py = (dy / length) * push;
+        const px = overlapX < overlapY ? (Math.sign(dx) || 1) * (overlapX / 2 + 1) : 0;
+        const py = overlapX >= overlapY ? (Math.sign(dy) || 1) * (overlapY / 2 + 1) : 0;
         left.x -= px;
         left.y -= py;
         right.x += px;
@@ -274,10 +288,10 @@ function relaxLayer(items: LayoutItem[], width: number, height: number, minRadiu
     for (const item of items) {
       const cx = item.x + width / 2 - 600;
       const cy = item.y + height / 2 - 410;
-      const radius = Math.max(minRadius, Math.hypot(cx, cy));
-      if (radius <= minRadius) continue;
+      const radius = Math.max(1, Math.hypot(cx, cy));
+      if (radius >= minRadius) continue;
       const scale = minRadius / radius;
-      if (scale < 1) {
+      if (scale > 1) {
         item.x = 600 + cx * scale - width / 2;
         item.y = 410 + cy * scale - height / 2;
       }
@@ -326,6 +340,7 @@ function radialGraphNodes(nodes: CanvasNode[], edges: GraphLayoutEdge[]): Canvas
   const factCandidates = facts.map((node) => ({node, zone: zoneForFact(node)}));
   const entityCandidates = entities.map((node) => ({node, zone: zoneForEntity(node)}));
   const placed: LayoutItem[] = [];
+  let entityRadius = 780;
   const place = (candidates: {node: CanvasNode; zone: (typeof graphZones)[number]}[], layer: "fact" | "entity") => {
     const groups = groupByZone(candidates);
     for (const zone of graphZones) {
@@ -338,20 +353,21 @@ function radialGraphNodes(nodes: CanvasNode[], edges: GraphLayoutEdge[]): Canvas
         const lane = Math.floor(index / actualPerLane);
         const laneIndex = index % actualPerLane;
         const width = layer === "fact" ? 236 : 190;
-        const height = layer === "fact" ? 154 : 90;
+        const height = layer === "fact" ? 174 : 90;
         const spacing = layer === "fact" ? 0.43 : 0.34;
         const angle = zone.angle + (laneIndex - (actualPerLane - 1) / 2) * spacing + stableJitter(candidate.node.id) * 0.06;
-        const radius = (layer === "fact" ? 430 : 790) + lane * (layer === "fact" ? 190 : 150);
+        const radius = (layer === "fact" ? 440 : entityRadius) + lane * (layer === "fact" ? 230 : 190);
         const targetX = centerX + Math.cos(angle) * radius - width / 2;
         const targetY = centerY + Math.sin(angle) * radius - height / 2;
-        placed.push({node: candidate.node, zone, x: targetX, y: targetY, targetX, targetY, radius, layer});
+        placed.push({node: candidate.node, zone, x: targetX, y: targetY, targetX, targetY, layer});
       });
     }
   };
   place(factCandidates, "fact");
+  relaxLayer(placed, 236, 174, 400);
+  entityRadius = Math.max(entityRadius, ...placed.map(item => Math.hypot(item.x + 118 - centerX, item.y + 87 - centerY) + 310));
   place(entityCandidates, "entity");
-  relaxLayer(placed.filter((item) => item.layer === "fact"), 236, 154, 390);
-  relaxLayer(placed.filter((item) => item.layer === "entity"), 190, 90, 720);
+  relaxLayer(placed.filter((item) => item.layer === "entity"), 190, 90, entityRadius);
   const positionsById = new Map(placed.map((item) => [item.node.id, item]));
   const positioned: CanvasNode[] = nodes.map((node) => {
     if (node.id === center.id)
@@ -363,8 +379,8 @@ function radialGraphNodes(nodes: CanvasNode[], edges: GraphLayoutEdge[]): Canvas
       graphZone: item.zone.id, graphRing: item.layer === "fact" ? 2 : 3, graphLayer: item.layer}};
   });
   const activeZones = [...new Set(placed.map((item) => item.zone.id))];
-  const labelRadius = Math.max(980, ...placed.map((item) => item.radius + 105));
-  const ringGuides: CanvasNode[] = ([430, 790] as const).map((radius) => ({
+  const labelRadius = Math.max(980, ...placed.map((item) => Math.hypot(item.x + 118 - centerX, item.y + 87 - centerY) + 160));
+  const ringGuides: CanvasNode[] = [440, entityRadius].map((radius) => ({
     id: `graph-ring-${radius}`,
     type: "memory",
     position: {x: centerX - radius, y: centerY - radius},
@@ -384,6 +400,8 @@ function radialGraphNodes(nodes: CanvasNode[], edges: GraphLayoutEdge[]): Canvas
   return [...ringGuides, ...positioned, ...zoneLabels];
 }
 type Props = {
+  clusterContext?: Memory[];
+  expandMatches?: boolean;
   memories: Memory[];
   relations: Relation[];
   mode: Mode;
@@ -391,6 +409,7 @@ type Props = {
   onSelect: (id: string | null) => void;
   onRelation: (relation: Relation) => void;
   highlights: string[];
+  highlightedAssertions?: string[];
   strict: boolean;
   date: string;
   axis: "record" | "valid";
@@ -403,12 +422,68 @@ type Props = {
 };
 function CanvasInner(props: Props) {
   const { memories, mode, selected, onSelect, strict, date, axis } = props;
-  const { fitView, zoomIn, zoomOut, setCenter, getNode } = useReactFlow();
+  const { fitView: fitAll, zoomIn, zoomOut, setCenter, getNode, getNodes } = useReactFlow();
+  // Decorative rings and sector labels must not shrink the readable card viewport.
+  const fitView = useCallback((options: Parameters<typeof fitAll>[0]) => fitAll({...options,
+    nodes: getNodes().filter(n => n.data.memory || n.data.entity || n.data.cluster),
+  }), [fitAll, getNodes]);
   const [zoom, setZoom] = useState(1);
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
   const [graphLayout, setGraphLayout] = useState<"radial" | "linear">("radial");
+  const [expandedClusters, setExpandedClusters] = useState<Set<string>>(() => new Set());
+  const [allMemories, setAllMemories] = useState(false);
   const flowRef = useRef<HTMLDivElement>(null);
   const baseNodes = useMemo<CanvasNode[]>(() => {
+    if (mode === "space") {
+      const focusedMemory = memories.find(m => m.id === selected);
+      const focusHighlights = props.highlights.length ? props.highlights : focusedMemory
+        ? memories.filter(m => m.id === selected || m.object === focusedMemory.object || m.subject === focusedMemory.object
+          || m.condition === focusedMemory.object).map(m => m.id) : [];
+      const groups = memoryClusters(memories, props.clusterContext || memories);
+      const layouts = groups.map(group => {
+        const automatic = !!props.expandMatches || group.memories.some(m => focusHighlights.includes(m.id) || m.id === selected);
+        const expanded = allMemories || automatic || expandedClusters.has(group.id);
+        const shown = expanded ? group.memories : group.memories.slice(0, CLUSTER_PREVIEW);
+        return {...group, automatic, expanded, shown, height: clusterHeight(shown.length)};
+      });
+      const positions = clusterPositions(layouts);
+      const result: CanvasNode[] = [];
+      for (const group of layouts) {
+        result.push({id: group.id, type: "memory", position: positions.get(group.id)!,
+          draggable: false, selectable: false, focusable: false, zIndex: -1,
+          style: {width: CLUSTER_WIDTH, height: group.height}, data: {
+            faded: focusHighlights.length > 0 && !group.memories.some(m => focusHighlights.includes(m.id)),
+            cluster: {title: group.title, caption: group.caption, color: group.color, count: group.memories.length,
+              shown: group.shown.length, height: group.height, expanded: group.expanded,
+              automatic: group.automatic || allMemories, toggle: () => setExpandedClusters(old => {
+                const next = new Set(old); if (next.has(group.id)) next.delete(group.id); else next.add(group.id); return next;
+              })},
+          }});
+        group.shown.forEach((memory, i) => result.push({id: memory.id, type: "memory", parentId: group.id, extent: "parent",
+          position: {x: 28 + (i % 2) * 264, y: 94 + Math.floor(i / 2) * 184}, selected: selected === memory.id,
+          ariaLabel: `${memory.title}，查看记忆与来源`, data: {memory,
+            historical: props.online ? memory.serverHistorical : isHistorical(memory, memories),
+            highlighted: focusHighlights.includes(memory.id), faded: focusHighlights.length > 0 && !focusHighlights.includes(memory.id), strict, date}}));
+      }
+      if (props.draft?.memory) result.push({id: "candidate", type: "memory", position: {x: 0, y: -210},
+        data: {memory: props.draft.memory, draft: true, highlighted: true}});
+      return result;
+    }
+    const focusNodes = (rows: CanvasNode[], links: GraphLayoutEdge[]) => {
+      const cited = new Set(rows.filter(n => n.data.memory && props.highlights.includes(n.data.memory.id)).map(n => n.id));
+      const related = new Set(cited);
+      for (const edge of links) {
+        if (cited.has(edge.source) || cited.has(edge.target) || edge.assertion_ids?.some(id => props.highlights.includes(id) || props.highlightedAssertions?.includes(id))) {
+          related.add(edge.source);
+          related.add(edge.target);
+        }
+      }
+      const focused = props.highlights.length > 0;
+      return rows.map(n => ({...n, data: {...n.data,
+        highlighted: related.has(n.id) || n.data.draft,
+        faded: focused && !related.has(n.id) && !n.data.draft,
+      }}));
+    };
     if (props.online && mode === "graph") {
       const roles: Record<string, string> = {subject: "陈述主体", language: "编程语言", project: "项目", place: "地点", activity: "活动"};
       let claimRow = 0, subjectRow = 0, objectRow = 0;
@@ -425,9 +500,10 @@ function CanvasInner(props: Props) {
           ariaLabel: memory ? `${memory.title}，查看记忆与来源` : `${node.label}，图谱实体`,
         };
       });
+      const focusedNodes = focusNodes(graphNodes, props.serverGraph?.edges || []);
       return graphLayout === "radial"
-        ? radialGraphNodes(graphNodes, props.serverGraph?.edges || [])
-        : graphNodes;
+        ? radialGraphNodes(focusedNodes, props.serverGraph?.edges || [])
+        : focusedNodes;
     }
     const anchors = memories.map((m) => (axis === "record" ? m.recorded : m.valid?.[0] || m.observed));
     const origin = props.online ? Math.min(...anchors.filter(Boolean).map(a => Date.parse(a!))) : Date.parse("2026-09-01");
@@ -511,14 +587,24 @@ function CanvasInner(props: Props) {
         position: { x: 405, y: 220 },
         data: { memory: props.draft.memory, draft: true, highlighted: true },
       } as CanvasNode);
+    const links = props.relations.map(r => ({source: r.source, target: r.target, predicate: r.label, assertion_ids: r.evidence}));
+    if (!props.online) {
+      for (const m of memories) if (m.subject === "林舟") links.push({source: "person", target: m.id, predicate: m.predicate, assertion_ids: [m.id]});
+      links.push({source: "project", target: "tm", predicate: "研究对象", assertion_ids: ["project"]},
+        {source: "tm", target: "graph", predicate: "采用", assertion_ids: ["graph"]},
+        {source: "graph", target: "tkg", predicate: "技术对象", assertion_ids: ["graph"]});
+    }
+    const focusedNodes = focusNodes(rows, links);
     return mode === "graph" && graphLayout === "radial"
-      ? radialGraphNodes(rows, props.relations.map((relation) => ({source: relation.source, target: relation.target, predicate: relation.label})))
-      : rows;
-  }, [memories, mode, selected, strict, date, axis, props.highlights, props.draft, props.online, props.serverGraph, props.relations, graphLayout]);
+      ? radialGraphNodes(focusedNodes, links)
+      : focusedNodes;
+  }, [memories, mode, selected, strict, date, axis, props.highlights, props.highlightedAssertions, props.draft, props.online, props.serverGraph, props.relations, graphLayout,
+    props.clusterContext, props.expandMatches, props.focusId, allMemories, expandedClusters]);
   // Keep dragged positions while updating data. A mode switch intentionally changes layout.
   const [layoutMode, setLayoutMode] = useState(`${mode}-${axis}-${graphLayout}`);
+  const spaceShape = mode === "space" ? baseNodes.map(n => n.id + (n.data.cluster?.height || "")).join("|") : "";
   useEffect(() => {
-    const layout = `${mode}-${axis}-${graphLayout}`;
+    const layout = `${mode}-${axis}-${graphLayout}-${spaceShape}`;
     setNodes((old) =>
       baseNodes.map((n) => ({
         ...n,
@@ -528,8 +614,9 @@ function CanvasInner(props: Props) {
       })),
     );
     setLayoutMode(layout);
-  }, [baseNodes, mode, axis, graphLayout, layoutMode]);
-  const ids = baseNodes.map((m) => m.id).join("|");
+  }, [baseNodes, mode, axis, graphLayout, layoutMode, spaceShape]);
+  // Expansion should not zoom the user out or move the viewport away from the answer.
+  const ids = baseNodes.filter(n => mode !== "space" || n.data.cluster).map((m) => m.id).join("|");
   useEffect(() => {
     if (!flowRef.current) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -547,6 +634,7 @@ function CanvasInner(props: Props) {
           padding: mode === "timeline" ? 0.14 : 0.12,
           duration: props.reduced ? 0 : 600,
           maxZoom: mode === "timeline" ? 0.85 : 1.05,
+          ...(mode === "space" ? {maxZoom: 0.8} : {}),
         }),
       90,
     );
@@ -555,13 +643,15 @@ function CanvasInner(props: Props) {
   useEffect(() => {
     if (!props.focusId) return;
     const node = getNode(props.focusId);
+    const parent = node?.parentId ? getNode(node.parentId) : undefined;
     if (node)
-      setCenter(node.position.x + (node.measured?.width || 230) / 2, node.position.y + 65, {
+      setCenter(node.position.x + (parent?.position.x || 0) + (node.measured?.width || 230) / 2, node.position.y + (parent?.position.y || 0) + 65, {
         zoom: 1.15,
         duration: props.reduced ? 0 : 500,
       });
-  }, [props.focusId, getNode, setCenter, props.reduced]);
+  }, [props.focusId, getNode, setCenter, props.reduced, spaceShape]);
   const edges = useMemo<Edge[]>(() => {
+    if (mode === "space") return [];
     if (props.online) {
       if (mode !== "graph") return [];
       const byId = new Map(nodes.map((node) => [node.id, node]));
@@ -572,8 +662,8 @@ function CanvasInner(props: Props) {
         const memoryNode = source?.data.memory ? source : target?.data.memory ? target : undefined;
         const isCenterEdge = e.source === centerId || e.target === centerId;
         const isObjectEdge = !!memoryNode && (source?.data.memory ? target?.data.entity : source?.data.entity);
-        const highlighted = (e.assertion_ids || []).some(id => props.highlights.includes(id));
-        const active = highlighted || e.source === selected || e.target === selected;
+        const highlighted = !!memoryNode?.data.highlighted || (e.assertion_ids || []).some(id => props.highlightedAssertions?.includes(id));
+        const active = props.highlights.length > 0 ? highlighted : e.source === selected || e.target === selected;
         const muted = !active && !isCenterEdge;
         const toRight = (target?.position.x || 0) >= (source?.position.x || 0);
         const uncertain = e.kind === "assertion_reference"
@@ -606,8 +696,9 @@ function CanvasInner(props: Props) {
       evidence: string[],
       temporary = false,
     ) => {
-      const active =
-        evidence.some((e) => props.highlights.includes(e)) || selected === source || selected === target;
+      const active = props.highlights.length > 0
+        ? evidence.some((e) => props.highlights.includes(e))
+        : selected === source || selected === target;
       const uncertain = evidence.some((id) => {
         const m = memories.find((m) => m.id === id);
         return (
@@ -632,7 +723,7 @@ function CanvasInner(props: Props) {
           stroke: temporary ? "#E8AD61" : active ? "#929af4" : "#ced6e6",
           strokeWidth: active ? 1.8 : 1.2,
           strokeDasharray: temporary || uncertain ? "5 6" : undefined,
-          opacity: props.highlights.length && !active ? 0.35 : 1,
+          opacity: props.highlights.length && !active ? 0.12 : 1,
         },
         data: { inspect: () => props.onRelation({ id, source, target, label, evidence }) },
       });
@@ -665,6 +756,7 @@ function CanvasInner(props: Props) {
     props.draft,
     props.stage,
     props.highlights,
+    props.highlightedAssertions,
     selected,
     strict,
     date,
@@ -682,12 +774,12 @@ function CanvasInner(props: Props) {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={(changes) => setNodes((n) => applyNodeChanges(changes, n))}
-        onNodeClick={(_, n) => n.id !== "candidate" && onSelect(n.id)}
+        onNodeClick={(_, n) => n.id !== "candidate" && !n.data.cluster && onSelect(n.id)}
         onPaneClick={() => onSelect(null)}
         onEdgeClick={(_, edge) => (edge.data?.inspect as () => void)?.()}
         onMove={(_, v) => setZoom(v.zoom)}
         fitView
-        fitViewOptions={{ padding: 0.12 }}
+        fitViewOptions={{ padding: 0.12, nodes: baseNodes.filter(n => n.data.memory || n.data.entity || n.data.cluster) }}
         minZoom={0.25}
         maxZoom={1.8}
         nodesConnectable={false}
@@ -708,6 +800,10 @@ function CanvasInner(props: Props) {
         </div>
       )}
       <div className="canvas-tools glass">
+        {mode === "space" && <button className="graph-layout-button" onClick={() => setAllMemories(value => !value)}
+          aria-label={allMemories ? "恢复记忆簇概览" : "展开所有记忆簇"} aria-pressed={allMemories}>
+          {allMemories ? "全部记忆" : "记忆簇"}
+        </button>}
         {mode === "graph" && (
           <button
             className="graph-layout-button"

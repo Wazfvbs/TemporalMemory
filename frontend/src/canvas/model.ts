@@ -17,8 +17,10 @@ export type Memory = {
   action: Action | "未记录";
   serverStatus?: string;
   serverHistorical?: boolean;
+  correctionPending?: boolean;
   serverSupported?: boolean;
   serverKind?: string;
+  objectType?: string;
   serverEvidence?: string;
   reason: string;
   supersededBy?: string;
@@ -44,6 +46,7 @@ export const initial: Snapshot = {
       subject: "林舟",
       predicate: "喜欢",
       object: "Python",
+      objectType: "programming_language",
       title: "喜欢用 Python 写代码",
       kind: "preference",
       recorded: "2026-10-01",
@@ -57,6 +60,7 @@ export const initial: Snapshot = {
       subject: "林舟",
       predicate: "喜欢",
       object: "Go",
+      objectType: "programming_language",
       title: "也喜欢 Go 的简洁",
       kind: "preference",
       recorded: "2026-10-08",
