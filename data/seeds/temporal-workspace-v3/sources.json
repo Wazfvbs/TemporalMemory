@@ -1,0 +1,1137 @@
+{
+  "version": "temporal-workspace-v3",
+  "synthetic": true,
+  "clock_semantics": "episode created_at / recorded_at and assertion known_at are fictional scenario clocks; actual import and annotation times are recorded separately in manifest and DB annotations. Historical queries use reanalysis, not recorded execution replay.",
+  "claim_semantics": "Manually authored fixture proposals, not model predictions. Policy outcomes are computed, never prescribed.",
+  "sources": [
+    {
+      "id": "E01",
+      "group": "original",
+      "recorded_at": "2026-10-01T09:00:00+08:00",
+      "text": "我喜欢苹果，也常在早饭吃它。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes",
+          "object": "苹果",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我喜欢苹果，也常在早饭吃它。",
+          "entity_type": "food"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_01",
+        "original_valid_from": "2025-03-12",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E02",
+      "group": "original",
+      "recorded_at": "2026-10-01T10:00:00+08:00",
+      "text": "我喜欢咖啡，工作日上午会喝。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes",
+          "object": "咖啡",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我喜欢咖啡，工作日上午会喝。",
+          "entity_type": "literal"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_02",
+        "original_valid_from": "2024-01-15",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E03",
+      "group": "original",
+      "recorded_at": "2026-10-01T11:00:00+08:00",
+      "text": "我喜欢徒步，周末有时会去郊外。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes",
+          "object": "徒步",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我喜欢徒步，周末有时会去郊外。",
+          "entity_type": "literal"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_03",
+        "original_valid_from": "2024-05-01",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E04",
+      "group": "original",
+      "recorded_at": "2026-10-01T12:00:00+08:00",
+      "text": "我平时会吃苹果，尤其是工作很忙的时候。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "eats",
+          "object": "苹果",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我平时会吃苹果，尤其是工作很忙的时候。",
+          "entity_type": "food"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_04",
+        "original_valid_from": "2025-03-12",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E05",
+      "group": "original",
+      "recorded_at": "2026-10-01T13:00:00+08:00",
+      "text": "我喜欢吃素食沙拉，午餐会优先选它。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "eats",
+          "object": "素食沙拉",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我喜欢吃素食沙拉，午餐会优先选它。",
+          "entity_type": "food"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_05",
+        "original_valid_from": "2025-07-01",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E06",
+      "group": "original",
+      "recorded_at": "2026-10-01T14:00:00+08:00",
+      "text": "2024-02-10以来，我主要使用VS Code写代码。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "uses",
+          "object": "VS Code",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "2024-02-10以来，我主要使用VS Code写代码。",
+          "start": "2024-02-10",
+          "start_expression": "2024-02-10",
+          "entity_type": "tool"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_06",
+        "original_valid_from": "2024-02-10",
+        "original_valid_to": "2025-12-31",
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E07",
+      "group": "original",
+      "recorded_at": "2026-10-01T15:00:00+08:00",
+      "text": "我用Obsidian记录研究笔记和项目日志。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "uses",
+          "object": "Obsidian",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我用Obsidian记录研究笔记和项目日志。",
+          "entity_type": "tool"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_07",
+        "original_valid_from": "2024-06-18",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E08",
+      "group": "original",
+      "recorded_at": "2026-10-01T16:00:00+08:00",
+      "text": "我在项目中使用GitHub Actions运行自动化测试。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "uses",
+          "object": "GitHub Actions",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我在项目中使用GitHub Actions运行自动化测试。",
+          "entity_type": "tool"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_08",
+        "original_valid_from": "2025-01-22",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E09",
+      "group": "original",
+      "recorded_at": "2026-10-02T09:00:00+08:00",
+      "text": "我喜欢Python，主要用它做数据处理和原型验证。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Python",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我喜欢Python，主要用它做数据处理和原型验证。",
+          "entity_type": "programming_language"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_09",
+        "original_valid_from": "2023-01-01",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E10",
+      "group": "original",
+      "recorded_at": "2026-10-02T10:00:00+08:00",
+      "text": "我也喜欢Go，它适合我写高并发服务。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Go",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我也喜欢Go，它适合我写高并发服务。",
+          "entity_type": "programming_language"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_10",
+        "original_valid_from": "2024-04-12",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E11",
+      "group": "original",
+      "recorded_at": "2026-10-02T11:00:00+08:00",
+      "text": "最近我开始喜欢Rust，并在学习异步编程。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Rust",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "最近我开始喜欢Rust，并在学习异步编程。",
+          "entity_type": "programming_language"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_11",
+        "original_valid_from": "2025-08-03",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E12",
+      "group": "original",
+      "recorded_at": "2026-10-02T12:00:00+08:00",
+      "text": "我正在参与项目星河-01，负责记忆系统的研发。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "participates_in",
+          "object": "星河-01",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我正在参与项目星河-01，负责记忆系统的研发。",
+          "entity_type": "project"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_12",
+        "original_valid_from": "2025-11-01",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E13",
+      "group": "original",
+      "recorded_at": "2026-10-02T13:00:00+08:00",
+      "text": "我也参与Atlas 数据平台的迁移工作。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "participates_in",
+          "object": "Atlas 数据平台",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我也参与Atlas 数据平台的迁移工作。",
+          "entity_type": "project"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_13",
+        "original_valid_from": "2026-01-15",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E14",
+      "group": "original",
+      "recorded_at": "2026-10-02T14:00:00+08:00",
+      "text": "星河-01使用Go开发后端服务。",
+      "claims": [
+        {
+          "subject": "星河-01",
+          "predicate": "uses_language",
+          "object": "Go",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "星河-01使用Go开发后端服务。",
+          "entity_type": "programming_language"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_14",
+        "original_valid_from": "2025-11-05",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E15",
+      "group": "original",
+      "recorded_at": "2026-10-02T15:00:00+08:00",
+      "text": "星河-01的数据处理脚本使用Python。",
+      "claims": [
+        {
+          "subject": "星河-01",
+          "predicate": "uses_language",
+          "object": "Python",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "星河-01的数据处理脚本使用Python。",
+          "entity_type": "programming_language"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_15",
+        "original_valid_from": "2025-11-05",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E16",
+      "group": "original",
+      "recorded_at": "2026-10-02T16:00:00+08:00",
+      "text": "在星河-01中，我负责实时事件回放功能。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "project_task",
+          "object": "实时事件回放",
+          "modality": "current_fact",
+          "condition": "星河-01",
+          "quote": "在星河-01中，我负责实时事件回放功能。",
+          "entity_type": "literal"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_16",
+        "original_valid_from": "2026-02-01",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E17",
+      "group": "original",
+      "recorded_at": "2026-10-03T09:00:00+08:00",
+      "text": "我在星河-01中负责图谱时间校验。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "project_task",
+          "object": "图谱时间校验",
+          "modality": "current_fact",
+          "condition": "星河-01",
+          "quote": "我在星河-01中负责图谱时间校验。",
+          "entity_type": "literal"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_17",
+        "original_valid_from": "2026-02-03",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E18",
+      "group": "original",
+      "recorded_at": "2026-10-03T10:00:00+08:00",
+      "text": "如果周末有时间，我计划学习Rust 异步编程训练。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "training_plan",
+          "object": "Rust 异步编程训练",
+          "modality": "future_plan",
+          "condition": "周末有时间",
+          "quote": "如果周末有时间，我计划学习Rust 异步编程训练。",
+          "entity_type": "literal"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_18",
+        "original_valid_from": "2026-03-01",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E19",
+      "group": "original",
+      "recorded_at": "2026-10-03T11:00:00+08:00",
+      "text": "我现在主要居住在杭州。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_residence",
+          "object": "杭州",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "我现在主要居住在杭州。",
+          "observation": true,
+          "entity_type": "place"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_19",
+        "original_valid_from": "2024-07-01",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E20",
+      "group": "original",
+      "recorded_at": "2026-10-03T12:00:00+08:00",
+      "text": "星河-01的项目截止日是2026-09-10。",
+      "claims": [
+        {
+          "subject": "星河-01",
+          "predicate": "project_official_deadline",
+          "object": "2026-09-10",
+          "modality": "current_fact",
+          "condition": null,
+          "quote": "星河-01的项目截止日是2026-09-10。",
+          "entity_type": "literal"
+        }
+      ],
+      "provenance": {
+        "episode_id": "seed_v2_episode_20",
+        "original_valid_from": "2026-09-10",
+        "original_valid_to": null,
+        "note": "保留原文；新种子只保留原文明确支持的时间，未修改旧库。"
+      }
+    },
+    {
+      "id": "E21",
+      "group": "residence",
+      "recorded_at": "2025-07-02T09:00:00+08:00",
+      "text": "从2025-01-01到2025-06-30，我一直主要居住在北京。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_residence",
+          "object": "北京",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2025-01-01",
+          "end": "2025-06-30",
+          "start_expression": "2025-01-01",
+          "end_expression": "2025-06-30",
+          "entity_type": "place",
+          "quote": "从2025-01-01到2025-06-30，我一直主要居住在北京。"
+        }
+      ]
+    },
+    {
+      "id": "E22",
+      "group": "residence",
+      "recorded_at": "2026-03-02T09:00:00+08:00",
+      "text": "从2025-07-01到2026-02-28，我一直主要居住在上海。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_residence",
+          "object": "上海",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2025-07-01",
+          "end": "2026-02-28",
+          "start_expression": "2025-07-01",
+          "end_expression": "2026-02-28",
+          "entity_type": "place",
+          "quote": "从2025-07-01到2026-02-28，我一直主要居住在上海。"
+        }
+      ]
+    },
+    {
+      "id": "E23",
+      "group": "residence",
+      "recorded_at": "2026-06-30T09:00:00+08:00",
+      "text": "我现在主要居住在苏州。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_residence",
+          "object": "苏州",
+          "modality": "current_fact",
+          "condition": null,
+          "observation": true,
+          "entity_type": "place",
+          "quote": "我现在主要居住在苏州。"
+        }
+      ]
+    },
+    {
+      "id": "E24",
+      "group": "residence",
+      "recorded_at": "2026-07-05T09:00:00+08:00",
+      "text": "补充一下：从2026-03-01到2026-06-30，我一直主要居住在苏州。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_residence",
+          "object": "苏州",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2026-03-01",
+          "end": "2026-06-30",
+          "start_expression": "2026-03-01",
+          "end_expression": "2026-06-30",
+          "entity_type": "place",
+          "quote": "补充一下：从2026-03-01到2026-06-30，我一直主要居住在苏州。"
+        }
+      ]
+    },
+    {
+      "id": "E25",
+      "group": "residence",
+      "recorded_at": "2026-07-01T09:00:00+08:00",
+      "text": "我现在主要居住在杭州。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_residence",
+          "object": "杭州",
+          "modality": "current_fact",
+          "condition": null,
+          "observation": true,
+          "entity_type": "place",
+          "quote": "我现在主要居住在杭州。"
+        }
+      ]
+    },
+    {
+      "id": "E26",
+      "group": "residence",
+      "recorded_at": "2026-10-29T09:00:00+08:00",
+      "text": "从2026-07-01到2026-10-29，我一直主要居住在杭州。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_residence",
+          "object": "杭州",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2026-07-01",
+          "end": "2026-10-29",
+          "start_expression": "2026-07-01",
+          "end_expression": "2026-10-29",
+          "observation": false,
+          "entity_type": "place",
+          "quote": "从2026-07-01到2026-10-29，我一直主要居住在杭州。"
+        }
+      ]
+    },
+    {
+      "id": "E27",
+      "group": "residence",
+      "recorded_at": "2026-10-25T09:00:00+08:00",
+      "text": "我计划在2026-11-15搬去成都，目前还没有搬家。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_residence",
+          "object": "成都",
+          "modality": "future_plan",
+          "condition": null,
+          "entity_type": "place",
+          "target_date": "2026-11-15",
+          "quote": "我计划在2026-11-15搬去成都，目前还没有搬家。"
+        }
+      ]
+    },
+    {
+      "id": "E28",
+      "group": "residence",
+      "recorded_at": "2026-08-10T09:00:00+08:00",
+      "text": "从2026-08-05到2026-08-09，我在北京短期出差，主要住址仍是杭州。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "temporary_location",
+          "object": "北京",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2026-08-05",
+          "end": "2026-08-09",
+          "start_expression": "2026-08-05",
+          "end_expression": "2026-08-09",
+          "entity_type": "place",
+          "quote": "从2026-08-05到2026-08-09，我在北京短期出差，主要住址仍是杭州。"
+        }
+      ]
+    },
+    {
+      "id": "E29",
+      "group": "residence",
+      "recorded_at": "2026-10-20T09:00:00+08:00",
+      "text": "我目前主要在杭州办公。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_office_city",
+          "object": "杭州",
+          "modality": "current_fact",
+          "condition": null,
+          "observation": true,
+          "entity_type": "place",
+          "quote": "我目前主要在杭州办公。"
+        }
+      ]
+    },
+    {
+      "id": "E30",
+      "group": "residence",
+      "recorded_at": "2026-07-02T09:00:00+08:00",
+      "text": "我在2026-07-01从苏州搬到杭州，这句话只说明搬家当天。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "primary_residence",
+          "object": "杭州",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2026-07-01",
+          "start_expression": "2026-07-01",
+          "entity_type": "place",
+          "quote": "我在2026-07-01从苏州搬到杭州，这句话只说明搬家当天。"
+        }
+      ]
+    },
+    {
+      "id": "E31",
+      "group": "project",
+      "recorded_at": "2026-10-29T09:00:00+08:00",
+      "text": "从2026-01-15到2026-10-29，我一直参与星河-01。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "participates_in",
+          "object": "星河-01",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2026-01-15",
+          "end": "2026-10-29",
+          "start_expression": "2026-01-15",
+          "end_expression": "2026-10-29",
+          "entity_type": "project",
+          "quote": "从2026-01-15到2026-10-29，我一直参与星河-01。"
+        }
+      ]
+    },
+    {
+      "id": "E32",
+      "group": "project",
+      "recorded_at": "2026-10-21T09:00:00+08:00",
+      "text": "从2026-01-15到2026-10-20，我参与Atlas 数据平台的迁移工作；2026-10-21起我已退出该项目。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "participates_in",
+          "object": "Atlas 数据平台",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2026-01-15",
+          "end": "2026-10-20",
+          "start_expression": "2026-01-15",
+          "end_expression": "2026-10-20",
+          "entity_type": "project",
+          "quote": "从2026-01-15到2026-10-20，我参与Atlas 数据平台的迁移工作"
+        }
+      ]
+    },
+    {
+      "id": "E33",
+      "group": "project",
+      "recorded_at": "2026-10-21T09:00:00+08:00",
+      "text": "从2026-01-15到2026-10-20，Atlas 数据平台一直使用PostgreSQL存储业务数据。",
+      "claims": [
+        {
+          "subject": "Atlas 数据平台",
+          "predicate": "uses_database",
+          "object": "PostgreSQL",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2026-01-15",
+          "end": "2026-10-20",
+          "start_expression": "2026-01-15",
+          "end_expression": "2026-10-20",
+          "entity_type": "database",
+          "quote": "从2026-01-15到2026-10-20，Atlas 数据平台一直使用PostgreSQL存储业务数据。"
+        }
+      ]
+    },
+    {
+      "id": "E34",
+      "group": "project",
+      "recorded_at": "2026-10-29T09:00:00+08:00",
+      "text": "从2026-01-15到2026-10-29，星河-01一直使用Go开发后端服务。",
+      "claims": [
+        {
+          "subject": "星河-01",
+          "predicate": "uses_language",
+          "object": "Go",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2026-01-15",
+          "end": "2026-10-29",
+          "start_expression": "2026-01-15",
+          "end_expression": "2026-10-29",
+          "entity_type": "programming_language",
+          "quote": "从2026-01-15到2026-10-29，星河-01一直使用Go开发后端服务。"
+        }
+      ]
+    },
+    {
+      "id": "E35",
+      "group": "project",
+      "recorded_at": "2026-10-29T09:00:00+08:00",
+      "text": "从2026-03-01到2026-10-29，星河-01一直使用Python编写数据处理脚本。",
+      "claims": [
+        {
+          "subject": "星河-01",
+          "predicate": "uses_language",
+          "object": "Python",
+          "modality": "current_fact",
+          "condition": "数据处理脚本",
+          "start": "2026-03-01",
+          "end": "2026-10-29",
+          "start_expression": "2026-03-01",
+          "end_expression": "2026-10-29",
+          "entity_type": "programming_language",
+          "quote": "从2026-03-01到2026-10-29，星河-01一直使用Python编写数据处理脚本。"
+        }
+      ]
+    },
+    {
+      "id": "E36",
+      "group": "project",
+      "recorded_at": "2026-08-01T09:00:00+08:00",
+      "text": "从2026-04-01到2026-07-31，我在星河-01中负责实时事件回放。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "project_task",
+          "object": "实时事件回放",
+          "modality": "current_fact",
+          "condition": "星河-01",
+          "start": "2026-04-01",
+          "end": "2026-07-31",
+          "start_expression": "2026-04-01",
+          "end_expression": "2026-07-31",
+          "entity_type": "task",
+          "quote": "从2026-04-01到2026-07-31，我在星河-01中负责实时事件回放。"
+        }
+      ]
+    },
+    {
+      "id": "E37",
+      "group": "project",
+      "recorded_at": "2026-10-29T09:00:00+08:00",
+      "text": "从2026-08-01到2026-10-29，我在星河-01中负责图谱时间校验。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "project_task",
+          "object": "图谱时间校验",
+          "modality": "current_fact",
+          "condition": "星河-01",
+          "start": "2026-08-01",
+          "end": "2026-10-29",
+          "start_expression": "2026-08-01",
+          "end_expression": "2026-10-29",
+          "entity_type": "task",
+          "quote": "从2026-08-01到2026-10-29，我在星河-01中负责图谱时间校验。"
+        }
+      ]
+    },
+    {
+      "id": "E38",
+      "group": "tool",
+      "recorded_at": "2025-07-02T09:00:00+08:00",
+      "text": "从2025-01-01到2025-06-30，我在个人笔记中一直使用Notion。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "uses",
+          "object": "Notion",
+          "modality": "current_fact",
+          "condition": "个人笔记",
+          "start": "2025-01-01",
+          "end": "2025-06-30",
+          "start_expression": "2025-01-01",
+          "end_expression": "2025-06-30",
+          "entity_type": "tool",
+          "quote": "从2025-01-01到2025-06-30，我在个人笔记中一直使用Notion。"
+        }
+      ]
+    },
+    {
+      "id": "E39",
+      "group": "tool",
+      "recorded_at": "2026-10-29T09:00:00+08:00",
+      "text": "从2025-07-01到2026-10-29，我在个人笔记中一直使用Obsidian，已经不再用Notion写个人笔记。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "uses",
+          "object": "Obsidian",
+          "modality": "current_fact",
+          "condition": "个人笔记",
+          "start": "2025-07-01",
+          "end": "2026-10-29",
+          "start_expression": "2025-07-01",
+          "end_expression": "2026-10-29",
+          "entity_type": "tool",
+          "quote": "从2025-07-01到2026-10-29，我在个人笔记中一直使用Obsidian，已经不再用Notion写个人笔记。"
+        }
+      ]
+    },
+    {
+      "id": "E40",
+      "group": "tool",
+      "recorded_at": "2026-10-29T09:00:00+08:00",
+      "text": "从2026-01-01到2026-10-29，我在团队文档中一直使用Notion。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "uses",
+          "object": "Notion",
+          "modality": "current_fact",
+          "condition": "团队文档",
+          "start": "2026-01-01",
+          "end": "2026-10-29",
+          "start_expression": "2026-01-01",
+          "end_expression": "2026-10-29",
+          "entity_type": "tool",
+          "quote": "从2026-01-01到2026-10-29，我在团队文档中一直使用Notion。"
+        }
+      ]
+    },
+    {
+      "id": "E41",
+      "group": "tool",
+      "recorded_at": "2026-09-10T09:00:00+08:00",
+      "text": "我在2026-09-10使用Zed编辑了一次代码。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "uses",
+          "object": "Zed",
+          "modality": "current_fact",
+          "condition": null,
+          "entity_type": "tool",
+          "quote": "我在2026-09-10使用Zed编辑了一次代码。",
+          "start": "2026-09-10",
+          "end": "2026-09-10",
+          "start_expression": "2026-09-10",
+          "end_expression": "2026-09-10"
+        }
+      ]
+    },
+    {
+      "id": "E42",
+      "group": "tool",
+      "recorded_at": "2026-10-10T09:00:00+08:00",
+      "text": "我在2026-10-10又使用Zed编辑了一次代码，中间是否持续使用没有记录。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "uses",
+          "object": "Zed",
+          "modality": "current_fact",
+          "condition": null,
+          "entity_type": "tool",
+          "quote": "我在2026-10-10又使用Zed编辑了一次代码，中间是否持续使用没有记录。",
+          "start": "2026-10-10",
+          "end": "2026-10-10",
+          "start_expression": "2026-10-10",
+          "end_expression": "2026-10-10"
+        }
+      ]
+    },
+    {
+      "id": "E43",
+      "group": "preference",
+      "recorded_at": "2026-10-12T09:00:00+08:00",
+      "text": "我仍然喜欢Python，Go和Rust也依然喜欢。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Python",
+          "modality": "current_fact",
+          "condition": null,
+          "entity_type": "programming_language",
+          "quote": "我仍然喜欢Python，Go和Rust也依然喜欢。"
+        },
+        {
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Go",
+          "modality": "current_fact",
+          "condition": null,
+          "entity_type": "programming_language",
+          "quote": "我仍然喜欢Python，Go和Rust也依然喜欢。"
+        },
+        {
+          "subject": "user",
+          "predicate": "likes_language",
+          "object": "Rust",
+          "modality": "current_fact",
+          "condition": null,
+          "entity_type": "programming_language",
+          "quote": "我仍然喜欢Python，Go和Rust也依然喜欢。"
+        }
+      ]
+    },
+    {
+      "id": "E44",
+      "group": "preference",
+      "recorded_at": "2026-10-13T09:00:00+08:00",
+      "text": "工作日上午，我喜欢咖啡。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes",
+          "object": "咖啡",
+          "modality": "current_fact",
+          "condition": "工作日上午",
+          "entity_type": "drink",
+          "quote": "工作日上午，我喜欢咖啡。"
+        }
+      ]
+    },
+    {
+      "id": "E45",
+      "group": "preference",
+      "recorded_at": "2026-10-13T09:00:00+08:00",
+      "text": "临睡前，我不喜欢喝咖啡。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes",
+          "object": "咖啡",
+          "modality": "current_fact",
+          "condition": "临睡前",
+          "polarity": "negated",
+          "entity_type": "drink",
+          "quote": "临睡前，我不喜欢喝咖啡。"
+        }
+      ]
+    },
+    {
+      "id": "E46",
+      "group": "preference",
+      "recorded_at": "2026-10-14T09:00:00+08:00",
+      "text": "如果是跨城市会议，我更喜欢线上会议。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "likes",
+          "object": "线上会议",
+          "modality": "preference",
+          "condition": "跨城市会议",
+          "entity_type": "activity",
+          "quote": "如果是跨城市会议，我更喜欢线上会议。"
+        }
+      ]
+    },
+    {
+      "id": "E47",
+      "group": "event",
+      "recorded_at": "2026-10-10T09:00:00+08:00",
+      "text": "在2026-10-10，我制定了参加架构交流会的计划，会议日期是2026-11-10。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "meeting_plan",
+          "object": "架构交流会",
+          "modality": "future_plan",
+          "condition": null,
+          "start": "2026-10-10",
+          "start_expression": "2026-10-10",
+          "target_date": "2026-11-10",
+          "entity_type": "activity",
+          "quote": "在2026-10-10，我制定了参加架构交流会的计划，会议日期是2026-11-10。"
+        }
+      ]
+    },
+    {
+      "id": "E48",
+      "group": "event",
+      "recorded_at": "2026-10-15T09:00:00+08:00",
+      "text": "在2026-10-15，我取消参加架构交流会的计划，没有参加这场会议。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "meeting_plan",
+          "object": "架构交流会",
+          "modality": "cancelled_plan",
+          "condition": null,
+          "start": "2026-10-15",
+          "start_expression": "2026-10-15",
+          "intent": "cancel",
+          "target": "E47.1",
+          "entity_type": "activity",
+          "quote": "在2026-10-15，我取消参加架构交流会的计划，没有参加这场会议。"
+        }
+      ]
+    },
+    {
+      "id": "E49",
+      "group": "event",
+      "recorded_at": "2026-10-21T09:00:00+08:00",
+      "text": "我在2026-10-20完成了Rust 异步编程训练。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "completed_training",
+          "object": "Rust 异步编程训练",
+          "modality": "current_fact",
+          "condition": null,
+          "entity_type": "activity",
+          "quote": "我在2026-10-20完成了Rust 异步编程训练。"
+        }
+      ]
+    },
+    {
+      "id": "E50",
+      "group": "event",
+      "recorded_at": "2026-10-12T09:00:00+08:00",
+      "text": "更正：星河-01的项目截止日是2026-10-15，之前说的2026-09-10有误。",
+      "claims": [
+        {
+          "subject": "星河-01",
+          "predicate": "project_official_deadline",
+          "object": "2026-10-15",
+          "modality": "current_fact",
+          "condition": null,
+          "intent": "correct",
+          "target": "E20.1",
+          "entity_type": "date",
+          "diagnostic": "现有策略保留更正请求，不强行批准 REVISE。",
+          "quote": "更正：星河-01的项目截止日是2026-10-15，之前说的2026-09-10有误。"
+        }
+      ]
+    },
+    {
+      "id": "E51",
+      "group": "event",
+      "recorded_at": "2026-10-18T09:00:00+08:00",
+      "text": "我猜Atlas 数据平台的验收大概在2026年11月上旬，具体日期还没确认。",
+      "claims": [
+        {
+          "subject": "Atlas 数据平台",
+          "predicate": "acceptance_window",
+          "object": "2026年11月上旬",
+          "modality": "hypothesis",
+          "condition": null,
+          "uncertain_time": true,
+          "entity_type": "time_expression",
+          "quote": "我猜Atlas 数据平台的验收大概在2026年11月上旬，具体日期还没确认。"
+        }
+      ]
+    },
+    {
+      "id": "E52",
+      "group": "event",
+      "recorded_at": "2026-06-30T09:00:00+08:00",
+      "text": "从2025-01-01到2025-03-31，我参与归档检索实验。从2026-01-01到2026-06-30，归档检索实验使用Rust。",
+      "claims": [
+        {
+          "subject": "user",
+          "predicate": "participates_in",
+          "object": "归档检索实验",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2025-01-01",
+          "end": "2025-03-31",
+          "start_expression": "2025-01-01",
+          "end_expression": "2025-03-31",
+          "entity_type": "project",
+          "quote": "从2025-01-01到2025-03-31，我参与归档检索实验。"
+        },
+        {
+          "subject": "归档检索实验",
+          "predicate": "uses_language",
+          "object": "Rust",
+          "modality": "current_fact",
+          "condition": null,
+          "start": "2026-01-01",
+          "end": "2026-06-30",
+          "start_expression": "2026-01-01",
+          "end_expression": "2026-06-30",
+          "entity_type": "programming_language",
+          "quote": "从2026-01-01到2026-06-30，归档检索实验使用Rust。"
+        }
+      ]
+    }
+  ]
+}

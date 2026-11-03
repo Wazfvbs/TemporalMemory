@@ -1,0 +1,18 @@
+{
+  "version": "temporal-workspace-v3.1",
+  "synthetic": true,
+  "sources": 52,
+  "assertions": 55,
+  "review_questions": 30,
+  "distinct_source_timestamps": 52,
+  "distinct_source_days": 39,
+  "first_source": "2025-03-12T14:36:21+08:00",
+  "last_source": "2026-10-29T20:06:57+08:00",
+  "parent_sources_sha256": "884af1f4da96a04262397f6aa3c9b5fe95652d15b38c5f3ddd425707da59ba12",
+  "files": {
+    "sources.json": "1e5fd96d8655d6d6fad929a257c414f8edeb6980e88743c8e612f38f1f2dc5fe",
+    "queries.json": "c52d9ed939b2070a82e97ea19c1d806007db7f4c7a68f72509d7ba6d02eb7899",
+    "QUERIES.md": "1755ea281e7a761a6be3272038af66265240ff013d4ee4c93c09acafa463c162",
+    "README.md": "3c397684ee0facb242b936e97dd2715b2daf181994da003b219433ea26dae5e9"
+  }
+}

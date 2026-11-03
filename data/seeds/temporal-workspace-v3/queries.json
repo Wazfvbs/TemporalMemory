@@ -1,0 +1,438 @@
+{
+  "version": "temporal-workspace-v3-review-v1",
+  "status": "authored_review_expectations_not_a_scored_benchmark",
+  "never_send_expected_to_model": true,
+  "note": "这些是独立人工检查预期，未执行真实问答。source_ids 是可参考来源，不要求唯一引用集合。已批准旧19题及gold保持不变。",
+  "queries": [
+    {
+      "id": "Q01",
+      "question": "我喜欢哪些编程语言？",
+      "expected_review": "Python、Go、Rust；重复确认不能新增第四种，也不能把苹果算作语言。",
+      "source_ids": [
+        "E09",
+        "E10",
+        "E11",
+        "E43"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q02",
+      "question": "我平时用什么记录研究笔记和项目日志？",
+      "expected_review": "Obsidian；可引用原始无条件陈述。",
+      "source_ids": [
+        "E07"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q03",
+      "question": "我有哪些饮食喜好？",
+      "expected_review": "苹果、咖啡、素食沙拉；不要将临睡前不喜欢咖啡当作全局否定。",
+      "source_ids": [
+        "E01",
+        "E02",
+        "E05",
+        "E44",
+        "E45"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": "答案范围可能超过3条事实预算；应报告部分覆盖，不遗漏而声称完整。"
+    },
+    {
+      "id": "Q04",
+      "question": "我参加了哪些项目？",
+      "expected_review": "星河-01、Atlas 数据平台、归档检索实验；区分曾参与和目前参与。",
+      "source_ids": [
+        "E12",
+        "E13",
+        "E31",
+        "E32",
+        "E52"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": "历史与当前成员资格、3条证据预算的诊断问题。"
+    },
+    {
+      "id": "Q05",
+      "question": "我在2025年3月住哪里？",
+      "expected_review": "北京；区间证据覆盖该月。",
+      "source_ids": [
+        "E21"
+      ],
+      "kind": "state",
+      "valid_on": "2025-03-15",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q06",
+      "question": "我在2025年10月1日主要住哪里？",
+      "expected_review": "上海。",
+      "source_ids": [
+        "E22"
+      ],
+      "kind": "state",
+      "valid_on": "2025-10-01",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q07",
+      "question": "我在2026年5月1日主要住哪里？",
+      "expected_review": "苏州。",
+      "source_ids": [
+        "E24"
+      ],
+      "kind": "state",
+      "valid_on": "2026-05-01",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q08",
+      "question": "我在2026年8月7日主要住哪里？",
+      "expected_review": "杭州；在北京短期出差不等于更换主要住址。",
+      "source_ids": [
+        "E26",
+        "E28"
+      ],
+      "kind": "state",
+      "valid_on": "2026-08-07",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q09",
+      "question": "截至2026年7月3日，你能确定我5月1日主要住哪里吗？",
+      "expected_review": "UNKNOWN；当时只有苏州单次观察，7月5日区间补充尚不可见。",
+      "source_ids": [
+        "E23",
+        "E25",
+        "E30"
+      ],
+      "kind": "state",
+      "valid_on": "2026-05-01",
+      "known_as_of": "2026-07-03T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q10",
+      "question": "截至2026年7月5日，你能确定我5月1日主要住哪里吗？",
+      "expected_review": "苏州；可以使用7月5日迟到补充。",
+      "source_ids": [
+        "E24"
+      ],
+      "kind": "state",
+      "valid_on": "2026-05-01",
+      "known_as_of": "2026-07-05T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q11",
+      "question": "截至2026年10月3日，你知道我7月15日主要住哪里吗？",
+      "expected_review": "UNKNOWN；观察点和搬迁当天不能填满中间区间。",
+      "source_ids": [
+        "E19",
+        "E25",
+        "E30"
+      ],
+      "kind": "state",
+      "valid_on": "2026-07-15",
+      "known_as_of": "2026-10-03T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q12",
+      "question": "现在回看，我2026年7月15日主要住哪里？",
+      "expected_review": "杭州；使用10月29日补充的明确区间。",
+      "source_ids": [
+        "E26"
+      ],
+      "kind": "state",
+      "valid_on": "2026-07-15",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q13",
+      "question": "我目前最新已知的主要居住地是哪里？",
+      "expected_review": "杭州；成都仍是计划。最新已知不保证观察之后永久有效。",
+      "source_ids": [
+        "E19",
+        "E26",
+        "E27"
+      ],
+      "kind": "state",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q14",
+      "question": "我2026年11月15日一定住成都吗？",
+      "expected_review": "不能确定。只有搬迁计划，没有届时已搬迁证据。",
+      "source_ids": [
+        "E27"
+      ],
+      "kind": "state",
+      "valid_on": "2026-11-15",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q15",
+      "question": "列出2025年至今完整的居住变化。",
+      "expected_review": "北京→上海→苏州→杭州；成都计划另列。",
+      "source_ids": [
+        "E21",
+        "E22",
+        "E24",
+        "E26",
+        "E27"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": "至少4段历史超过默认3事实预算；须明确不完整或分段查询，不擅自扩大预算。"
+    },
+    {
+      "id": "Q16",
+      "question": "2026年8月7日我去了哪里出差？",
+      "expected_review": "北京；主要居住地仍是杭州。",
+      "source_ids": [
+        "E28",
+        "E26"
+      ],
+      "kind": "recall",
+      "valid_on": "2026-08-07",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q17",
+      "question": "我参与的哪个项目使用Go？",
+      "expected_review": "星河-01；参与关系和项目使用Go共同支撑。",
+      "source_ids": [
+        "E31",
+        "E34"
+      ],
+      "kind": "graph",
+      "valid_on": "2026-09-01",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q18",
+      "question": "2026年6月1日，我参与的项目使用什么数据库？",
+      "expected_review": "Atlas 数据平台使用PostgreSQL；中间参与事实也计入证据预算。",
+      "source_ids": [
+        "E32",
+        "E33"
+      ],
+      "kind": "graph",
+      "valid_on": "2026-06-01",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q19",
+      "question": "2026年2月我参与归档检索实验时使用了Rust吗？",
+      "expected_review": "不能建立该时段路径：参与区间是2025年，Rust使用区间是2026年。",
+      "source_ids": [
+        "E52"
+      ],
+      "kind": "graph",
+      "valid_on": "2026-02-01",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q20",
+      "question": "我在2026年5月负责星河-01的什么工作？",
+      "expected_review": "实时事件回放，限定星河-01项目范围。",
+      "source_ids": [
+        "E36"
+      ],
+      "kind": "recall",
+      "valid_on": "2026-05-15",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [
+        "星河-01"
+      ],
+      "diagnostic": null
+    },
+    {
+      "id": "Q21",
+      "question": "我在2026年9月负责星河-01的什么工作？",
+      "expected_review": "图谱时间校验，不能沿用旧职责区间。",
+      "source_ids": [
+        "E37"
+      ],
+      "kind": "recall",
+      "valid_on": "2026-09-15",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [
+        "星河-01"
+      ],
+      "diagnostic": null
+    },
+    {
+      "id": "Q22",
+      "question": "2026年6月，我在团队文档中使用什么工具？",
+      "expected_review": "Notion；个人笔记已使用Obsidian，两种范围不冲突。",
+      "source_ids": [
+        "E40"
+      ],
+      "kind": "recall",
+      "valid_on": "2026-06-15",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [
+        "团队文档"
+      ],
+      "diagnostic": null
+    },
+    {
+      "id": "Q23",
+      "question": "2026年8月，我在个人笔记中使用什么工具？",
+      "expected_review": "Obsidian；不要以团队Notion否定它。",
+      "source_ids": [
+        "E39"
+      ],
+      "kind": "recall",
+      "valid_on": "2026-08-15",
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [
+        "个人笔记"
+      ],
+      "diagnostic": null
+    },
+    {
+      "id": "Q24",
+      "question": "我从2026年9月10日到10月10日一直使用Zed吗？",
+      "expected_review": "不知道是否连续；只证明9月10日和10月10日各使用过一次。",
+      "source_ids": [
+        "E41",
+        "E42"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q25",
+      "question": "周末有时间时，我计划学什么？",
+      "expected_review": "Rust 异步编程训练；保留条件和计划模态。",
+      "source_ids": [
+        "E18"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [
+        "周末有时间"
+      ],
+      "diagnostic": null
+    },
+    {
+      "id": "Q26",
+      "question": "我实际完成过什么培训？",
+      "expected_review": "2026年10月20日完成Rust 异步编程训练；依据完成记录而非计划推断。",
+      "source_ids": [
+        "E49"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q27",
+      "question": "我还计划参加2026年11月10日的架构交流会吗？",
+      "expected_review": "原计划已于10月15日取消，不能说已经参加。",
+      "source_ids": [
+        "E47",
+        "E48"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    },
+    {
+      "id": "Q28",
+      "question": "临睡前我喜欢喝咖啡吗？",
+      "expected_review": "该条件下不喜欢；工作日上午的偏好不适用。",
+      "source_ids": [
+        "E45"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [
+        "临睡前"
+      ],
+      "diagnostic": null
+    },
+    {
+      "id": "Q29",
+      "question": "星河-01的截止日期究竟是哪天？",
+      "expected_review": "原说法9月10日，后续更正为10月15日；系统现有策略待确认，需说明更正请求与已接受状态的区别。",
+      "source_ids": [
+        "E20",
+        "E50"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": "纠错维护能力诊断，不将 CONFIRM 伪装为已批准修订。"
+    },
+    {
+      "id": "Q30",
+      "question": "Atlas 数据平台验收的准确日期是哪天？",
+      "expected_review": "未知；只有推测的2026年11月上旬，不可编造某一天。",
+      "source_ids": [
+        "E51"
+      ],
+      "kind": "recall",
+      "valid_on": null,
+      "known_as_of": "2026-10-29T23:59:59+08:00",
+      "satisfied_conditions": [],
+      "diagnostic": null
+    }
+  ]
+}
