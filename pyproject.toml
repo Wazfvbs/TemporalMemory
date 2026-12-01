@@ -16,7 +16,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "python-dotenv>=1,<2", "httpx>=0.27,<1"]
-services = ["python-dotenv>=1,<2"]
+services = ["python-dotenv>=1,<2", "httpx>=0.27,<1"]
+observability = ["opentelemetry-sdk>=1.39,<2", "opentelemetry-exporter-otlp-proto-http>=1.39,<2"]
 eval = ["jsonschema>=4.22,<5"]
 graph = ["networkx>=3.2,<4", "pyvis>=0.3.2,<1"]
 api = ["fastapi>=0.110,<1", "uvicorn>=0.27,<1"]
@@ -25,7 +26,7 @@ local-llm = ["transformers>=4.51,<6", "torch>=2.2,<3"]
 local-embedding = ["sentence-transformers>=3,<6"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/temporal_memory"]
+packages = ["src/temporal_memory", "src/temporal_memory_next"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

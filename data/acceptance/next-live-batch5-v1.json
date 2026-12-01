@@ -1,0 +1,25 @@
+{
+  "protocol": "next-live-batch5-v1",
+  "purpose": "小规模诊断；不是已批准 Benchmark，不修改旧 gold，不生成准确率排名",
+  "messages": [
+    {"id":"P-E1","session":"preferences","text":"我喜欢 Python、Go 和 Rust 这三种编程语言。","message_at":"2026-01-03T09:00:00+08:00","known_at":"2026-01-03T09:00:00+08:00"},
+    {"id":"P-E2","session":"preferences","text":"我喜欢吃苹果，这里指的是水果。","message_at":"2026-01-09T10:00:00+08:00","known_at":"2026-01-09T10:00:00+08:00"},
+    {"id":"P-E3","session":"preferences","text":"我依然喜欢 Python，之前说喜欢 Go 和 Rust 也没有改变。","message_at":"2026-01-15T11:00:00+08:00","known_at":"2026-01-15T11:00:00+08:00"},
+    {"id":"J-E1","session":"project","text":"星河-01项目的截止日期是2026-09-10。","message_at":"2026-05-01T09:00:00+08:00","known_at":"2026-05-01T09:00:00+08:00"},
+    {"id":"J-E2","session":"project","text":"更正：星河-01项目的截止日期是2026-10-15，之前说的2026-09-10有误。","message_at":"2026-05-10T10:00:00+08:00","known_at":"2026-05-10T10:00:00+08:00"},
+    {"id":"J-E3","session":"project","text":"我参与星河-01项目，星河-01项目使用Go开发。","message_at":"2026-05-15T11:00:00+08:00","known_at":"2026-05-15T11:00:00+08:00"},
+    {"id":"T-E1","session":"temporal","text":"2026-01-01至2026-03-31，我居住在杭州。","message_at":"2026-04-02T09:00:00+08:00","known_at":"2026-04-02T09:00:00+08:00"},
+    {"id":"T-E2","session":"temporal","text":"补充一条迟到记录：2026-04-01我从杭州搬到了上海，在上海居住到2026-06-30。","message_at":"2026-07-01T10:00:00+08:00","known_at":"2026-08-10T10:00:00+08:00"},
+    {"id":"T-E3","session":"temporal","text":"如果北京办公室批准调动，我计划2026年12月搬到北京；现在尚未搬过去。","message_at":"2026-09-01T11:00:00+08:00","known_at":"2026-09-01T11:00:00+08:00"}
+  ],
+  "queries": [
+    {"id":"P-Q1","session":"preferences","question":"我喜欢哪些编程语言？"},
+    {"id":"P-Q2","session":"preferences","question":"我喜欢吃什么水果？"},
+    {"id":"J-Q1","session":"project","question":"星河-01项目什么时候截止？"},
+    {"id":"J-Q2","session":"project","question":"我参与的项目使用什么编程语言开发？"},
+    {"id":"T-Q1","session":"temporal","question":"2026-02-15我居住在哪里？","known_as_of":"2026-10-01T09:00:00+08:00"},
+    {"id":"T-Q2","session":"temporal","question":"2026-05-15我居住在哪里？","known_as_of":"2026-07-15T09:00:00+08:00"},
+    {"id":"T-Q3","session":"temporal","question":"2026-05-15我居住在哪里？","known_as_of":"2026-10-01T09:00:00+08:00"},
+    {"id":"T-Q4","session":"temporal","question":"我计划搬到哪里，需要满足什么条件？"}
+  ]
+}

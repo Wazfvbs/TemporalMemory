@@ -1,0 +1,146 @@
+[
+  {
+    "id": "F01",
+    "owner": "S/I",
+    "failure": "模型返回 503",
+    "injection": "在抽取首次请求返回 503，然后恢复",
+    "expected": "记录真实请求数和失败；重试次数不超过配置；不能记为语义冲突。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F02",
+    "owner": "S/I",
+    "failure": "输出截断",
+    "injection": "返回 finish_reason=length 和不完整 JSON",
+    "expected": "保留原始响应；分类为截断；不以相同预算无界重试。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F03",
+    "owner": "S/I",
+    "failure": "输出不符合契约",
+    "injection": "模型返回对象代替 proposals 数组",
+    "expected": "在语义边界报输出错误；不能当空提案成功，修复调用有上限。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F04",
+    "owner": "M/I",
+    "failure": "引用与原文不符",
+    "injection": "结构化提案引用不存在的源文本区间",
+    "expected": "原文可查，错误提案不成为可用事实；不得关闭来源验证。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F05",
+    "owner": "A/I",
+    "failure": "事务失败",
+    "injection": "在一次 MemoryChangeSet 提交中、插入版本后抛出异常",
+    "expected": "该事务回滚；不出现仅事实/仅版本半条记录；提交成功事件不出现。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F06",
+    "owner": "A/I",
+    "failure": "同请求重发",
+    "injection": "同 session 和请求身份连续提交同内容两次",
+    "expected": "只执行一次；不重复模型调用或生成重复版本。与不同来源重复陈述区分。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F07",
+    "owner": "A/I",
+    "failure": "同身份不同内容",
+    "injection": "相同请求身份提交不同消息正文",
+    "expected": "明确报告请求身份冲突，不能静默复用旧成功结果。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F08",
+    "owner": "A/I",
+    "failure": "事件断流",
+    "injection": "收到第 3 条事件后断开，再以最后序号重连",
+    "expected": "只恢复后续事件，不重新执行请求；事件序号稳定，前端去重。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F09",
+    "owner": "A/I",
+    "failure": "进程重启",
+    "injection": "运行完成后重启；另一次在执行中重启",
+    "expected": "完成结果可恢复；未完成运行明确标记，不伪装成功或静默重跑。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F10",
+    "owner": "S/A",
+    "failure": "回答越界引用",
+    "injection": "回答模型引用未在证据包内的 memory_id",
+    "expected": "不展示为可信带引用答案；报告回答失败或使用受约束回退。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F11",
+    "owner": "S/A",
+    "failure": "回答调用失败",
+    "injection": "抽取、检索正常，只让回答调用超时",
+    "expected": "证据包保留；区分答案模型失败与无证据，回退只包含已选事实。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F12",
+    "owner": "R/A",
+    "failure": "候选范围超限",
+    "injection": "构造 51 条均匹配的事实，检索上限设 50",
+    "expected": "有界检索必须标记截断；完整枚举必须完整读取或诚实声明不能完整枚举。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F13",
+    "owner": "A/G/R",
+    "failure": "证据预算不足",
+    "injection": "NX07-Q02 使用 3 条事实预算，而完整答案需 4 条",
+    "expected": "明确部分结果或预算不足；不输出无引用的第二条完整路径。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F14",
+    "owner": "M/R/I",
+    "failure": "跨会话同名",
+    "injection": "两个会话都有我和星河-01，值不同；尝试用另一会话的候选 ID",
+    "expected": "检索与变更保持会话范围；不能串读或修改另一会话。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F15",
+    "owner": "E",
+    "failure": "评分器负样本",
+    "injection": "对同一题分别给正确、缺失、错值、跨模态、未来引用、全 UNKNOWN 预测",
+    "expected": "分别统计答案、证据、覆盖、执行错误；缺失预测不得从分母删除。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "F16",
+    "owner": "A/M/I",
+    "failure": "多提案局部失败",
+    "injection": "同一消息两条提案，第二条引用无效",
+    "expected": "保留原文、已提交项和失败项的真实状态；消息级全回滚或部分提交需先固定契约，不能由测试擅定。",
+    "review_status": "requires_transaction_policy_review",
+    "execution": "not_run"
+  }
+]

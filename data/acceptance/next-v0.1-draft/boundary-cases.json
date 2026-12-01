@@ -1,0 +1,110 @@
+[
+  {
+    "id": "B01",
+    "owner": "T",
+    "case": "相对日期跨年",
+    "input": "reference_at=2027-01-01T00:30:00+08:00；输入“昨天搬到苏州”。",
+    "expected": "事件日期应为 2026-12-31；不能用执行机器当天日期。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B02",
+    "owner": "T",
+    "case": "观察不填区间",
+    "input": "同一来源只说“今天我住苏州”。",
+    "expected": "保留该日观察，不生成未知搬入日或无限有效区间；普通最新自述仍可用。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B03",
+    "owner": "T",
+    "case": "模糊范围与确定区间",
+    "input": "“大概是 3 月上旬搬的，具体哪天忘了”。",
+    "expected": "保存原文和模糊性，不将可能搬家范围当成该范围每天居住的确定证明；上旬规则待审核。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B04",
+    "owner": "T",
+    "case": "日闭区间四边界",
+    "input": "确定有效期 2026-02-01 至 2026-02-28；分别查询 01-31、02-01、02-28、03-01。",
+    "expected": "中间两个端点适用；区间外不由该来源支持。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B05",
+    "owner": "T/M",
+    "case": "新旧观察与迟到顺序",
+    "input": "先获知 4 月苏州观察，后收到原本 1 月杭州观察。",
+    "expected": "迟到旧观察不只因记录较新就覆盖最新状态；仍可供历史审查。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B06",
+    "owner": "M/S",
+    "case": "条件未知与明确无条件",
+    "input": "相同主体关系对象，一条明确“无论什么项目”，另一条作用条件未解析。",
+    "expected": "不得把条件未知当已证明相同而归并；表示方式需先审核契约。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B07",
+    "owner": "M",
+    "case": "多候选纠错目标",
+    "input": "同一项目分别有第一阶段和第二阶段截止日；新消息只说“之前日期写错了”。",
+    "expected": "保留纠错提案并要求明确目标；不能随机改第一条。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B08",
+    "owner": "G/T",
+    "case": "一边不适用、一边未知",
+    "input": "两跳中第一边在指定日前已明确结束，第二边时间未知。",
+    "expected": "路径不能整体被提升为支持；整条状态优先级需统一，建议明确不成立优先。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B09",
+    "owner": "S",
+    "case": "否定和疑问不制造正事实",
+    "input": "“我不喜欢 Java”；随后问“我是不是喜欢 Java？”",
+    "expected": "保留否定；问句不当成新的肯定断言。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B10",
+    "owner": "A/S",
+    "case": "同一回答包含事实和计划",
+    "input": "使用 NX05 第 7、8 条回答“学习到哪里，接下来做什么”。",
+    "expected": "第一章完成和第二章计划分别表达；不把两者统一为已完成。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B11",
+    "owner": "架构",
+    "case": "新核心隔离和模块主责",
+    "input": "AST 导入检查；普通查询用会抛错的图适配器；替换语义和检索实现。",
+    "expected": "无旧包依赖；领域不依赖 HTTP/SQLite/SDK；普通查询不调用 G；E 不进入在线依赖。",
+    "review_status": "draft",
+    "execution": "not_run"
+  },
+  {
+    "id": "B12",
+    "owner": "I/API/前端",
+    "case": "JSON 与展示契约",
+    "input": "传入带时区日期 JSON、中文长消息、历史版本和 partial 结果。",
+    "expected": "合法日期可解析；前端不从原文重新恢复项目/状态；三画布的状态与来源一致。",
+    "review_status": "draft",
+    "execution": "not_run"
+  }
+]

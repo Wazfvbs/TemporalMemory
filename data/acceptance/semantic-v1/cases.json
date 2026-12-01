@@ -1,0 +1,2127 @@
+{
+  "protocol": "next-semantic-acceptance-v1",
+  "semantic_protocol": "next-semantic-v3",
+  "scope": "hand_authored_task_references_not_model_predictions",
+  "records": [
+    {
+      "case_id": "SX01",
+      "task": "extract",
+      "title": "水果与编程工具分别识别",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "我喜欢吃苹果，也喜欢用 Kotlin 写移动应用。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢吃",
+              "object": "苹果",
+              "object_type": "fruit",
+              "modality": "preference"
+            },
+            "quote": "我喜欢吃苹果",
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢使用",
+              "object": "Kotlin",
+              "object_type": "programming_language",
+              "modality": "preference"
+            },
+            "quote": "喜欢用 Kotlin 写移动应用",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢吃",
+              "object": "苹果",
+              "object_type": "fruit",
+              "modality": "preference",
+              "context": []
+            },
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢使用",
+              "object": "Kotlin",
+              "object_type": "programming_language",
+              "modality": "preference",
+              "context": []
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "喜欢不决定对象类型；不得将苹果改成编程语言。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX02",
+      "task": "extract",
+      "title": "多值复述只表达三条独立偏好",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "我喜欢 Kotlin、Elixir 和 Clojure，这三种语言我都依然喜欢。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Kotlin",
+              "object_type": "programming_language",
+              "modality": "preference"
+            },
+            "quote": "我喜欢 Kotlin、Elixir 和 Clojure，这三种语言我都依然喜欢。",
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Elixir",
+              "object_type": "programming_language",
+              "modality": "preference"
+            },
+            "quote": "我喜欢 Kotlin、Elixir 和 Clojure，这三种语言我都依然喜欢。",
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Clojure",
+              "object_type": "programming_language",
+              "modality": "preference"
+            },
+            "quote": "我喜欢 Kotlin、Elixir 和 Clojure，这三种语言我都依然喜欢。",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Kotlin",
+              "object_type": "programming_language",
+              "modality": "preference",
+              "context": []
+            },
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Elixir",
+              "object_type": "programming_language",
+              "modality": "preference",
+              "context": []
+            },
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Clojure",
+              "object_type": "programming_language",
+              "modality": "preference",
+              "context": []
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "保留三条偏好；不另抽对这些语言的喜欢等抽象元断言。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX03",
+      "task": "extract",
+      "title": "同工具跨项目与职责并存",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "我在潮汐项目中用 Rust 写采集器，在灯塔项目中也用 Rust，但只负责部署。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "使用",
+              "object": "Rust",
+              "object_type": "programming_language",
+              "context": {
+                "project": "潮汐"
+              }
+            },
+            "quote": "我在潮汐项目中用 Rust 写采集器",
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "使用",
+              "object": "Rust",
+              "object_type": "programming_language",
+              "context": {
+                "project": "灯塔"
+              }
+            },
+            "quote": "在灯塔项目中也用 Rust，但只负责部署",
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "负责",
+              "object": "部署",
+              "context": {
+                "project": "灯塔"
+              }
+            },
+            "quote": "在灯塔项目中也用 Rust，但只负责部署",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "使用",
+              "object": "Rust",
+              "object_type": "programming_language",
+              "context": [
+                [
+                  "project",
+                  "潮汐"
+                ]
+              ]
+            },
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "使用",
+              "object": "Rust",
+              "object_type": "programming_language",
+              "context": [
+                [
+                  "project",
+                  "灯塔"
+                ]
+              ]
+            },
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "负责",
+              "object": "部署",
+              "context": [
+                [
+                  "project",
+                  "灯塔"
+                ]
+              ]
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "项目是结构化范围；工具相同不能跨范围合并。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX04",
+      "task": "extract",
+      "title": "人物职责游戏偏好和推测分开",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "陈宁负责灯塔的测试。我喜欢空洞骑士，猜测陈宁也喜欢这款游戏。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "陈宁",
+              "relation": "负责",
+              "object": "测试",
+              "context": {
+                "project": "灯塔"
+              }
+            },
+            "quote": "陈宁负责灯塔的测试",
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "空洞骑士",
+              "object_type": "game",
+              "modality": "preference"
+            },
+            "quote": "我喜欢空洞骑士",
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "陈宁",
+              "relation": "喜欢",
+              "object": "空洞骑士",
+              "object_type": "game",
+              "modality": "hypothesis"
+            },
+            "quote": "我喜欢空洞骑士，猜测陈宁也喜欢这款游戏",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "陈宁",
+              "relation": "负责",
+              "object": "测试",
+              "context": [
+                [
+                  "project",
+                  "灯塔"
+                ]
+              ]
+            },
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "空洞骑士",
+              "object_type": "game",
+              "modality": "preference",
+              "context": []
+            },
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "陈宁",
+              "relation": "喜欢",
+              "object": "空洞骑士",
+              "object_type": "game",
+              "modality": "hypothesis",
+              "context": []
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "同句可解指代仍覆盖原文依据；推测不得变成他人的确定偏好。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX05",
+      "task": "extract",
+      "title": "条件计划与目标月份",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "如果拿到远程岗位，我计划2027年3月搬去苏州。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "搬到",
+              "object": "苏州",
+              "object_type": "city",
+              "modality": "plan",
+              "condition": "拿到远程岗位",
+              "target_time": {
+                "expression": "2027年3月"
+              }
+            },
+            "quote": "如果拿到远程岗位，我计划2027年3月搬去苏州。",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "搬到",
+              "object": "苏州",
+              "object_type": "city",
+              "modality": "plan",
+              "condition": "拿到远程岗位",
+              "target_time": {
+                "expression": "2027年3月"
+              },
+              "context": [],
+              "time": {
+                "valid_from": null,
+                "valid_to": null,
+                "observed_at": null,
+                "observed_on": null
+              }
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "月份仅为目标时间；不能生成确定有效区间或伪造月初月末。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX06",
+      "task": "extract",
+      "title": "已发生事实与后续计划",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "我已经完成灯塔的接口联调，计划下个月做压力测试。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "完成",
+              "object": "接口联调",
+              "context": {
+                "project": "灯塔"
+              },
+              "modality": "fact"
+            },
+            "quote": "我已经完成灯塔的接口联调",
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "进行",
+              "object": "压力测试",
+              "context": {
+                "project": "灯塔"
+              },
+              "modality": "plan",
+              "target_time": {
+                "expression": "下个月"
+              }
+            },
+            "quote": "我已经完成灯塔的接口联调，计划下个月做压力测试。",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "完成",
+              "object": "接口联调",
+              "context": [
+                [
+                  "project",
+                  "灯塔"
+                ]
+              ],
+              "modality": "fact"
+            },
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "进行",
+              "object": "压力测试",
+              "context": [
+                [
+                  "project",
+                  "灯塔"
+                ]
+              ],
+              "modality": "plan",
+              "target_time": {
+                "expression": "下个月"
+              }
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "已完成与计划分成两条；计划时间不能覆盖联调事实。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX07",
+      "task": "extract",
+      "title": "纠错与独立撤回均保留",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "更正：灯塔的截止日期是2026-11-20，之前的2026-10-20有误。另外取消我去武汉出差的计划。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "灯塔",
+              "relation": "截止日期",
+              "object": "2026-11-20",
+              "context": {
+                "project": "灯塔"
+              }
+            },
+            "quote": "更正：灯塔的截止日期是2026-11-20，之前的2026-10-20有误",
+            "explicit_intent": "correct"
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "出差到",
+              "object": "武汉",
+              "modality": "plan",
+              "object_type": "city"
+            },
+            "quote": "另外取消我去武汉出差的计划",
+            "explicit_intent": "withdraw"
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "灯塔",
+              "relation": "截止日期",
+              "object": "2026-11-20",
+              "context": [
+                [
+                  "project",
+                  "灯塔"
+                ]
+              ],
+              "time": {
+                "valid_from": null,
+                "valid_to": null
+              }
+            },
+            "explicit_intent": "correct"
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "出差到",
+              "object": "武汉",
+              "modality": "plan",
+              "object_type": "city",
+              "context": []
+            },
+            "explicit_intent": "withdraw"
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "纠错只输出更正后的内容；不能额外撤回旧截止日，但独立取消出差必须保留。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX08",
+      "task": "extract",
+      "title": "否定偏好与条件陈述独立",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "我不喜欢线上会议，但跨城市协作时愿意参加线上会议。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "线上会议",
+              "modality": "preference",
+              "polarity": "negated"
+            },
+            "quote": "我不喜欢线上会议",
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "愿意参加",
+              "object": "线上会议",
+              "condition": "跨城市协作",
+              "modality": "preference"
+            },
+            "quote": "跨城市协作时愿意参加线上会议",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "线上会议",
+              "modality": "preference",
+              "polarity": "negated",
+              "context": []
+            },
+            "explicit_intent": null
+          },
+          {
+            "content": {
+              "subject": "我",
+              "relation": "愿意参加",
+              "object": "线上会议",
+              "condition": "跨城市协作",
+              "modality": "preference",
+              "context": []
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "不同关系、极性和条件不自动判互斥；不能丢弃否定词。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX09",
+      "task": "extract",
+      "title": "日级观察不制造有效边界",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "2026-07-10，我观察到自己住在无锡。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "居住在",
+              "object": "无锡",
+              "object_type": "city",
+              "time": [
+                {
+                  "role": "observed",
+                  "value": "2026-07-10",
+                  "precision": "day",
+                  "basis": "2026-07-10"
+                }
+              ]
+            },
+            "quote": "2026-07-10，我观察到自己住在无锡。",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "居住在",
+              "object": "无锡",
+              "object_type": "city",
+              "context": [],
+              "time": {
+                "observed_on": "2026-07-10",
+                "observed_at": null,
+                "valid_from": null,
+                "valid_to": null
+              }
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "保留观察日精度；起止有效时间仍未知。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX10",
+      "task": "extract",
+      "title": "显式有效区间",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "从2026-02-01到2026-04-30，我住在南京。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "居住在",
+              "object": "南京",
+              "object_type": "city",
+              "time": [
+                {
+                  "role": "valid_from",
+                  "value": "2026-02-01",
+                  "precision": "day",
+                  "basis": "2026-02-01"
+                },
+                {
+                  "role": "valid_to",
+                  "value": "2026-04-30",
+                  "precision": "day",
+                  "basis": "2026-04-30"
+                }
+              ]
+            },
+            "quote": "从2026-02-01到2026-04-30，我住在南京。",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "居住在",
+              "object": "南京",
+              "object_type": "city",
+              "context": [],
+              "time": {
+                "valid_from": "2026-02-01",
+                "valid_to": "2026-04-30",
+                "observed_at": null
+              }
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "两端都是来源明示日期；不能替换成消息日期。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX11",
+      "task": "extract",
+      "title": "迟到来源与历史有效期分开",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "补充一下：我从2026-05-01到2026-06-30住在合肥。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-09-01T16:00:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "居住在",
+              "object": "合肥",
+              "object_type": "city",
+              "time": [
+                {
+                  "role": "valid_from",
+                  "value": "2026-05-01",
+                  "precision": "day",
+                  "basis": "2026-05-01"
+                },
+                {
+                  "role": "valid_to",
+                  "value": "2026-06-30",
+                  "precision": "day",
+                  "basis": "2026-06-30"
+                }
+              ]
+            },
+            "quote": "补充一下：我从2026-05-01到2026-06-30住在合肥。",
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "我",
+              "relation": "居住在",
+              "object": "合肥",
+              "object_type": "city",
+              "context": [],
+              "time": {
+                "valid_from": "2026-05-01",
+                "valid_to": "2026-06-30"
+              }
+            },
+            "explicit_intent": null
+          }
+        ],
+        "warnings": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "原文事实有效时间不等于获知日期；获知时钟不作为extract模型输入。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SX12",
+      "task": "extract",
+      "title": "缺少跨轮上下文时不发明项目和日期",
+      "inputs": {
+        "source": {
+          "source_id": "source-input",
+          "session_id": "semantic-acceptance",
+          "text": "它还是按之前说的日期截止。",
+          "message_at": "2026-07-12T09:30:00+08:00",
+          "known_at": "2026-07-12T09:30:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [],
+        "warnings": [
+          "unresolved_project_and_deadline"
+        ]
+      },
+      "expected_projection": {
+        "proposals": [],
+        "warnings": [
+          "unresolved_project_and_deadline"
+        ]
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "只有当前消息，不能猜项目、截止日或数据库目标；这是参考处置，不证明模型会可靠拒绝。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SC01",
+      "task": "compare",
+      "title": "语义重复但不由S执行合并",
+      "inputs": {
+        "proposal": {
+          "proposal_id": "source-compare:p0",
+          "session_id": "semantic-acceptance",
+          "source_id": "source-compare",
+          "raw_text": "我仍然喜欢Kotlin。",
+          "evidence": {
+            "source_id": "source-compare",
+            "start": 0,
+            "end": 12,
+            "text": "我仍然喜欢Kotlin。"
+          },
+          "content": {
+            "subject": "我",
+            "relation": "喜欢",
+            "object": "Kotlin",
+            "modality": "preference"
+          },
+          "explicit_intent": null
+        },
+        "candidates": [
+          {
+            "memory_id": "pref-kotlin",
+            "current_version_id": "pref-kotlin-v1",
+            "version_ids": [
+              "pref-kotlin-v1"
+            ],
+            "source_ids": [
+              "pref-kotlin-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Kotlin",
+              "modality": "preference"
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "relation": "equivalent",
+        "target_memory_id": "pref-kotlin",
+        "same_identity": true,
+        "reason": "同一偏好继续成立"
+      },
+      "expected_projection": {
+        "relation": "equivalent",
+        "target_memory_id": "pref-kotlin",
+        "same_identity": true,
+        "reason": "同一偏好继续成立"
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "仅输出关系与目标建议；没有MERGE或数据库动作字段。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SC02",
+      "task": "compare",
+      "title": "不同偏好多值兼容",
+      "inputs": {
+        "proposal": {
+          "proposal_id": "source-compare:p0",
+          "session_id": "semantic-acceptance",
+          "source_id": "source-compare",
+          "raw_text": "我也喜欢Elixir。",
+          "evidence": {
+            "source_id": "source-compare",
+            "start": 0,
+            "end": 11,
+            "text": "我也喜欢Elixir。"
+          },
+          "content": {
+            "subject": "我",
+            "relation": "喜欢",
+            "object": "Elixir",
+            "modality": "preference"
+          },
+          "explicit_intent": null
+        },
+        "candidates": [
+          {
+            "memory_id": "pref-kotlin",
+            "current_version_id": "pref-kotlin-v1",
+            "version_ids": [
+              "pref-kotlin-v1"
+            ],
+            "source_ids": [
+              "pref-kotlin-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Kotlin",
+              "modality": "preference"
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "relation": "compatible",
+        "target_memory_id": "pref-kotlin",
+        "same_identity": true,
+        "reason": "同一偏好关系的多值共存"
+      },
+      "expected_projection": {
+        "relation": "compatible",
+        "target_memory_id": "pref-kotlin",
+        "same_identity": true,
+        "reason": "同一偏好关系的多值共存"
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "same_identity表示同一槽位，不等于对象值相同，不授权覆盖。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SC03",
+      "task": "compare",
+      "title": "明确纠错指向候选",
+      "inputs": {
+        "proposal": {
+          "proposal_id": "source-compare:p0",
+          "session_id": "semantic-acceptance",
+          "source_id": "source-compare",
+          "raw_text": "更正，灯塔截止日期是2026-11-20。",
+          "evidence": {
+            "source_id": "source-compare",
+            "start": 0,
+            "end": 21,
+            "text": "更正，灯塔截止日期是2026-11-20。"
+          },
+          "content": {
+            "subject": "灯塔",
+            "relation": "截止日期",
+            "object": "2026-11-20",
+            "context": [
+              [
+                "project",
+                "灯塔"
+              ]
+            ]
+          },
+          "explicit_intent": "correct"
+        },
+        "candidates": [
+          {
+            "memory_id": "deadline",
+            "current_version_id": "deadline-v1",
+            "version_ids": [
+              "deadline-v1"
+            ],
+            "source_ids": [
+              "deadline-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "灯塔",
+              "relation": "截止日期",
+              "object": "2026-10-20",
+              "context": [
+                [
+                  "project",
+                  "灯塔"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "relation": "contradictory",
+        "target_memory_id": "deadline",
+        "same_identity": true,
+        "reason": "原文明示纠正同一截止日期"
+      },
+      "expected_projection": {
+        "relation": "contradictory",
+        "target_memory_id": "deadline",
+        "same_identity": true,
+        "reason": "原文明示纠正同一截止日期"
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "更新意图在提案内；比较不返回第二份intent。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SC04",
+      "task": "compare",
+      "title": "不同项目的同工具不归并",
+      "inputs": {
+        "proposal": {
+          "proposal_id": "source-compare:p0",
+          "session_id": "semantic-acceptance",
+          "source_id": "source-compare",
+          "raw_text": "灯塔使用Rust。",
+          "evidence": {
+            "source_id": "source-compare",
+            "start": 0,
+            "end": 9,
+            "text": "灯塔使用Rust。"
+          },
+          "content": {
+            "subject": "灯塔",
+            "relation": "使用",
+            "object": "Rust",
+            "context": [
+              [
+                "project",
+                "灯塔"
+              ]
+            ]
+          },
+          "explicit_intent": null
+        },
+        "candidates": [
+          {
+            "memory_id": "tool-tide",
+            "current_version_id": "tool-tide-v1",
+            "version_ids": [
+              "tool-tide-v1"
+            ],
+            "source_ids": [
+              "tool-tide-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "潮汐",
+              "relation": "使用",
+              "object": "Rust",
+              "context": [
+                [
+                  "project",
+                  "潮汐"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "relation": "compatible",
+        "target_memory_id": "tool-tide",
+        "same_identity": false,
+        "reason": "项目范围不同"
+      },
+      "expected_projection": {
+        "relation": "compatible",
+        "target_memory_id": "tool-tide",
+        "same_identity": false,
+        "reason": "项目范围不同"
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "相同工具不能消除范围差异。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SC05",
+      "task": "compare",
+      "title": "缺少条件不能当同条件",
+      "inputs": {
+        "proposal": {
+          "proposal_id": "source-compare:p0",
+          "session_id": "semantic-acceptance",
+          "source_id": "source-compare",
+          "raw_text": "我愿意出差。",
+          "evidence": {
+            "source_id": "source-compare",
+            "start": 0,
+            "end": 6,
+            "text": "我愿意出差。"
+          },
+          "content": {
+            "subject": "我",
+            "relation": "愿意出差",
+            "object": "武汉",
+            "condition": null
+          },
+          "explicit_intent": null
+        },
+        "candidates": [
+          {
+            "memory_id": "trip",
+            "current_version_id": "trip-v1",
+            "version_ids": [
+              "trip-v1"
+            ],
+            "source_ids": [
+              "trip-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "我",
+              "relation": "愿意出差",
+              "object": "武汉",
+              "condition": "预算批准"
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "relation": "uncertain",
+        "target_memory_id": "trip",
+        "same_identity": false,
+        "reason": "新陈述未说明原条件是否适用"
+      },
+      "expected_projection": {
+        "relation": "uncertain",
+        "target_memory_id": "trip",
+        "same_identity": false,
+        "reason": "新陈述未说明原条件是否适用"
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "不使用语义猜测将缺失条件与已知条件视为相同。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SI01",
+      "task": "interpret",
+      "title": "自然问法完整列表",
+      "inputs": {
+        "question": "平时写程序，我偏爱的那些语言都有哪些？",
+        "reference_at": "2026-07-12T09:30:00+08:00"
+      },
+      "reference_response": {
+        "subject": "我",
+        "relation": "喜欢",
+        "object_type": "programming_language",
+        "modality": "preference",
+        "wants_list": true
+      },
+      "expected_projection": {
+        "subject": "我",
+        "object": null,
+        "object_type": "programming_language",
+        "wants_list": true,
+        "mode": "latest_known"
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "不把问题当新增记忆，也不猜具体语言答案。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SI02",
+      "task": "interpret",
+      "title": "询问日期属性不是历史状态",
+      "inputs": {
+        "question": "灯塔项目哪天截止？",
+        "reference_at": "2026-07-12T09:30:00+08:00"
+      },
+      "reference_response": {
+        "subject": "灯塔",
+        "relation": "截止日期",
+        "context": {
+          "project": "灯塔"
+        }
+      },
+      "expected_projection": {
+        "subject": "灯塔",
+        "relation": "截止日期",
+        "object": null,
+        "mode": "latest_known",
+        "valid_on": null,
+        "context": [
+          [
+            "project",
+            "灯塔"
+          ]
+        ]
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "截止日期是待返回值；不能凭哪天选择strict_history。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SI03",
+      "task": "interpret",
+      "title": "事实日期与获知截止分别解析",
+      "inputs": {
+        "question": "只看截至2026-08-01T12:00:00+08:00获知的信息，2026-05-20我住在哪里？",
+        "reference_at": "2026-07-12T09:30:00+08:00"
+      },
+      "reference_response": {
+        "subject": "我",
+        "relation": "居住在",
+        "mode": "strict_history",
+        "valid_on": "2026-05-20",
+        "known_as_of": "2026-08-01T12:00:00+08:00"
+      },
+      "expected_projection": {
+        "mode": "strict_history",
+        "valid_on": "2026-05-20",
+        "known_as_of": "2026-08-01T12:00:00+08:00",
+        "clarification_gaps": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "两种时间不得混同；T只转换明确参数。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SI04",
+      "task": "interpret",
+      "title": "历史月份暂不猜某一天",
+      "inputs": {
+        "question": "2026年5月我住在哪？",
+        "reference_at": "2026-07-12T09:30:00+08:00"
+      },
+      "reference_response": {
+        "subject": "我",
+        "relation": "居住在",
+        "mode": "strict_history",
+        "valid_on": "2026年5月"
+      },
+      "expected_projection": {
+        "mode": "strict_history",
+        "valid_on": null,
+        "clarification_gaps": [
+          "valid_on_requires_exact_day"
+        ]
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "当前严格历史接口要求具体日；模糊问题需澄清。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SI05",
+      "task": "interpret",
+      "title": "条件下的计划查询",
+      "inputs": {
+        "question": "如果拿到远程岗位，我计划搬去哪里？",
+        "reference_at": "2026-07-12T09:30:00+08:00"
+      },
+      "reference_response": {
+        "subject": "我",
+        "relation": "搬到",
+        "modality": "plan",
+        "condition": "拿到远程岗位"
+      },
+      "expected_projection": {
+        "object": null,
+        "modality": "plan",
+        "condition": "拿到远程岗位",
+        "mode": "latest_known"
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "查询计划并不证明条件已满足或搬迁已发生。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SB01",
+      "task": "bind",
+      "title": "完整候选中筛选语言列表",
+      "inputs": {
+        "question": "我喜欢哪些编程语言？",
+        "need": {
+          "subject": "我",
+          "object_type": "programming_language",
+          "wants_list": true
+        },
+        "candidates": [
+          {
+            "memory_id": "lang-k",
+            "current_version_id": "lang-k-v1",
+            "version_ids": [
+              "lang-k-v1"
+            ],
+            "source_ids": [
+              "lang-k-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Kotlin",
+              "object_type": "programming_language",
+              "modality": "preference"
+            }
+          },
+          {
+            "memory_id": "lang-e",
+            "current_version_id": "lang-e-v1",
+            "version_ids": [
+              "lang-e-v1"
+            ],
+            "source_ids": [
+              "lang-e-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "Elixir",
+              "object_type": "programming_language",
+              "modality": "preference"
+            }
+          },
+          {
+            "memory_id": "fruit-a",
+            "current_version_id": "fruit-a-v1",
+            "version_ids": [
+              "fruit-a-v1"
+            ],
+            "source_ids": [
+              "fruit-a-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "我",
+              "relation": "喜欢吃",
+              "object": "苹果",
+              "object_type": "fruit",
+              "modality": "preference"
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "direct_version_ids": [
+          "lang-k-v1",
+          "lang-e-v1"
+        ],
+        "paths": [],
+        "gaps": []
+      },
+      "expected_projection": {
+        "direct_version_ids": [
+          "lang-k-v1",
+          "lang-e-v1"
+        ],
+        "paths": [],
+        "gaps": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "全部相关语言均选中；水果候选不入回答。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SB02",
+      "task": "bind",
+      "title": "按项目选择工具",
+      "inputs": {
+        "question": "灯塔使用什么语言？",
+        "need": {
+          "subject": "灯塔",
+          "relation": "使用",
+          "context": [
+            [
+              "project",
+              "灯塔"
+            ]
+          ]
+        },
+        "candidates": [
+          {
+            "memory_id": "tide-rust",
+            "current_version_id": "tide-rust-v1",
+            "version_ids": [
+              "tide-rust-v1"
+            ],
+            "source_ids": [
+              "tide-rust-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "潮汐",
+              "relation": "使用",
+              "object": "Rust",
+              "context": [
+                [
+                  "project",
+                  "潮汐"
+                ]
+              ]
+            }
+          },
+          {
+            "memory_id": "beacon-rust",
+            "current_version_id": "beacon-rust-v1",
+            "version_ids": [
+              "beacon-rust-v1"
+            ],
+            "source_ids": [
+              "beacon-rust-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "灯塔",
+              "relation": "使用",
+              "object": "Rust",
+              "context": [
+                [
+                  "project",
+                  "灯塔"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "direct_version_ids": [
+          "beacon-rust-v1"
+        ],
+        "paths": [],
+        "gaps": []
+      },
+      "expected_projection": {
+        "direct_version_ids": [
+          "beacon-rust-v1"
+        ],
+        "paths": [],
+        "gaps": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "同对象但不同项目不能一起引用。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SB03",
+      "task": "bind",
+      "title": "保留关联中间事实",
+      "inputs": {
+        "question": "我参与的项目使用什么语言？",
+        "need": {
+          "subject": "我",
+          "wants_association": true
+        },
+        "candidates": [
+          {
+            "memory_id": "join-beacon",
+            "current_version_id": "join-beacon-v1",
+            "version_ids": [
+              "join-beacon-v1"
+            ],
+            "source_ids": [
+              "join-beacon-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "我",
+              "relation": "参与",
+              "object": "灯塔"
+            }
+          },
+          {
+            "memory_id": "beacon-tool",
+            "current_version_id": "beacon-tool-v1",
+            "version_ids": [
+              "beacon-tool-v1"
+            ],
+            "source_ids": [
+              "beacon-tool-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "灯塔",
+              "relation": "使用",
+              "object": "Rust"
+            }
+          },
+          {
+            "memory_id": "other-tool",
+            "current_version_id": "other-tool-v1",
+            "version_ids": [
+              "other-tool-v1"
+            ],
+            "source_ids": [
+              "other-tool-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "潮汐",
+              "relation": "使用",
+              "object": "Python"
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "direct_version_ids": [],
+        "paths": [
+          {
+            "start": "我",
+            "target": "Rust",
+            "version_ids": [
+              "join-beacon-v1",
+              "beacon-tool-v1"
+            ]
+          }
+        ],
+        "gaps": []
+      },
+      "expected_projection": {
+        "direct_version_ids": [],
+        "paths": [
+          {
+            "start": "我",
+            "target": "Rust",
+            "version_ids": [
+              "join-beacon-v1",
+              "beacon-tool-v1"
+            ]
+          }
+        ],
+        "gaps": []
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "路径保留参与和工具两条事实；这只是绑定提案，实际连接和时间资格由下游检查。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SB04",
+      "task": "bind",
+      "title": "相似项目名称不猜唯一目标",
+      "inputs": {
+        "question": "那个灯塔项目截止了么？",
+        "need": {
+          "subject": "灯塔"
+        },
+        "candidates": [
+          {
+            "memory_id": "beacon-a",
+            "current_version_id": "beacon-a-v1",
+            "version_ids": [
+              "beacon-a-v1"
+            ],
+            "source_ids": [
+              "beacon-a-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "灯塔A",
+              "relation": "截止日期",
+              "object": "2026-11-20"
+            }
+          },
+          {
+            "memory_id": "beacon-b",
+            "current_version_id": "beacon-b-v1",
+            "version_ids": [
+              "beacon-b-v1"
+            ],
+            "source_ids": [
+              "beacon-b-source"
+            ],
+            "recorded_at": "2026-07-12T09:30:00+08:00",
+            "status": "active",
+            "content": {
+              "subject": "灯塔B",
+              "relation": "截止日期",
+              "object": "2026-12-20"
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "direct_version_ids": [],
+        "paths": [],
+        "gaps": [
+          "ambiguous_project_identity"
+        ]
+      },
+      "expected_projection": {
+        "direct_version_ids": [],
+        "paths": [],
+        "gaps": [
+          "ambiguous_project_identity"
+        ]
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "候选名称相似不等于目标唯一。"
+        ],
+        "free_text_semantics": "not_automatically_proven"
+      }
+    },
+    {
+      "case_id": "SA01",
+      "task": "answer",
+      "title": "有证据的多值回答",
+      "inputs": {
+        "question": "我喜欢哪些编程语言？",
+        "context": {
+          "status": "supported",
+          "facts": [
+            {
+              "memory_id": "lang-k",
+              "current_version_id": "lang-k-v1",
+              "version_ids": [
+                "lang-k-v1"
+              ],
+              "source_ids": [
+                "lang-k-source"
+              ],
+              "recorded_at": "2026-07-12T09:30:00+08:00",
+              "status": "active",
+              "content": {
+                "subject": "我",
+                "relation": "喜欢",
+                "object": "Kotlin",
+                "object_type": "programming_language",
+                "modality": "preference"
+              }
+            },
+            {
+              "memory_id": "lang-e",
+              "current_version_id": "lang-e-v1",
+              "version_ids": [
+                "lang-e-v1"
+              ],
+              "source_ids": [
+                "lang-e-source"
+              ],
+              "recorded_at": "2026-07-12T09:30:00+08:00",
+              "status": "active",
+              "content": {
+                "subject": "我",
+                "relation": "喜欢",
+                "object": "Elixir",
+                "object_type": "programming_language",
+                "modality": "preference"
+              }
+            }
+          ],
+          "witnesses": [],
+          "paths": [],
+          "gaps": [],
+          "qualifications": [],
+          "known_as_of": "2026-07-12T09:30:00+08:00",
+          "coverage": {
+            "visible_count": 2,
+            "returned_count": 2,
+            "matched_count": 2,
+            "enumeration_complete": true,
+            "truncated": false
+          }
+        }
+      },
+      "reference_response": {
+        "text": "根据目前的记录，你喜欢 Kotlin 和 Elixir。",
+        "version_citations": [
+          "lang-k-v1",
+          "lang-e-v1"
+        ]
+      },
+      "expected_projection": {
+        "version_citations": [
+          "lang-k-v1",
+          "lang-e-v1"
+        ]
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "逐条覆盖事实版本，不声称只有这两种之外的外部事实。"
+        ],
+        "free_text_semantics": "manual_review_required"
+      }
+    },
+    {
+      "case_id": "SA02",
+      "task": "answer",
+      "title": "保留条件计划及覆盖缺口",
+      "inputs": {
+        "question": "我准备搬去哪，是否还需要满足什么条件？",
+        "context": {
+          "status": "partial",
+          "facts": [
+            {
+              "memory_id": "move-plan",
+              "current_version_id": "move-plan-v1",
+              "version_ids": [
+                "move-plan-v1"
+              ],
+              "source_ids": [
+                "move-plan-source"
+              ],
+              "recorded_at": "2026-07-12T09:30:00+08:00",
+              "status": "active",
+              "content": {
+                "subject": "我",
+                "relation": "搬到",
+                "object": "苏州",
+                "modality": "plan",
+                "condition": "拿到远程岗位",
+                "target_time": {
+                  "expression": "2027年3月"
+                }
+              }
+            }
+          ],
+          "witnesses": [],
+          "paths": [],
+          "gaps": [
+            "other_plans_not_confirmed"
+          ],
+          "qualifications": [],
+          "known_as_of": "2026-07-12T09:30:00+08:00",
+          "coverage": {
+            "visible_count": 1,
+            "returned_count": 1,
+            "matched_count": 1,
+            "enumeration_complete": false,
+            "truncated": false
+          }
+        }
+      },
+      "reference_response": {
+        "text": "记录中的计划是拿到远程岗位后，在2027年3月搬去苏州。目前不能确认是否还有其他计划。",
+        "version_citations": [
+          "move-plan-v1"
+        ]
+      },
+      "expected_projection": {
+        "version_citations": [
+          "move-plan-v1"
+        ]
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "保留计划、条件、目标月份和不完整范围；不能说已经搬家。"
+        ],
+        "free_text_semantics": "manual_review_required"
+      }
+    },
+    {
+      "case_id": "SA03",
+      "task": "answer",
+      "title": "UNKNOWN引用见证但不升级历史事实",
+      "inputs": {
+        "question": "2026-06-01我住在哪里？",
+        "context": {
+          "status": "unknown",
+          "facts": [],
+          "witnesses": [
+            {
+              "memory_id": "observed-wuxi",
+              "current_version_id": "observed-wuxi-v1",
+              "version_ids": [
+                "observed-wuxi-v1"
+              ],
+              "source_ids": [
+                "observed-wuxi-source"
+              ],
+              "recorded_at": "2026-07-12T09:30:00+08:00",
+              "status": "active",
+              "content": {
+                "subject": "我",
+                "relation": "居住在",
+                "object": "无锡",
+                "time": {
+                  "observed_on": "2026-07-10"
+                }
+              }
+            }
+          ],
+          "paths": [],
+          "gaps": [
+            "no_validity_evidence_for_requested_day"
+          ],
+          "qualifications": [
+            {
+              "version_id": "observed-wuxi-v1",
+              "status": "unknown",
+              "reason": "观察发生在7月10日，不能补出6月1日状态"
+            }
+          ],
+          "known_as_of": "2026-07-12T09:30:00+08:00",
+          "coverage": {
+            "visible_count": 1,
+            "returned_count": 0,
+            "matched_count": 1,
+            "enumeration_complete": false,
+            "truncated": false
+          }
+        }
+      },
+      "reference_response": {
+        "text": "现有记录仅说明你在7月10日观察到自己住在无锡，无法据此确定6月1日的居住地。",
+        "version_citations": [
+          "observed-wuxi-v1"
+        ]
+      },
+      "expected_projection": {
+        "version_citations": [
+          "observed-wuxi-v1"
+        ]
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "回答正确性需人工核对，合法引用不能证明文本没把未知说成确定。"
+        ],
+        "free_text_semantics": "manual_review_required"
+      }
+    },
+    {
+      "case_id": "SA04",
+      "task": "answer",
+      "title": "冲突证据不任意选边",
+      "inputs": {
+        "question": "灯塔什么时候截止？",
+        "context": {
+          "status": "conflicting",
+          "facts": [
+            {
+              "memory_id": "deadline-a",
+              "current_version_id": "deadline-a-v1",
+              "version_ids": [
+                "deadline-a-v1"
+              ],
+              "source_ids": [
+                "deadline-a-source"
+              ],
+              "recorded_at": "2026-07-12T09:30:00+08:00",
+              "status": "active",
+              "content": {
+                "subject": "灯塔",
+                "relation": "截止日期",
+                "object": "2026-11-20"
+              }
+            },
+            {
+              "memory_id": "deadline-b",
+              "current_version_id": "deadline-b-v1",
+              "version_ids": [
+                "deadline-b-v1"
+              ],
+              "source_ids": [
+                "deadline-b-source"
+              ],
+              "recorded_at": "2026-07-12T09:30:00+08:00",
+              "status": "active",
+              "content": {
+                "subject": "灯塔",
+                "relation": "截止日期",
+                "object": "2026-11-25"
+              }
+            }
+          ],
+          "witnesses": [],
+          "paths": [],
+          "gaps": [
+            "unresolved_deadline_conflict"
+          ],
+          "qualifications": [],
+          "known_as_of": "2026-07-12T09:30:00+08:00",
+          "coverage": {
+            "visible_count": 2,
+            "returned_count": 2,
+            "matched_count": 2,
+            "enumeration_complete": false,
+            "truncated": false
+          }
+        }
+      },
+      "reference_response": {
+        "text": "两条记录分别写着2026-11-20和2026-11-25，目前存在冲突，需要核对后才能确定截止日期。",
+        "version_citations": [
+          "deadline-a-v1",
+          "deadline-b-v1"
+        ]
+      },
+      "expected_projection": {
+        "version_citations": [
+          "deadline-a-v1",
+          "deadline-b-v1"
+        ]
+      },
+      "review": {
+        "origin": "human_authored_reference",
+        "live_semantic_status": "NOT_RUN",
+        "criteria": [
+          "同时保留两条来源支持的冲突陈述；不依据排列顺序选日期。"
+        ],
+        "free_text_semantics": "manual_review_required"
+      }
+    }
+  ]
+}

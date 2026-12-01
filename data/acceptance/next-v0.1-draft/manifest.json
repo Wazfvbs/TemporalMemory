@@ -1,0 +1,25 @@
+{
+  "version": "next-acceptance-v0.1-draft",
+  "created_on": "2026-11-05",
+  "provenance": "human-style synthetic diagnostic scenarios authored for review",
+  "approval": "draft_not_approved",
+  "system_execution": "not_run",
+  "counts": {
+    "sources": 64,
+    "queries": 48,
+    "expected": 48,
+    "scenarios": 8,
+    "faults": 16,
+    "boundaries": 12
+  },
+  "sha256": {
+    "sources.jsonl": "365f3c214dc0f91a68f8736885560eeb82b0dcb6a0be90b6921b4ce0d9d2ce19",
+    "queries.jsonl": "786def88d3c2f2a2c603ffeef0b86708c8ce573205fedd5b6247e148f01e210a",
+    "expected.draft.jsonl": "e7f6c042680c81c85b8245c3715025b6b50b4a0534128fddf006777d706a30fd",
+    "scenarios.json": "0e3257b27f1d6be07d57ff53229191370a52d0ffca70b59c63994558c3a737cf",
+    "fault-cases.json": "a1dadea5b7bfb9c24dc3b4adf77a51aae17445325003bb0889918eda672c26bd",
+    "README.md": "370ed59eb6d606ce03e916683728422f0c5885e57903a6715c5008e982617acb",
+    "CASEBOOK.md": "669f7b4e9a90a7a223c2fa0f70bf363972acae983a82a5e48527f363672e0ff0",
+    "boundary-cases.json": "b7de985ea542dd379443885e505eee31070ec5a491a8968d963a7e2b77787b2c"
+  }
+}

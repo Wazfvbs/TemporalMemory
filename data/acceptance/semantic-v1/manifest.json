@@ -1,0 +1,19 @@
+{
+  "dataset_protocol": "next-semantic-acceptance-v1",
+  "semantic_protocol": "next-semantic-v3",
+  "case_count": 30,
+  "task_counts": {
+    "extract": 12,
+    "compare": 5,
+    "interpret": 5,
+    "bind": 4,
+    "answer": 4
+  },
+  "origin": "human_authored_references",
+  "live_semantic_status": "NOT_RUN",
+  "scope": "offline_task_adaptation_and_contract_checks_only",
+  "sha256": {
+    "cases.json": "3ce32bbfffbaf80649fba3907fdd245acf6a607d0a424f679d67b2a81d1ce45a",
+    "README.md": "5fa72d9b8fd0c897f0f038cddadb9d76aedb951d42eb8c5511a1fc69f15dc2c8"
+  }
+}

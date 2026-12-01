@@ -1,0 +1,64 @@
+{"source_id":"NX01-E01","session_id":"NX01","sequence":1,"text":"写研究脚本时我喜欢用 Python；Go 和 Rust 也是我喜欢的编程语言。","message_at":"2026-01-03T09:13:00+08:00","known_at":"2026-01-03T09:13:00+08:00"}
+{"source_id":"NX01-E02","session_id":"NX01","sequence":2,"text":"我喜欢吃苹果，特别是脆一点的。这里说的是水果。","message_at":"2026-01-09T10:20:00+08:00","known_at":"2026-01-09T10:20:00+08:00"}
+{"source_id":"NX01-E03","session_id":"NX01","sequence":3,"text":"补充一下，我还是喜欢 Python，之前说喜欢 Go 也没有变。","message_at":"2026-01-15T11:27:00+08:00","known_at":"2026-01-15T11:27:00+08:00"}
+{"source_id":"NX01-E04","session_id":"NX01","sequence":4,"text":"买电脑时我偏爱苹果公司的 MacBook，不过这和我喜欢吃苹果是两回事。","message_at":"2026-02-01T12:34:00+08:00","known_at":"2026-02-01T12:34:00+08:00"}
+{"source_id":"NX01-E05","session_id":"NX01","sequence":5,"text":"做一次性的清洗脚本我偏向 Python；写小型服务时偏向 Go。","message_at":"2026-02-16T13:41:00+08:00","known_at":"2026-02-16T13:41:00+08:00"}
+{"source_id":"NX01-E06","session_id":"NX01","sequence":6,"text":"工作笔记我用 Obsidian，和同事协作写文档时用飞书。","message_at":"2026-03-02T14:48:00+08:00","known_at":"2026-03-02T14:48:00+08:00"}
+{"source_id":"NX01-E07","session_id":"NX01","sequence":7,"text":"我同事周宁喜欢 Java。那是他的偏好，我没有说自己喜欢 Java。","message_at":"2026-03-18T15:55:00+08:00","known_at":"2026-03-18T15:55:00+08:00"}
+{"source_id":"NX01-E08","session_id":"NX01","sequence":8,"text":"周末我也喜欢玩《星露谷物语》，但还没有学过游戏开发。","message_at":"2026-04-02T09:02:00+08:00","known_at":"2026-04-02T09:02:00+08:00"}
+{"source_id":"NX02-E01","session_id":"NX02","sequence":1,"text":"我参与的项目叫星河-01，是一个订单服务；另一个项目叫海棠，是自然语言处理实验。","message_at":"2026-02-02T09:13:00+08:00","known_at":"2026-02-02T09:13:00+08:00"}
+{"source_id":"NX02-E02","session_id":"NX02","sequence":2,"text":"星河-01 的业务服务使用 Go 开发。","message_at":"2026-02-04T10:20:00+08:00","known_at":"2026-02-04T10:20:00+08:00"}
+{"source_id":"NX02-E03","session_id":"NX02","sequence":3,"text":"在海棠项目中，我使用 Python 做文本分类实验。","message_at":"2026-02-06T11:27:00+08:00","known_at":"2026-02-06T11:27:00+08:00"}
+{"source_id":"NX02-E04","session_id":"NX02","sequence":4,"text":"海棠的实验数据存在 PostgreSQL；星河-01 的订单数据也存在 PostgreSQL。","message_at":"2026-02-12T12:34:00+08:00","known_at":"2026-02-12T12:34:00+08:00"}
+{"source_id":"NX02-E05","session_id":"NX02","sequence":5,"text":"星河-01 的压测脚本用 Python，不是说业务服务从 Go 改成 Python。","message_at":"2026-02-20T13:41:00+08:00","known_at":"2026-02-20T13:41:00+08:00"}
+{"source_id":"NX02-E06","session_id":"NX02","sequence":6,"text":"再确认一次，海棠的文本分类实验还是 Python。","message_at":"2026-03-03T14:48:00+08:00","known_at":"2026-03-03T14:48:00+08:00"}
+{"source_id":"NX02-E07","session_id":"NX02","sequence":7,"text":"我还维护一个叫灯塔的个人网站，它的前端使用 TypeScript。","message_at":"2026-03-14T15:55:00+08:00","known_at":"2026-03-14T15:55:00+08:00"}
+{"source_id":"NX02-E08","session_id":"NX02","sequence":8,"text":"海棠有迁移到 Rust 的讨论，但还没有决定，更没有实施。","message_at":"2026-03-24T09:02:00+08:00","known_at":"2026-03-24T09:02:00+08:00"}
+{"source_id":"NX03-E01","session_id":"NX03","sequence":1,"text":"我今天住在杭州。这里只是报告今天的情况，什么时候搬来的我记不清了。","message_at":"2026-01-06T09:13:00+08:00","known_at":"2026-01-06T09:13:00+08:00"}
+{"source_id":"NX03-E02","session_id":"NX03","sequence":2,"text":"我现在住在上海，已经不住杭州了；具体搬家日期我还得查一下。","message_at":"2026-02-08T10:20:00+08:00","known_at":"2026-02-08T10:20:00+08:00"}
+{"source_id":"NX03-E03","session_id":"NX03","sequence":3,"text":"昨天去杭州开会，当天就回上海了。杭州那次是出差，不是搬回去。","message_at":"2026-02-14T11:27:00+08:00","known_at":"2026-02-14T11:27:00+08:00"}
+{"source_id":"NX03-E04","session_id":"NX03","sequence":4,"text":"找到了租约：我从 2026-02-01 到 2026-02-28 都住在上海，两端日期都算。","message_at":"2026-03-02T12:34:00+08:00","known_at":"2026-03-02T12:34:00+08:00"}
+{"source_id":"NX03-E05","session_id":"NX03","sequence":5,"text":"我 2026-03-01 搬到了苏州；只确定搬入日，目前不知道这次会住到哪天。","message_at":"2026-03-06T13:41:00+08:00","known_at":"2026-03-06T13:41:00+08:00"}
+{"source_id":"NX03-E06","session_id":"NX03","sequence":6,"text":"补录一条 1 月的记录：2026-01-01 至 2026-01-31 我一直住在杭州，两端日期都算。","message_at":"2026-01-31T14:48:00+08:00","known_at":"2026-03-10T14:48:00+08:00"}
+{"source_id":"NX03-E07","session_id":"NX03","sequence":7,"text":"昨天回上海见朋友，没有在上海居住，晚上回了苏州。","message_at":"2026-03-16T15:55:00+08:00","known_at":"2026-03-16T15:55:00+08:00"}
+{"source_id":"NX03-E08","session_id":"NX03","sequence":8,"text":"确认一下，今天我的居住地仍是苏州。","message_at":"2026-04-03T09:02:00+08:00","known_at":"2026-04-03T09:02:00+08:00"}
+{"source_id":"NX04-E01","session_id":"NX04","sequence":1,"text":"星河-01 第一阶段的截止日是 2026-09-10。","message_at":"2026-04-01T09:13:00+08:00","known_at":"2026-04-01T09:13:00+08:00"}
+{"source_id":"NX04-E02","session_id":"NX04","sequence":2,"text":"更正：星河-01 第一阶段的截止日原本就是 2026-10-15；4 月 1 日说的 2026-09-10 是我抄错了。","message_at":"2026-04-03T10:20:00+08:00","known_at":"2026-04-03T10:20:00+08:00"}
+{"source_id":"NX04-E03","session_id":"NX04","sequence":3,"text":"海棠项目的截止日也是 2026-09-10，这个没有说错。","message_at":"2026-04-04T11:27:00+08:00","known_at":"2026-04-04T11:27:00+08:00"}
+{"source_id":"NX04-E04","session_id":"NX04","sequence":4,"text":"再确认，星河-01 第一阶段目前记录的截止日是 2026-10-15。","message_at":"2026-04-08T12:34:00+08:00","known_at":"2026-04-08T12:34:00+08:00"}
+{"source_id":"NX04-E05","session_id":"NX04","sequence":5,"text":"今天正式决定把星河-01 第一阶段截止日从 2026-10-15 延期到 2026-11-01；不是更正之前的记录。","message_at":"2026-05-02T13:41:00+08:00","known_at":"2026-05-02T13:41:00+08:00"}
+{"source_id":"NX04-E06","session_id":"NX04","sequence":6,"text":"我刚才想说海棠也延期，但没有这回事。撤回我在这条消息里的延期说法，海棠仍按原安排。","message_at":"2026-05-07T14:48:00+08:00","known_at":"2026-05-07T14:48:00+08:00"}
+{"source_id":"NX04-E07","session_id":"NX04","sequence":7,"text":"我之前还说过灯塔网站的预算是 8000 元。现在补记这条旧说法，暂时没有单据。","message_at":"2026-05-12T15:55:00+08:00","known_at":"2026-05-12T15:55:00+08:00"}
+{"source_id":"NX04-E08","session_id":"NX04","sequence":8,"text":"撤回上一条关于灯塔预算 8000 元的断言。我没有可靠数字，也不是说预算变成 0 元。","message_at":"2026-05-13T09:02:00+08:00","known_at":"2026-05-13T09:02:00+08:00"}
+{"source_id":"NX05-E01","session_id":"NX05","sequence":1,"text":"如果周末有空，我计划学习 Rust 异步编程；这不是已经学完了。","message_at":"2026-05-04T09:13:00+08:00","known_at":"2026-05-04T09:13:00+08:00"}
+{"source_id":"NX05-E02","session_id":"NX05","sequence":2,"text":"2026-05-05 晚上，我已经完成了 Python 数据处理课程。","message_at":"2026-05-06T10:20:00+08:00","known_at":"2026-05-06T10:20:00+08:00"}
+{"source_id":"NX05-E03","session_id":"NX05","sequence":3,"text":"我还计划在公司批准差旅后去成都参加技术会议。","message_at":"2026-05-08T11:27:00+08:00","known_at":"2026-05-08T11:27:00+08:00"}
+{"source_id":"NX05-E04","session_id":"NX05","sequence":4,"text":"公司这次没有批准差旅，所以成都参会计划取消。","message_at":"2026-05-10T12:34:00+08:00","known_at":"2026-05-10T12:34:00+08:00"}
+{"source_id":"NX05-E05","session_id":"NX05","sequence":5,"text":"我猜下一轮差旅可能会批，但现在没有批准通知。","message_at":"2026-05-12T13:41:00+08:00","known_at":"2026-05-12T13:41:00+08:00"}
+{"source_id":"NX05-E06","session_id":"NX05","sequence":6,"text":"周末临时要加班，没有空学习；Rust 学习计划还没有执行。","message_at":"2026-05-15T14:48:00+08:00","known_at":"2026-05-15T14:48:00+08:00"}
+{"source_id":"NX05-E07","session_id":"NX05","sequence":7,"text":"我在 2026-05-17 看完了 Rust 异步课程第一章，整门课还没有完成。","message_at":"2026-05-18T15:55:00+08:00","known_at":"2026-05-18T15:55:00+08:00"}
+{"source_id":"NX05-E08","session_id":"NX05","sequence":8,"text":"如果下周有空，我打算继续第二章。公司差旅仍未批准。","message_at":"2026-05-20T09:02:00+08:00","known_at":"2026-05-20T09:02:00+08:00"}
+{"source_id":"NX06-E01","session_id":"NX06","sequence":1,"text":"团队里有两位陈晨：后端组的陈晨和设计组的陈晨，不是同一个人。","message_at":"2026-06-01T09:13:00+08:00","known_at":"2026-06-01T09:13:00+08:00"}
+{"source_id":"NX06-E02","session_id":"NX06","sequence":2,"text":"后端组陈晨负责星河-01 的接口开发。","message_at":"2026-06-03T10:20:00+08:00","known_at":"2026-06-03T10:20:00+08:00"}
+{"source_id":"NX06-E03","session_id":"NX06","sequence":3,"text":"设计组陈晨负责海棠项目的展示页面。","message_at":"2026-06-05T11:27:00+08:00","known_at":"2026-06-05T11:27:00+08:00"}
+{"source_id":"NX06-E04","session_id":"NX06","sequence":4,"text":"我平时叫后端组陈晨为阿晨，这个称呼指他。","message_at":"2026-06-08T12:34:00+08:00","known_at":"2026-06-08T12:34:00+08:00"}
+{"source_id":"NX06-E05","session_id":"NX06","sequence":5,"text":"阿晨喜欢 Go，这是他告诉我的，不是我的编程偏好。","message_at":"2026-06-10T13:41:00+08:00","known_at":"2026-06-10T13:41:00+08:00"}
+{"source_id":"NX06-E06","session_id":"NX06","sequence":6,"text":"设计组陈晨喜欢画水彩。","message_at":"2026-06-12T14:48:00+08:00","known_at":"2026-06-12T14:48:00+08:00"}
+{"source_id":"NX06-E07","session_id":"NX06","sequence":7,"text":"陈晨下周要去深圳。这里我一时忘了说是哪位陈晨。","message_at":"2026-06-14T15:55:00+08:00","known_at":"2026-06-14T15:55:00+08:00"}
+{"source_id":"NX06-E08","session_id":"NX06","sequence":8,"text":"补充 6 月 14 日的那条：计划去深圳的是设计组陈晨，后端组陈晨没有这项计划。","message_at":"2026-06-16T09:02:00+08:00","known_at":"2026-06-16T09:02:00+08:00"}
+{"source_id":"NX07-E01","session_id":"NX07","sequence":1,"text":"我在 2026-01-01 至 2026-03-31 参与星河-01，起止两天均包含。","message_at":"2026-04-01T09:13:00+08:00","known_at":"2026-04-01T09:13:00+08:00"}
+{"source_id":"NX07-E02","session_id":"NX07","sequence":2,"text":"星河-01 从 2026-01-01 到 2026-02-28 使用 Go 开发业务服务，起止两天均包含。","message_at":"2026-04-02T10:20:00+08:00","known_at":"2026-04-02T10:20:00+08:00"}
+{"source_id":"NX07-E03","session_id":"NX07","sequence":3,"text":"星河-01 从 2026-03-01 到 2026-03-31 使用 Rust 开发业务服务，起止两天均包含。","message_at":"2026-04-03T11:27:00+08:00","known_at":"2026-04-03T11:27:00+08:00"}
+{"source_id":"NX07-E04","session_id":"NX07","sequence":4,"text":"我从 2026-03-01 到 2026-04-30 参与海棠项目，起止两天均包含。","message_at":"2026-05-02T12:34:00+08:00","known_at":"2026-05-02T12:34:00+08:00"}
+{"source_id":"NX07-E05","session_id":"NX07","sequence":5,"text":"海棠项目从 2026-02-01 到 2026-02-28 使用 Python 做实验；这里仅确认 2 月，不说明 3 月。","message_at":"2026-05-03T13:41:00+08:00","known_at":"2026-05-03T13:41:00+08:00"}
+{"source_id":"NX07-E06","session_id":"NX07","sequence":6,"text":"海棠项目采用晨露框架，晨露框架由团队北斗维护。没有说明这些关系的生效时间。","message_at":"2026-05-04T14:48:00+08:00","known_at":"2026-05-04T14:48:00+08:00"}
+{"source_id":"NX07-E07","session_id":"NX07","sequence":7,"text":"补录：海棠从 2026-03-01 到 2026-03-31 确实也使用 Python 做实验。","message_at":"2026-06-02T15:55:00+08:00","known_at":"2026-06-02T15:55:00+08:00"}
+{"source_id":"NX07-E08","session_id":"NX07","sequence":8,"text":"我与星河-01 的参与关系已经于 3 月 31 日结束；这不代表项目也在那天结束。","message_at":"2026-06-04T09:02:00+08:00","known_at":"2026-06-04T09:02:00+08:00"}
+{"source_id":"NX08-E01","session_id":"NX08","sequence":1,"text":"我负责灯塔发布准备，分成部署、文档和演示三部分。","message_at":"2026-07-01T09:13:00+08:00","known_at":"2026-07-01T09:13:00+08:00"}
+{"source_id":"NX08-E02","session_id":"NX08","sequence":2,"text":"部署清单包含 Docker 镜像、PostgreSQL 备份和 Nginx 配置。","message_at":"2026-07-03T10:20:00+08:00","known_at":"2026-07-03T10:20:00+08:00"}
+{"source_id":"NX08-E03","session_id":"NX08","sequence":3,"text":"文档工具是 MkDocs；演示录屏用 OBS；任务记录用 Obsidian。","message_at":"2026-07-05T11:27:00+08:00","known_at":"2026-07-05T11:27:00+08:00"}
+{"source_id":"NX08-E04","session_id":"NX08","sequence":4,"text":"产品同事在会议纪要里写：灯塔演示安排在 2026-07-20 10:00，地点三楼会议室。","message_at":"2026-07-07T12:34:00+08:00","known_at":"2026-07-07T12:34:00+08:00"}
+{"source_id":"NX08-E05","session_id":"NX08","sequence":5,"text":"行政同事的邮件写：同一场灯塔演示安排在 2026-07-21 14:00，地点二楼会议室。我还没核对哪个安排正确。","message_at":"2026-07-08T13:41:00+08:00","known_at":"2026-07-08T13:41:00+08:00"}
+{"source_id":"NX08-E06","session_id":"NX08","sequence":6,"text":"发布负责人确认：以行政邮件为准，是 7 月 21 日 14:00、二楼；产品纪要把日期、时间和地点都写错了。","message_at":"2026-07-10T14:48:00+08:00","known_at":"2026-07-10T14:48:00+08:00"}
+{"source_id":"NX08-E07","session_id":"NX08","sequence":7,"text":"补记部署文档里的另一种说法：使用 PostgreSQL 的备份文件。与 7 月 3 日清单里的备份是同一项，不是多准备一套。","message_at":"2026-07-12T15:55:00+08:00","known_at":"2026-07-12T15:55:00+08:00"}
+{"source_id":"NX08-E08","session_id":"NX08","sequence":8,"text":"Docker 镜像已在 7 月 13 日构建完成；PostgreSQL 备份还没完成，Nginx 配置已检查。","message_at":"2026-07-14T09:02:00+08:00","known_at":"2026-07-14T09:02:00+08:00"}
