@@ -1,0 +1,24 @@
+/** Names only: all shapes are generated from the Python HTTP schemas. */
+import type {components} from './next-contracts.generated';
+type Schemas = components['schemas'];
+export type WriteRunResponse = Schemas['WriteRunResponse'];
+export type QueryRunResponse = Schemas['QueryRunResponse'];
+export type LegacyRunResponse = Schemas['LegacyRunResponse'];
+export type CurrentRunResponse = WriteRunResponse | QueryRunResponse;
+export type RunResponse = CurrentRunResponse | LegacyRunResponse;
+export type RunEvent = Schemas['RunEvent'];
+export type MessageCreate = Schemas['MessageCreate'];
+export type QueryCreate = Schemas['QueryCreate'];
+export type SessionResponse = Schemas['SessionResponse'];
+export type HealthResponse = Schemas['HealthResponse'];
+export type BrowseResponse = Schemas['BrowseResponse'];
+export type GraphResponse = Schemas['GraphResponse'];
+export type SourceResponse = Schemas['SourceResponse'];
+export type VersionsResponse = Schemas['VersionsResponse'];
+export type ErrorResponse = Schemas['ErrorResponse'];
+export type ObservationSpan = Schemas['ObservationSpan'];
+export type ObservationsResponse = Schemas['ObservationsResponse'];
+export type ArchitectureResponse = Schemas['ArchitectureResponse'];
+export type MemoryView = Schemas['MemoryView'];
+export type WriteResult = Schemas['WriteResult'];
+export type AnswerResult = Schemas['AnswerResult'];

@@ -1,0 +1,252 @@
+{
+  "$defs": {
+    "ExtractedAssertion": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/ModelContent"
+        },
+        "explicit_intent": {
+          "anyOf": [
+            {
+              "enum": [
+                "add",
+                "correct",
+                "change",
+                "withdraw"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Explicit Intent"
+        },
+        "quote": {
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "content",
+        "quote"
+      ],
+      "title": "ExtractedAssertion",
+      "type": "object"
+    },
+    "ModelContent": {
+      "additionalProperties": false,
+      "description": "Model-facing JSON shape; storage representations stay behind S.",
+      "properties": {
+        "condition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
+        },
+        "context": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Context",
+          "type": "object"
+        },
+        "modality": {
+          "default": "fact",
+          "enum": [
+            "fact",
+            "preference",
+            "plan",
+            "hypothesis"
+          ],
+          "title": "Modality",
+          "type": "string"
+        },
+        "object": {
+          "minLength": 1,
+          "title": "Object",
+          "type": "string"
+        },
+        "object_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object Type"
+        },
+        "polarity": {
+          "default": "affirmed",
+          "enum": [
+            "affirmed",
+            "negated",
+            "unknown"
+          ],
+          "title": "Polarity",
+          "type": "string"
+        },
+        "relation": {
+          "minLength": 1,
+          "title": "Relation",
+          "type": "string"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "target_time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelTargetTime"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "time": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ModelTimeClaim"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time"
+        }
+      },
+      "required": [
+        "subject",
+        "relation",
+        "object"
+      ],
+      "title": "ModelContent",
+      "type": "object"
+    },
+    "ModelTargetTime": {
+      "additionalProperties": false,
+      "properties": {
+        "earliest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Earliest"
+        },
+        "expression": {
+          "minLength": 1,
+          "title": "Expression",
+          "type": "string"
+        },
+        "latest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest"
+        }
+      },
+      "required": [
+        "expression"
+      ],
+      "title": "ModelTargetTime",
+      "type": "object"
+    },
+    "ModelTimeClaim": {
+      "additionalProperties": false,
+      "description": "Model-facing time proposal, not a persisted validity annotation.",
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "precision": {
+          "enum": [
+            "day",
+            "instant",
+            "month",
+            "unknown"
+          ],
+          "title": "Precision",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "observed",
+            "valid_from",
+            "valid_to"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "value",
+        "precision",
+        "basis"
+      ],
+      "title": "ModelTimeClaim",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assertions": {
+      "items": {
+        "$ref": "#/$defs/ExtractedAssertion"
+      },
+      "title": "Assertions",
+      "type": "array"
+    },
+    "warnings": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "assertions"
+  ],
+  "title": "ExtractionResponse",
+  "type": "object"
+}

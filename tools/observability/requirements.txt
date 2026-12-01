@@ -1,0 +1,2 @@
+# Phoenix has a separate environment; do not install this into the application venv.
+arize-phoenix==21.0.0

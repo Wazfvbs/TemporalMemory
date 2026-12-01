@@ -1,0 +1,28 @@
+{
+  "compatibility": "Archived v5 answers retain their recorded citations. Pre-M3 versions have no stored quote.",
+  "evaluation": "Descriptive citation counts only; frozen V3 benchmark protocol unchanged.",
+  "sha256": {
+    "AnswerContext.schema.json": "373af396806793555c6b52fc9404b3c92499da010f2293373486a3b79d04b7f0",
+    "AnswerDraft.schema.json": "5f3232e5ffd40d28c5d2f90510d04a88d94e97f9494d530f07d9204f52d934fc",
+    "ComparisonResult.schema.json": "bff49c6809bd36e7d1179d465dfd27daecea84fb48c4dc02152eb2f8efb0bf72",
+    "ExtractionResponse.schema.json": "a4c588c8f86d2f484890e56a402b72dfbc75cfee6988e143a302ee87a08b332f",
+    "ModelQuery.schema.json": "295911a72990bc31d3ecad2e09abd3d851e634b125e5121b9406a9a3132232f7",
+    "QueryBinding.schema.json": "393a0a516b772263ee66386d57adbc82cef267d89a81edd183269c5a4ff1fee4",
+    "RunEvent.schema.json": "d59f37b7677e8d4b74f6a49e0a892e2ca7995c8e3e9f5532300a59bf2304313e",
+    "openapi.json": "7601ec51ada4fe3531794e4ef44b1e0d837d257f540da72807209ff711c0b65d"
+  },
+  "versions": {
+    "api": "next-api-v1",
+    "architecture": "next-architecture-v1",
+    "bundle": "1.1.0",
+    "evaluation_summary": "next-result-summary-v1",
+    "events": "next-events-v2",
+    "evidence": "next-evidence-v6",
+    "observation": "next-observation-v1",
+    "read": "next-read-view-v3",
+    "runs": "next-runs-v2",
+    "semantic": "next-semantic-v3",
+    "software": "0.2.0a1",
+    "write": "next-write-v3"
+  }
+}

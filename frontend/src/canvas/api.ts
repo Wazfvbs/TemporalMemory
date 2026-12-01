@@ -72,6 +72,7 @@ export async function apiV2<T>(path: string, body?: unknown, signal?: AbortSigna
   if (!response.ok) throw new ApiError(data.error?.code || data.detail || `HTTP_${response.status}`, response.status);
   return data;
 }
+export {apiNext} from './nextApi';
 export function graphParams(query: QuerySpec): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {

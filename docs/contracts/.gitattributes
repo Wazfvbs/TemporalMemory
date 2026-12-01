@@ -1,0 +1,2 @@
+# Contract manifests hash the exported UTF-8 files with LF line endings.
+*.json text eol=lf
