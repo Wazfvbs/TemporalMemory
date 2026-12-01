@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from temporal_memory_next.memory.models import MemoryContent
+from temporal_memory_next.memory.models import HistoricalTarget, MemoryContent
 from temporal_memory_next.temporal.models import TimeClaim
 from temporal_memory_next.temporal.normalize import normalize_query_time, normalize_target_time, normalize_time
 from .contracts import QueryNeed, SemanticRecord
@@ -73,6 +73,7 @@ class ExtractedAssertion(SemanticRecord):
     content: ModelContent
     quote: str = Field(min_length=1)
     explicit_intent: Literal["add", "correct", "change", "withdraw"] | None = None
+    historical_target: HistoricalTarget | None = None
 
 
 class ExtractionResponse(SemanticRecord):

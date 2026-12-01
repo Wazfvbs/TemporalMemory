@@ -3,10 +3,11 @@
 import json
 
 
-PROMPT_VERSION = "next-semantic-prompts-v3"
+PROMPT_VERSION = "next-semantic-prompts-v4"
 
 TASK_INSTRUCTIONS = {
     "extract": """从 text 形成可独立理解、可按对象和范围检索的记忆断言，返回 assertions/warnings。以下字段共同表达一件事，不是把原句任意切成三段。
+当说话人明确更正先前某段记录时，用 correct 表达意图，以 content 记录新断言；historical_target.quote 摘录指认旧记录及更正范围的连续原文。old_value 只抄被指认的旧值，只有消息直接给出旧消息标识时才抄到 source_id，不能生成系统标识。原文明示整个旧段都错才给 whole_segment，仅更正一天或其中一段用 partial，范围说不清用 unclear。迟到补录、新观察与状态变化保持各自含义。更正未重新说明的事实起止日期留空。
 内容字段：subject 是承担事实的实体，第一人称为“我”。relation 是稳定的关系或动作，不把主体、项目、对象、否定、计划、猜测或取消行为塞进关系名。object 是该关系指向的实体或属性值；活动偏好也可表达，但已明确的工具、人物和地点不能只留在 quote 中。context 结构化保存项目及用途等作用范围，project 使用消息里的项目名称；condition 单独保存成立前提，不重复当成项目/场景。同条消息可明确解析的指代用对应实体，缺少前文时不猜。
 例如“我在北斗工程用 Julia 做数值仿真”：核心是 我—使用→Julia，object_type=programming_language，context 保存 project=北斗工程、用途=数值仿真；不是 我—在项目中用语言→北斗工程。“喜欢用某工具做某事”保留喜欢使用、工具及用途，不能省略用途扩大为无条件偏好。不可拆的组合仍可作为整体，不能为了短字段丢掉限制。
 类型：根据 object 本身判断，未知用 null；programming_language 表示编程语言，fruit 表示水果，其他类型开放。不能从“喜欢”反推对象类型。
@@ -22,6 +23,7 @@ TASK_INSTRUCTIONS = {
 - time 的 basis 是 quote 中连续时间短语；day/instant/month/unknown 保留实际精度，value 与 basis 相符；日级观察不补零点，instant 要原文明示带时区时刻。月份和模糊表达不展开区间。
 - 计划目标时间独立放 target_time，expression 为原文；明确日级边界才填 earliest/latest，月份只保留 expression。""",
     "compare": """任务：比较 proposal 与给定 candidates，输出关系、目标 memory_id、same_identity 和简短 reason；这是语义建议，最终变化由记忆模块裁定。
+定点更正场景会列出同一记忆的不同段及其 version_id。若能定位旧段，target_version_id 只选候选中与原文旧值、条件和时间相符的版本，同时给出对应的 target_memory_id。多个段仍然可能时用 uncertain。普通候选没有 version_id 时该字段留空。
 关系：equivalent 要求事实内容、范围、条件、模态、极性和时间含义均相同；近义措辞可以等价，互补内容不能冒充完全重复。compatible 表示可同时成立，不因同一关系有多个对象就判冲突。contradictory 表示同一事实槽位下不能同时成立的陈述，或明确针对原事实的纠错。只有关系确实无法判断才用 uncertain；没有相关目标用 new。
 身份：same_identity 按主体、关系、范围、条件、模态与极性判断事实槽位，不把 object 值纳入槽位。例如同一人的同条件多值偏好可以 compatible 且 same_identity=true；true 不表示对象相同或授权覆盖。条件、模态、范围有差异时保留差异。condition=null 只说明未给条件，不证明无条件成立；一侧条件缺失而另一侧有条件，且原文未说明条件如何变化时，用 uncertain/same_identity=false，不能自行解释为取消限制。名称相似不证明同一实体；存在多个合理目标时不猜唯一目标。
 目标：target_memory_id 只能引用给定候选，无明确目标用 null。reason 说明支持关系和目标的具体差异。explicit_intent 已由抽取提案提供，不再输出 intent，也不决定覆盖、修订、合并或时间边界；获知时间较新本身不构成取代依据。""",

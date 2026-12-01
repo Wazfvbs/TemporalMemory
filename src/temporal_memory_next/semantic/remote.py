@@ -56,12 +56,18 @@ class RemoteSemanticAdapter:
                 source_id=source.source_id, raw_text=source.text,
                 evidence=SourceQuote(source_id=source.source_id, start=start,
                                      end=start + len(assertion.quote), text=assertion.quote),
-                explicit_intent=assertion.explicit_intent,
+                explicit_intent=assertion.explicit_intent, historical_target=assertion.historical_target,
             ))
             seen[key] = index
         return MemoryProposalBatch(proposals=tuple(proposals), warnings=tuple(warnings))
 
     def compare(self, proposal: MemoryProposal, candidates: tuple[MemoryView, ...]) -> ComparisonResult:
+        history = proposal.historical_target is not None or (
+            proposal.explicit_intent == "correct" and any(item.status == "superseded" for item in candidates))
+        rows = [{"memory_id": item.memory_id, "content": item.content.model_dump(mode="json")} for item in candidates]
+        if history:
+            for row, item in zip(rows, candidates):
+                row.update(version_id=item.current_version_id, status=item.status)
         return self._task("compare", ComparisonResult, {
             "proposal": {
                 "content": proposal.content.model_dump(mode="json"),
@@ -69,9 +75,9 @@ class RemoteSemanticAdapter:
                 "quote": proposal.evidence.text,
                 "explicit_intent": proposal.explicit_intent,
                 "target_memory_id": proposal.target_memory_id,
+                **({"historical_target": proposal.historical_target.model_dump()} if proposal.historical_target else {}),
             },
-            "candidates": [{"memory_id": item.memory_id, "content": item.content.model_dump(mode="json")}
-                           for item in candidates],
+            "candidates": rows,
         })
 
     def interpret(self, question: str, *, reference_at: datetime) -> QueryNeed:
