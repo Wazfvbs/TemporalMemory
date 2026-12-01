@@ -1,5 +1,73 @@
 # Phase 5 — 实验评估
 
+> **阅读方式（2026-11-23 整理）**：本文件保留统一的 P5 研究协议和完整阶段记录；各节数字、失败与“待完成”只对应当时版本，不是整个项目的实时状态。当前需求见 [PROJECT](PROJECT.md)，任务见 [PLAN](../PLAN.md)，当前接口与验收见 [契约说明](INTERFACE_CONTRACTS.md) 和 [版本报告](contracts/v1.1.0/RELEASE_NOTES.md)。
+
+M3 的写入及引用变化通过固定归档响应独立重放。各轮记录与冻结 V3 评分仍按其原版本解释。[来源与修订验收](validation/next/SOURCE_REVISIONS_V1.md)
+
+| 要查的内容 | 入口 |
+| --- | --- |
+| P5 能力覆盖与评分协议 | [能力矩阵](#capabilities)、[协议](#protocol)、[V3 修订](#reliable-v3) |
+| 已确认的开发审核范围 | [限定范围冻结](#ratification)；原始报告按各自协议解释 |
+| 历次 P5 过程 | [原章节导航](#导航)；章节及锚点完整保留 |
+| 当前独立后端的批次与真实失败 | [验收与诊断索引](validation/README.md) |
+| 待办、预算与后续研究 | [独立后端任务](plan/NEXT_TASKS.md)、[研究候选](plan/ROADMAP_TASKS.md) |
+
+后续在这里记录影响研究协议或阶段范围的结论，并链接具体报告；纯接口细节和使用命令各自回到契约与指南，避免反复复制完整进度。
+
+## M2 项目范围与身份依据（2026-11-25）
+
+独立开发用例区分原名查询、跨名证据、迟到确认及有实质影响的身份冲突。已核对 SQLite 在不同干扰规模下的候选、答案及来源，并单列 9 次真实请求的成功与超时。正式 19 题和原评测协议沿用各自记录。[实验条件与结果](validation/next/PROJECT_SCOPE_RECALL_V1.md)
+
+## M 记忆身份与修订验收（2026-11-25）
+
+开发场景覆盖同用途多来源、跨项目的同一工具、独立职责以及同类计划中仅撤回一项。通过固定语义提案、实际写入和获知截止查询，分别核对采用状态、历史版本和来源引用。[M 验收](validation/next/MEMORY_IDENTITY_V1.md)
+
+## S 五任务独立验收（2026-11-24）
+
+在接口契约1.0.0内优化 S 的抽取、比较、问题理解、绑定和回答，提示实现 v1/v2 独立归档。新建30个AI辅助构造开发参考案例，原S1–S7、19题、gold、V3评分及旧结果不改。295项离线测试通过；经用户授权先运行30例，再针对统一字段职责修订做10例对照，不写入在线记忆库。实际40次调用、53,594 Token、费用未知，38个结构化返回及2个失败全部保留；不能将其当语义准确率。工程AI复核记录局部改善及未解决项，仍待用户审核及完整链路验收。具体结果见 [S 报告](validation/next/SEMANTIC_TASKS_V1.md)。
+
+## 独立后端接口契约对齐（2026-11-23）
+
+用户确认先对齐 API、前后端和模型协议。交付独立后端 `0.2.0a1` 与契约包 `1.0.0`：公开响应由 OpenAPI 定义并生成 TypeScript，运行结果保留部分提交；A 记录实际阶段，SSE/幂等恢复不重交已知运行。图刷新为独立读取。S/T 时间提案与查询时间统一归一，M 沿用抽取的唯一更新意图，回答获得事实/见证/路径/缺口，版本与来源引用明确分开。
+
+242项独立后端测试通过；前端、浏览器及生成工件检查见 [验收与变更](contracts/v1.0.0/RELEASE_NOTES.md)，完整路由和协议见 [INTERFACE_CONTRACTS](INTERFACE_CONTRACTS.md)。原始实验、V3、19题范围和真实失败记录保留；本轮不运行真实模型，不把接口验收解释为算法分数提升。正式评分、真实复测、主入口切换及发行仍分别验收。
+
+## 可视化观察与工程诊断（2026-11-07）
+
+以下为按日期保留的历史快照；后续协议或实现是否变化，应从当前入口核对。
+
+新增统一调用追踪及 Phoenix 导出、React Flow 诊断面板、独立 Kedro-Viz 架构对照。模型与领域规则不变；原始实验/gold不导入或改写。207项离线通过，本机 Mock 写入/查询、浏览器交互及 Phoenix 收件验收。此项属于开发工具，不计为真实模型改进或新评测成绩。详见 [OBSERVABILITY.md](guides/OBSERVABILITY.md)。
+
+## 四边界重构后的真实复测（2026-11-05）
+
+按用户授权使用同一9消息/8查询诊断输入、同模型、关闭思考、4096 Token上限与60秒超时，在独立空库测试。9条写入7条执行完成（业务completed 6、partial 1），2条失败；首个查询超时后触发连续失败停止，剩余7题NOT_RUN。没有实际执行bind/answer，不能报告查询修复成功。见 [逐项报告](validation/next/NEXT_BOUNDARY_LIVE_20261105.md)。
+
+共18次Qwen请求，16次返回JSON，2次超时；已报告22,249 Token，超时用量和费用未知，BGE0次。616个保护文件哈希不变，生产代码和提示词冻结。成功写入与失败/未执行项全部保留，旧第五批数据及评分协议不改动。
+
+## 独立后端四边界重构（2026-11-05）
+
+依据第五批诊断与用户确认，替换S模型输出边界，R先召回后绑定已有版本，M统一身份/范围/修订裁定，A合并获知截止并组装适用证据。详细改动、成本和限制见 [NEXT_BOUNDARY_REFACTOR.md](architecture/NEXT_BOUNDARY_REFACTOR.md)。
+
+共17个生产文件（1新增），39项新增测试，累计200项离线通过。原第五批T-Q1响应与数据库只读回放，参考绑定下从UNKNOWN到supported；这不是模型真实提分。397个保护资产哈希不变，真实API调用0。新语义/写入/证据协议独立版本，原预测、gold及研究协议保留。下一步需要单独冻结配置真实复测，不能从本次Mock验收推断算法优势。
+
+## 独立后端最新诊断：第五批（2026-11-05）
+
+已按授权执行小规模真实环境测试，见 [NEXT_BATCH5_ACCEPTANCE.md](validation/next/NEXT_BATCH5_ACCEPTANCE.md)。新增S语义任务和I真实传输适配，仅由独立测试脚本显式装配，不更改M/T/R/G、默认Mock入口或旧实验。12项新增测试及前四批累计161项通过。
+
+原配置两次Qwen抽取超时后停止；最小探针成功；关闭思考的固定数据对照共9写入/8查询，2次写入完成、7次失败，6次查询完成但全部UNKNOWN、2次失败。完成不等于正确；迟到证据未入库，不能把空证据UNKNOWN计为未来信息隔离通过。全程29次生成调用，5次超时，费用未知；未调用BGE或运行正式Benchmark。下一步建议重构模型输入输出契约与S/R关系身份边界，暂不据测试结果自动修补业务。
+
+## 独立后端最新验收：第四批（2026-11-05）
+
+运行生命周期已从 API 路由移出；`next-runs-v1` 持久化请求、结果和事件，支持稳定请求键及 SSE 序号续读。实际投影后才报告图谱完成。详见 [NEXT_BATCH4_ACCEPTANCE.md](validation/next/NEXT_BATCH4_ACCEPTANCE.md)。
+新增 22 项、累计 149 项测试通过；含真实本机 TCP/SSE 与子进程异常退出，均使用 Mock，不代表真实模型质量。未完成运行重启后标记 interrupted，不自动重跑；不承诺跨库 exactly-once。前端接入、研究契约及真实模型/评分验收仍未完成。
+
+## 独立后端最新验收：第三批（2026-11-05）
+
+完成检索完整性与证据/回答边界重构，详见 [NEXT_BATCH3_ACCEPTANCE.md](validation/next/NEXT_BATCH3_ACCEPTANCE.md)。新证据协议 `next-evidence-v3` 保留旧时间视图协议；不重写历史预测、gold 或批准范围。
+新增 35 项、合计 127 项测试通过；真实本机 HTTP 使用 Mock，无付费模型调用。完整范围读取不再暗中截断，回答引用精确版本，失败保留证据与原提案。引用合法性不等于模型文本蕴含正确；预算及条件/模态政策仍待确认，正式真实模型验收未执行。
+
+以下较早章节保留当时的实现及验收含义。
+
 更新时间：2026-10-25 · 文档修订 r23。本文统一维护 P5 的能力边界、数据与评分协议、扩展设计、实施计划、实际审计结果、审查入口与用户裁定。第 14–23 节保留当时的验收与真实失败；第 24 节记录图谱共享时间语义接入，第 25 节记录浅色工作台第二批交付，第 26 节记录独立前端模拟画布，第 32–33 节记录整体重构前两批。此前各节的数值保留其历史版本含义。
 
 需求入口：[PROJECT.md](PROJECT.md)；进度：[TASKS.md](../TASKS.md)；开发历史：[DEVLOG.md](DEVLOG.md)。
@@ -62,7 +130,7 @@
 
 ## 2. 能力覆盖矩阵
 
-依据：最新版 PROJECT.md §7、用户确认的双轨方案、当前源码、dev 中每类首个代表场景及开发集结构统计。分类是代码能力审查，不是模型表现，也不是独立人工标注审核。
+依据：当时的 [PROJECT 方案 §7](archive/design/PROJECT_V0_3_20261123.md)、用户确认的双轨方案、当时源码、dev 中每类首个代表场景及开发集结构统计。分类是代码能力审查，不是模型表现，也不是独立人工标注审核。
 
 ### 支持状态的单位
 
@@ -2592,13 +2660,13 @@ node scripts/check_canvas.mjs http://127.0.0.1:5173 9231
 
 ### 40.16 真实查询八题诊断（2026-10-30）
 
-用户授权后固定代码与获知截止执行八题，详见 [独立报告](QUERY_DIAGNOSTIC_20261030.md)。本轮不改算法、数据或协议：3 次执行成功含 1 次回退，5 次失败；只有语言列表完整正常回答，条件计划为 partial。实体名称空格、用途与目标混淆、无匹配被拒、当前/计划混入后引用覆盖回退，以及模型超时是主要问题。
+用户授权后固定代码与获知截止执行八题，详见 [独立报告](archive/legacy/QUERY_DIAGNOSTIC_20261030.md)。本轮不改算法、数据或协议：3 次执行成功含 1 次回退，5 次失败；只有语言列表完整正常回答，条件计划为 partial。实体名称空格、用途与目标混淆、无匹配被拒、当前/计划混入后引用覆盖回退，以及模型超时是主要问题。
 
 共 25 次真实请求，费用未知，全部来源与结果保留。数据库副本上的结构化历史/两跳查询可执行，不能据此把真实自然语言测试算作通过。当前重点应放在查询编译、证据范围和错误分类，而非依据模型超时重构图谱或时间核心。
 
 ### 40.17 查询边界修复及定向真实回归（2026-10-30）
 
-详见 [修复回归报告](QUERY_REPAIR_20261030.md)。解析器 `question-intent-v3.4`、匹配 `query-binding-v2.3`、回答 `answer-v4.1-evidence-scope`：将用途从实体角色中分离，基于原文恢复唯一空白差异，保留历史日期；事实模态不再绕开共享单值状态裁定，无匹配正常回答，超时保留实际阶段。原始响应、旧运行、gold、批准范围和回答预算不变。
+详见 [修复回归报告](archive/legacy/QUERY_REPAIR_20261030.md)。解析器 `question-intent-v3.4`、匹配 `query-binding-v2.3`、回答 `answer-v4.1-evidence-scope`：将用途从实体角色中分离，基于原文恢复唯一空白差异，保留历史日期；事实模态不再绕开共享单值状态裁定，无匹配正常回答，超时保留实际阶段。原始响应、旧运行、gold、批准范围和回答预算不变。
 
 相关离线 231 项、在线 API 23 项通过。真实测试为八题初测＋五题复测＋两题时间归一复测，共 54 次请求。最后两题通过自然语言链路返回苏州及星河-01/Go 两跳证据；历史约束没有被丢弃。各题最后一次观察均到达模型回答，但混合了三个迭代，且 UNKNOWN/证据不足/partial 均保留，不能称为一次正式八题满分实验。
 
@@ -2609,3 +2677,42 @@ node scripts/check_canvas.mjs http://127.0.0.1:5173 9231
 用户要求“在自然语言处理项目中，我使用python”放入对应项目簇。实际引用保留项目范围但使用断言未保存 condition；展示层在既有项目主体/参与对象基础上，支持明确项目条件及该断言引用中句首的项目范围，并要求对象处于同一句。该归组不是新增知识图谱关系或修改事实主体。
 
 实际 API 数据核验 Python 卡片与参与记录位于同一项目簇；8 项分组检查及前端构建通过。普通偏好、其他句子的项目共现及完成前提不错误归组。原数据、抽取响应、条件和已有实验均不变，无真实模型调用；产物在 `runs/project-cluster-20261030/`。
+
+### 41. Independent backend rebuild implementation (2026-11-05)
+
+`temporal_memory_next` now has an independent write/query core: source and version records, ordinary queries, strict-history witnesses, explicit `known_as_of`, graph projection, and bounded paths. Direct queries and graph paths share the same temporal qualification. The old package, database, API, experiments, and frontend contract remain frozen.
+
+The opt-in `/api/rebuild` adapter maps HTTP to application use cases, persists JSONL run events, and defaults to Mock semantics. The frontend has a `?backend=next` entry that keeps the existing light workbench style and shows write/query stages, evidence, and graph projection. No migration, paid API batch, or default cutover was performed.
+
+Validation: new-package tests 11 passed; frontend `npm run build` passed. The full legacy suite remains 815 passed / 10 failed, with the same pre-existing legacy clock and graph snapshot failures.
+
+The event stream was tightened after the first integration: each displayed stage now comes from a callback emitted by the application use case. The new launcher serves the built workbench and `/api/rebuild` together on port 8010; the legacy launcher remains unchanged.
+
+### 41.1 新核心复杂验收草案（2026-11-05）
+
+详见 [NEXT_ACCEPTANCE_PLAN.md](validation/next/NEXT_ACCEPTANCE_PLAN.md)及 [逐题审查册](../data/acceptance/next-v0.1-draft/CASEBOOK.md)。
+交付 8 个合成连续场景、64 条对话、48 道查询、独立待审预期、16 项故障和 12 项边界规范。
+本轮只通过数据数量/引用/截止/哈希校验，未执行系统或真实模型测试。
+
+前述初版实现和 11 项测试不代表完成全部阶段验收：静态复核仍发现未知结束日被当成持续有效、
+当前快照不能恢复历史版本、完整枚举可能隐瞒截断、事件完成与实际操作不一致等缺口。
+本轮只记录问题与验收预期，未修改核心算法。旧协议、gold 和批准范围保持不变。
+
+
+### 41.2 ??????????????????2026-11-05?
+
+? [???](validation/next/REBUILD_DIAGNOSTIC_20261105.md) ???????????????????? [????](validation/next/NEXT_BATCH1_ACCEPTANCE.md)?
+HTTP ????? API???? JSON ??? SQLite?MemoryChangeSet ?????????????????????????????????????????????????
+
+?? 42 ???? 11 ????? 53 passed?1 ?????????? HTTP ?????? 422 ?? 200???????? unsupported????????????Qwen/BGE ???? 0?
+? 64 ??/48 ??????????????? 34 ?????????????????????????
+????????????????????????????????????????????????
+
+
+### 41.3 ????????????????????2026-11-05?
+
+?? [????????](validation/next/NEXT_BATCH2_ACCEPTANCE.md)?M ?????????????T ???????????????I ???????A/G ???????????? `next-read-view-v2`???????
+
+???? 13 ?????????? 39 ????? 53 ??? 92 passed / 1 ????????? HTTP ???????? supported/Python????????????????????
+
+???????????????????????????????????????????????????????????????????????????????????????/???????????????????????

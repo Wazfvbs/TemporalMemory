@@ -1,6 +1,8 @@
 # 架构与模块边界（更新至 Phase 4）
 
-本文定义模块职责与依赖方向。需求来源为 [PROJECT.md](PROJECT.md)；用户确认的 Phase 2 规则见 [PHASE2_POLICY.md](PHASE2_POLICY.md)。冲突的旧仓库迁移指令由独立项目要求覆盖。
+> **历史归档（2026-11-23 整理）**：正文保存当时的方案与结果，仅调整文档链接；其中“当前”“最新”和“下一步”均按原时点解释。当前需求见 [PROJECT](../../PROJECT.md)，当前实现见 [模块结构](../../plan/ARCHITECTURE.md)，目录见 [归档索引](../README.md)。
+
+本文定义模块职责与依赖方向。需求来源为 [PROJECT.md](../../PROJECT.md)；用户确认的 Phase 2 规则见 [PHASE2_POLICY.md](PHASE2_POLICY.md)。冲突的旧仓库迁移指令由独立项目要求覆盖。
 
 ## 数据流与职责
 

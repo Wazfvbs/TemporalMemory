@@ -1,5 +1,7 @@
 # Phase 3 模型接入与验证
 
+> **历史归档（2026-11-23 整理）**：正文保存当时的方案与结果，仅调整文档链接；其中“当前”“最新”和“下一步”均按原时点解释。当前需求见 [PROJECT](../../PROJECT.md)，当前实现见 [模块结构](../../plan/ARCHITECTURE.md)，目录见 [归档索引](../README.md)。
+
 当前已实现适配器、严格抽取与关系分析、Embedding 排序、事务外准备和批量写入。2026-10-15 真实验证已通过，原始本地报告为 `runs/phase3-live-verified.json`，脱敏摘要见 [PHASE3_VERIFICATION.md](PHASE3_VERIFICATION.md)；Mock 报告不能作为模型质量结果。
 
 ## 使用 .env
