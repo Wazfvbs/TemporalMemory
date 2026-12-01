@@ -74,6 +74,14 @@ class MemoryContent(Record):
         return self
 
 
+class HistoricalTarget(Record):
+    """Source wording identifying the old assertion and the extent of its correction."""
+    old_value: str | None = Field(default=None, min_length=1)
+    source_id: str | None = Field(default=None, min_length=1)
+    scope: Literal["whole_segment", "partial", "unclear"]
+    quote: str = Field(min_length=1)
+
+
 class MemoryProposal(Record):
     proposal_id: str = Field(min_length=1)
     session_id: str = Field(min_length=1)
@@ -82,6 +90,7 @@ class MemoryProposal(Record):
     evidence: SourceQuote
     explicit_intent: Literal["add", "correct", "change", "withdraw"] | None = None
     target_memory_id: str | None = None
+    historical_target: HistoricalTarget | None = None
     raw_text: str = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -100,6 +109,7 @@ class MemoryVersion(Record):
     recorded_at: datetime
     source_ids: tuple[str, ...] = ()
     previous_version_id: str | None = None
+    revises_version_id: str | None = None
     source_quote: SourceQuote | None = None
     source_observation: datetime | date | None = None
 
@@ -144,6 +154,7 @@ class MemoryChange(Record):
     proposal: MemoryProposal
     target_memory_id: str | None = None
     expected_version_id: str | None = None
+    revises_version_id: str | None = None
     reason: str = Field(min_length=1)
     recorded_at: datetime
 
@@ -175,6 +186,7 @@ class ComparisonResult(Record):
     """Semantic proposal consumed by M; it is not an approved operation."""
     relation: Literal["equivalent", "compatible", "contradictory", "uncertain", "new"] = "new"
     target_memory_id: str | None = None
+    target_version_id: str | None = None
     same_identity: bool = False
     reason: str = "model_or_local_comparison"
 

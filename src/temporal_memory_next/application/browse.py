@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 
 from temporal_memory_next.memory.service import MemoryService
+from temporal_memory_next.memory.views import visible_versions
 from temporal_memory_next.temporal.models import QueryTimeScope
 from temporal_memory_next.temporal.qualify import knowledge_visible, qualify
 from temporal_memory_next.graph.projection import project
@@ -44,14 +45,7 @@ class BrowseApplication:
 
     def versions(self, session_id: str, memory_id: str, *, known_as_of=None):
         snapshot = self.store.read_snapshot(session_id)
-        sources = {source.source_id for source in snapshot.sources
-                   if knowledge_visible(source.known_at, known_as_of)}
-        versions = []
-        for version in sorted((v for v in snapshot.versions if v.memory_id == memory_id),
-                              key=lambda version: version.revision):
-            if not version.source_ids or not set(version.source_ids) <= sources:
-                break
-            versions.append(version)
+        versions = visible_versions(snapshot, memory_id, known_as_of)
         if not versions:
             raise KeyError(memory_id)
-        return tuple(sorted(versions, key=lambda version: version.revision))
+        return versions
