@@ -4,6 +4,7 @@ from datetime import date, datetime
 from typing import Annotated
 
 from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field
+from temporal_memory_next.application.contracts import EvidenceBudget
 
 
 def _iso_timestamp(value):
@@ -45,3 +46,4 @@ class QueryCreate(ApiRecord):
     question: str = Field(min_length=1)
     reference_at: Timestamp | None = None
     known_as_of: Timestamp | None = None
+    evidence_budget: EvidenceBudget | None = None

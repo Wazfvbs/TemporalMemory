@@ -3,11 +3,15 @@
 import json
 import sqlite3
 from contextlib import closing
+from copy import deepcopy
 from datetime import datetime, timezone
 
 import pytest
+from fastapi.testclient import TestClient
 
 from temporal_memory_next.adapters.sqlite import SQLiteStore
+from temporal_memory_next.adapters.runs import SQLiteRunStore
+from temporal_memory_next.api import create_app
 from temporal_memory_next.api.response import run_response
 from temporal_memory_next.application.browse import BrowseApplication
 from temporal_memory_next.application.contracts import QueryRequest
@@ -149,6 +153,46 @@ def test_run_response_preserves_v5_answer_and_leaves_unrecorded_spans_unknown():
     assert answer.model_dump(mode="json", exclude_unset=True) == ARCHIVED_ANSWER
 
 
+@pytest.mark.parametrize("archive", ["v5-recorded-answer", "v6-constructed-answer", "v3-constructed-write"])
+def test_http_and_same_key_return_exact_archived_result_after_reopen(tmp_path, archive):
+    path = tmp_path / "memory.sqlite3"
+    journal = SQLiteRunStore(path.with_name("memory.runs.sqlite3"))
+    if archive == "v3-constructed-write":
+        kind, route = "write", "messages"
+        body = {"source_id": "old-source", "text": "历史写入"}
+        command = {**body, "message_at": None, "known_at": None}
+        stamp = "2026-04-03T09:00:00+00:00"
+        result = {"write_protocol": "next-write-v3", "status": "completed",
+                  "source": {**body, "session_id": "archive", "message_at": stamp, "known_at": stamp},
+                  "source_saved": True, "warnings": [], "changes": [], "commits": [], "deferred": [],
+                  "proposals": [], "comparisons": [], "pending_proposal_ids": []}
+    else:
+        kind, route = "query", "queries"
+        result = deepcopy(ARCHIVED_ANSWER)
+        if archive == "v6-constructed-answer":
+            result["evidence"].update(evidence_protocol="next-evidence-v6", read_protocol="next-read-view-v3")
+            for row in result["evidence"]["records"] + result["evidence"]["witnesses"]:
+                row["direct_support"] = [{"source_id": row["source_ids"][-1], "quote": None, "observation": None}]
+        body = {"question": result["question"]}
+        command = {**body, "reference_at": None, "known_as_of": None}
+    request_json = json.dumps({"run_protocol": "next-runs-v2", "command": command}, ensure_ascii=False, sort_keys=True)
+    run, created = journal.claim("archive", kind, request_json, "retained-key")
+    assert created
+    journal.start(run.run_id)
+    journal.finish(run.run_id, result=result)
+    with closing(sqlite3.connect(journal.path)) as db:
+        stored = db.execute("SELECT result_json FROM runs WHERE run_id=?", (run.run_id,)).fetchone()[0]
+    with TestClient(create_app(path)) as client:
+        loaded = client.get(f"/api/rebuild/runs/{run.run_id}")
+        recovered = client.post(f"/api/rebuild/sessions/archive/{route}", json=body,
+                                headers={"Idempotency-Key": "retained-key"})
+        assert loaded.status_code == recovered.status_code == 200
+        assert loaded.json() == recovered.json()
+        assert loaded.json()["result"] == result
+    with closing(sqlite3.connect(journal.path)) as db:
+        assert db.execute("SELECT result_json FROM runs").fetchall() == [(stored,)]
+
+
 @pytest.mark.parametrize("unique_increment", [False, True], ids=["ambiguous-revision", "unique-new-source"])
 def test_query_of_pre_m3_correction_separates_audit_history_and_direct_support(tmp_path, unique_increment):
     store = SQLiteStore(tmp_path / "old-versions.db")
@@ -178,7 +222,7 @@ def test_query_of_pre_m3_correction_separates_audit_history_and_direct_support(t
         QueryRequest(session_id="s", question="我使用哪些工具？", reference_at=at)
     )
     evidence = answer.evidence
-    assert (evidence.evidence_protocol, evidence.read_protocol) == ("next-evidence-v6", "next-read-view-v3")
+    assert (evidence.evidence_protocol, evidence.read_protocol) == ("next-evidence-v7", "next-read-view-v4")
     audit = BrowseApplication(store=store)
     assert [row.version_id for row in audit.versions("s", "m")] == ["v1", "v2", "v3"]
     assert {sid: audit.source("s", sid).text for sid in texts} == texts

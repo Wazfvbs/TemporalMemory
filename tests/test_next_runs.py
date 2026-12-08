@@ -102,6 +102,7 @@ def test_keys_are_scoped_by_session_and_operation(tmp_path):
                             json={"question": "我喜欢什么"}).json()
         assert len({first["run_id"], other["run_id"], query["run_id"]}) == 3
         assert model.extract_calls == 2 and model.answer_calls == 1
+        assert query["result"]["answer_mode"] == "model"
 
 
 def test_timestamp_offsets_do_not_create_false_request_conflicts(tmp_path):
@@ -311,7 +312,7 @@ def test_live_tcp_sse_arrives_before_model_finishes_and_resumes(tmp_path):
         while not server.started and time.monotonic() < deadline:
             time.sleep(0.02)
         assert server.started
-        with httpx.Client(base_url=address, timeout=5) as client:
+        with httpx.Client(base_url=address, timeout=5, trust_env=False) as client:
             pending = message(client, key="live", wait=False)
             assert pending.status_code == 202 and model.entered.wait(2)
             run_id = pending.json()["run_id"]

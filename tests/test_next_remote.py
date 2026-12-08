@@ -1,4 +1,6 @@
 import json
+import os
+import sys
 from datetime import date, datetime, timezone
 
 import httpx
@@ -6,8 +8,13 @@ import pytest
 from pydantic import ValidationError
 
 from temporal_memory_next.adapters.model import HttpModelTransport, ModelResponseError, RequestBudgetExceeded
-from temporal_memory_next.memory.models import SourceMessage
-from temporal_memory_next.retrieval.contracts import Coverage
+from temporal_memory_next.adapters.observation import ObservationRecorder, ObservedCalls
+from temporal_memory_next.application.answer import compose_answer
+from temporal_memory_next.application.budget import budget_pages
+from temporal_memory_next.application.contracts import EvidenceBudget, EvidencePackage
+from temporal_memory_next.memory.models import MemoryContent, MemoryView, SourceMessage, SourceQuote, SourceSupport
+from temporal_memory_next.retrieval.contracts import Coverage, QueryNeed
+from temporal_memory_next.semantic.answer_size import answer_input_token_bound
 from temporal_memory_next.semantic.contracts import AnswerContext
 from temporal_memory_next.semantic.remote import RemoteSemanticAdapter
 from temporal_memory_next.temporal.models import TimeAnnotation
@@ -41,6 +48,152 @@ def test_bind_source_ids_and_exact_unicode_quote():
     assert source().text[proposal.evidence.start:proposal.evidence.end] == "喜欢吃苹果"
     assert proposal.content.object_type == "fruit"
     assert proposal.content.time.valid_from is None
+
+
+@pytest.fixture
+def live_config(tmp_path, monkeypatch):
+    from scripts import run_next_api
+
+    monkeypatch.setattr(run_next_api, "ROOT", tmp_path)
+    for key in tuple(os.environ):
+        if key.startswith("TEMPORAL_MEMORY_"):
+            monkeypatch.delenv(key)
+    monkeypatch.setenv("TEMPORAL_MEMORY_QWEN_BASE_URL", "http://127.0.0.1:1/v1")
+    monkeypatch.setenv("TEMPORAL_MEMORY_QWEN_API_KEY", "test-only")
+    monkeypatch.setenv("TM_OBSERVE", "0")
+    (tmp_path / ".env").write_text("TEMPORAL_MEMORY_QWEN_MODEL=workbench-fixture\n", encoding="utf-8")
+    return run_next_api
+
+
+@pytest.mark.parametrize(("configured", "expected"), [(None, 2), ("1", 1), ("4", 4)])
+def test_live_attempt_limit_reaches_chat_and_embedding(tmp_path, monkeypatch, live_config, capsys,
+                                                      configured, expected):
+    if configured is not None:
+        monkeypatch.setenv("TEMPORAL_MEMORY_MAX_ATTEMPTS", configured)
+    monkeypatch.setenv("TEMPORAL_MEMORY_BGE_BASE_URL", "http://127.0.0.1:1/v1")
+    monkeypatch.setenv("TEMPORAL_MEMORY_BGE_MODEL", "test-embedding")
+    monkeypatch.setattr(live_config, "create_app", lambda path, **kwargs: kwargs)
+    options = live_config.live_app(tmp_path / "configured", max_requests=3)
+    chat = options["semantic"].transport
+    embedding = options["embedding"].adapter
+    assert chat.max_retries == embedding.max_retries == expected - 1
+    assert chat.calls == embedding.calls == 0
+    assert f"max_attempts: {expected}" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "1.5", "two", ""])
+def test_invalid_live_attempt_limit_fails_before_creating_transport(tmp_path, monkeypatch, live_config, value):
+    monkeypatch.setenv("TEMPORAL_MEMORY_MAX_ATTEMPTS", value)
+    with pytest.raises(ValueError, match="TEMPORAL_MEMORY_MAX_ATTEMPTS"):
+        live_config.live_app(tmp_path / "invalid", max_requests=3)
+    assert not (tmp_path / "invalid").exists()
+
+
+def test_live_workbench_uses_configured_model_on_manual_write_only(tmp_path, monkeypatch, capsys, live_config):
+    from fastapi.testclient import TestClient
+
+    requests = []
+
+    def reply(transport, request):
+        body = json.loads(request.content)
+        requests.append((str(request.url), body["model"], body["max_tokens"]))
+        return httpx.Response(200, json=completion(content=json.dumps(extraction(), ensure_ascii=False)))
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", reply)
+    data = tmp_path / "live"
+    with TestClient(live_config.live_app(data, max_requests=1)) as client:
+        health = client.get("/api/rebuild/health").json()
+        assert health["semantic_mode"] == "RemoteSemanticAdapter" and health["database"] == str(data / "memory.sqlite3")
+        client.post("/api/rebuild/sessions", json={"session_id": "test"}).raise_for_status()
+        assert requests == []
+        result = client.post("/api/rebuild/sessions/test/messages", json={"text": source().text})
+        assert result.json()["result"]["status"] == "completed"
+    assert requests == [("http://127.0.0.1:1/v1/chat/completions", "workbench-fixture", 4096)]
+    assert "max_tokens: 4096" in capsys.readouterr().out
+    monkeypatch.setenv("TEMPORAL_MEMORY_MAX_TOKENS", "2048")
+    with TestClient(live_config.live_app(data, max_requests=1)) as client:
+        assert client.get("/api/rebuild/sessions/test").status_code == 200
+    assert "max_tokens: 2048" in capsys.readouterr().out
+    assert len(list((data / "calls").iterdir())) == 2
+    assert len(list((data / "calls").glob("*/001-extract.request.json"))) == 1
+
+
+def test_live_query_reuses_bge_sidecar_on_restart(tmp_path, monkeypatch, capsys, live_config):
+    from fastapi.testclient import TestClient
+    from temporal_memory_next.bootstrap import build_backend
+
+    data = tmp_path / "live"
+    backend = build_backend(data / "memory.sqlite3")
+    seed = source().model_copy(update={"text": "我喜欢 Python、Go。"})
+    assert len(backend["write"].remember(seed).commits) == 2
+    with (tmp_path / ".env").open("a", encoding="utf-8") as config:
+        config.write("TEMPORAL_MEMORY_BGE_MODEL=BAAI/bge-m3\n")
+    monkeypatch.setenv("TEMPORAL_MEMORY_BGE_BASE_URL", "http://LOCALHOST:81/")
+    embedding_batches = []
+
+    def reply(transport, request):
+        body = json.loads(request.content)
+        if request.url.path == "/v1/embeddings":
+            assert body["model"] == "BAAI/bge-m3"
+            assert request.headers["Authorization"] == "Bearer first-key"
+            embedding_batches.append(body["input"])
+            return httpx.Response(200, json={"data": [
+                {"index": i, "embedding": [0.0, 1.0]} for i in range(len(body["input"]))]})
+        assert request.url.path == "/v1/chat/completions"
+        inputs = json.loads(body["messages"][1]["content"])
+        if "candidates" in inputs:
+            output = {"direct_version_ids": [r["version_id"] for r in inputs["candidates"]]}
+        elif "context" in inputs:
+            output = {"text": "你喜欢 Python 和 Go。", "version_citations": [
+                r["current_version_id"] for r in inputs["context"]["facts"]]}
+        else:
+            output = {"relation": "喜欢", "wants_list": True}
+        return httpx.Response(200, json=completion(content=json.dumps(output)))
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", reply)
+    for key in ("first-key", "rotated-key"):
+        monkeypatch.setenv("TEMPORAL_MEMORY_BGE_API_KEY", key)
+        if key == "rotated-key":
+            monkeypatch.setenv("TEMPORAL_MEMORY_BGE_BASE_URL", "http://localhost:81/v1/")
+        with TestClient(live_config.live_app(data, max_requests=3)) as client:
+            if key == "first-key":
+                client.post("/api/rebuild/sessions", json={"session_id": "s"}).raise_for_status()
+            query = client.post("/api/rebuild/sessions/s/queries", json={"question": "我喜欢什么？"})
+            query.raise_for_status()
+            assert query.json()["result"]["status"] == "supported"
+        output = capsys.readouterr().out
+        assert "embedding: BAAI/bge-m3" in output and "write_compare_limit: 15" in output
+    assert len(embedding_batches) == 1
+    assert (data / "memory.vectors.sqlite3").is_file()
+    audits = sorted((data / "calls").glob("*/embedding-calls.jsonl"))
+    assert len(audits) == 2 and sorted(len(p.read_text().splitlines()) for p in audits) == [0, 1]
+
+
+@pytest.mark.parametrize("disable_flag", [True, False], ids=["cli", "environment"])
+def test_live_embedding_can_be_disabled(tmp_path, monkeypatch, capsys, live_config, disable_flag):
+    monkeypatch.setenv("TEMPORAL_MEMORY_BGE_BASE_URL", "http://127.0.0.1:1/v1")
+    monkeypatch.setenv("TEMPORAL_MEMORY_BGE_MODEL", "fixture")
+    monkeypatch.setenv("TEMPORAL_MEMORY_WRITE_COMPARE_LIMIT", "7")
+    args = ["run_next_api", "--live", "--data-dir", str(tmp_path / "live")]
+    if disable_flag:
+        args.append("--no-embedding")
+    else:
+        monkeypatch.setenv("TEMPORAL_MEMORY_DISABLE_EMBEDDING", "1")
+    monkeypatch.setattr(sys, "argv", args)
+    options = {}
+    monkeypatch.setattr(live_config, "create_app", lambda path, **kwargs: options.update(kwargs))
+    monkeypatch.setattr(live_config.uvicorn, "run", lambda app, **kwargs: None)
+    live_config.main()
+    assert options["embedding"] is None and options["write_compare_limit"] == 7
+    assert "embedding: disabled (lexical)" in capsys.readouterr().out
+    assert not (tmp_path / "live/memory.vectors.sqlite3").exists()
+
+
+def test_no_embedding_cli_requires_live(monkeypatch, capsys, live_config):
+    monkeypatch.setattr(sys, "argv", ["run_next_api", "--no-embedding"])
+    with pytest.raises(SystemExit) as error:
+        live_config.main()
+    assert error.value.code == 2 and "require --live" in capsys.readouterr().err
 
 
 def test_invalid_quote_is_rejected_without_repair():
@@ -77,6 +230,105 @@ def test_answer_receives_read_only_context_and_explicit_version_references():
     inputs = json.loads(transport.requests[0]["payload"]["messages"][1]["content"])
     assert inputs == {"question": "住在哪里", "context": context.model_dump(mode="json")}
     assert "citations" not in type(draft).model_fields and "status" not in type(draft).model_fields
+
+
+@pytest.mark.parametrize("alias_only", [False, True])
+def test_answer_budget_matches_extensions_declared_by_wrapped_adapter(tmp_path, alias_only):
+    class AliasOnlyAnswer(RemoteSemanticAdapter):
+        def answer(self, question, context, *, subject_aliases=()):
+            return super().answer(question, context, subject_aliases=subject_aliases)
+
+    transport = ResponseTransport({"text": "仍待确认。", "version_citations": []})
+    adapter = (AliasOnlyAnswer if alias_only else RemoteSemanticAdapter)(transport)
+    observed = ObservedCalls(ObservationRecorder(tmp_path / "observation"), adapter, "semantic", ("answer",))
+    evidence = EvidencePackage(status="unknown", gaps=("pending_clarification_exists",),
+                               coverage=Coverage(visible_count=0, returned_count=0))
+    options = {"subject_aliases": ("冯浩然",), "pending_clarifications": ({"proposal_id": "p1"},)}
+    page, = budget_pages("我住在哪里？", evidence, EvidenceBudget(), semantic=observed, **options)
+    result = compose_answer("我住在哪里？", page, observed, **options)
+    messages = transport.requests[0]["payload"]["messages"]
+    inputs = json.loads(messages[1]["content"])
+    assert result.answer_mode == "model" and result.status == "unknown"
+    assert set(inputs) == {"question", "context", "subject_aliases"} | (set() if alias_only else {"pending_clarifications"})
+    assert inputs["subject_aliases"] == {"我": ["冯浩然"]}
+    if not alias_only:
+        assert inputs["pending_clarifications"] == [{"proposal_id": "p1"}]
+    assert page.usage.input_token_bound == 128 + sum(len(m["content"].encode("utf-8")) for m in messages)
+
+
+def test_answer_shares_only_full_source_quotes_and_preserves_partial_or_unavailable_quotes():
+    first = source()
+    second = first.model_copy(update={"source_id": "s2", "text": "苹果来自果园。"})
+    missing = first.model_copy(update={"source_id": "absent"})
+
+    def support(src, text):
+        start = src.text.index(text)
+        quote = SourceQuote(source_id=src.source_id, start=start, end=start + len(text), text=text)
+        return SourceSupport(source_id=src.source_id, quote=quote)
+
+    record = MemoryView(memory_id="m", current_version_id="v", recorded_at=first.known_at,
+                        content=MemoryContent(subject="我", relation="喜欢吃", object="苹果"),
+                        direct_support=(support(first, first.text), support(second, "果园"),
+                                        support(missing, missing.text), SourceSupport(source_id="legacy")))
+    witness = record.model_copy(update={"memory_id": "w", "current_version_id": "vw",
+                                        "direct_support": (support(second, second.text),)})
+    context = AnswerContext(status="partial", facts=(record,), witnesses=(witness,),
+                            coverage=Coverage(visible_count=2, returned_count=2))
+    original = context.model_dump(mode="json")
+    sources = (second, first, first)
+    transport = ResponseTransport({"text": "你喜欢苹果。", "version_citations": ["v"]})
+    adapter = RemoteSemanticAdapter(transport)
+    adapter.answer("我喜欢吃什么", context, sources=sources)
+    messages = transport.requests[0]["payload"]["messages"]
+    payload = json.loads(messages[1]["content"])
+    assert payload["sources"] == [
+        {"source_id": s.source_id, "text": s.text, "message_at": s.message_at.isoformat(),
+         "known_at": s.known_at.isoformat()} for s in (first, second)]
+    quotes = [s["quote"] for s in payload["context"]["facts"][0]["direct_support"]]
+    assert quotes[0] == {"source_id": "s1", "start": 0, "end": len(first.text)}
+    assert quotes[1]["text"] == "果园" and quotes[2]["text"] == missing.text and quotes[3] is None
+    assert payload["context"]["witnesses"][0]["direct_support"][0]["quote"] == {
+        "source_id": "s2", "start": 0, "end": len(second.text)}
+    assert context.model_dump(mode="json") == original
+    expected_bound = sum(len(m["content"].encode("utf-8")) for m in messages) + 128
+    assert answer_input_token_bound("我喜欢吃什么", context, adapter.protocol,
+                                    adapter.prompt_version, sources=sources) == expected_bound
+
+
+def test_bind_source_body_limit_keeps_timestamps_and_filters_unreferenced_sources():
+    now = source().message_at
+    sources = tuple(source().model_copy(update={"source_id": sid, "text": text}) for sid, text in (
+        ("a", "长" * 24_001), ("b", "甲" * 23_999), ("c", "乙"), ("d", "丙"),
+        ("unreferenced", "无关")))
+    records = tuple(MemoryView(memory_id=s.source_id, current_version_id="v" + s.source_id, recorded_at=now,
+                               content=MemoryContent(subject="我", relation="记录", object=s.source_id),
+                               source_ids=(s.source_id,)) for s in sources[:-1])
+    transport = ResponseTransport({"direct_version_ids": ["vc"]})
+    adapter = RemoteSemanticAdapter(transport)
+    need = QueryNeed()
+    adapter.bind("有哪些？", need, records)
+    adapter.bind("有哪些？", need, records, sources=(*reversed(sources), sources[1]))
+    plain, enriched = [json.loads(r["payload"]["messages"][1]["content"]) for r in transport.requests]
+    assert plain == {"question": "有哪些？", "need": need.model_dump(mode="json"), "candidates": [
+        {"version_id": r.current_version_id, "content": r.content.model_dump(mode="json")} for r in records]}
+    assert [row["source_ids"] for row in enriched["candidates"]] == [["a"], ["b"], ["c"], ["d"]]
+    assert enriched["sources"] == [
+        {"source_id": "a", "message_at": now.isoformat()},
+        {"source_id": "b", "message_at": now.isoformat(), "text": sources[1].text},
+        {"source_id": "c", "message_at": now.isoformat(), "text": "乙"},
+        {"source_id": "d", "message_at": now.isoformat()},
+    ]
+
+
+def test_old_quote_still_rejected_when_present_in_recent_context():
+    current = source()
+    previous = current.model_copy(update={"source_id": "earlier", "text": "我喜欢香蕉。"})
+    transport = ResponseTransport(extraction("喜欢香蕉"))
+    with pytest.raises(ValueError, match="extraction_quote_not_in_source"):
+        RemoteSemanticAdapter(transport).extract(current, context_sources=(previous,))
+    payload = json.loads(transport.requests[0]["payload"]["messages"][1]["content"])
+    assert payload == {"text": current.text, "message_at": current.message_at.isoformat(), "recent_context": [
+        {"source_id": previous.source_id, "message_at": previous.message_at.isoformat(), "text": previous.text}]}
 
 
 def test_interpret_passes_reference_clock_without_database_or_gold():
@@ -121,7 +373,7 @@ def test_relative_observation_is_resolved_only_using_the_reference_clock():
 
 @pytest.mark.parametrize("claim,error", [
     ({"role": "valid_from", "value": "2026-01-01", "precision": "day", "basis": "2026-04-01"}, "time_value_basis_mismatch"),
-    ({"role": "valid_from", "value": "2026-01-01", "precision": "day", "basis": "2026-01-01"}, "time_basis_not_in_source"),
+    ({"role": "valid_from", "value": "2026-01-02", "precision": "day", "basis": "2026-01-02"}, "time_basis_not_in_source"),
     ({"role": "valid_from", "value": "2026-04-01T00:00:00Z", "precision": "instant", "basis": "2026-04-01"}, "valid_boundary_requires_day_precision"),
     ({"role": "observed", "value": "2026-04-01T00:00:00", "precision": "instant", "basis": "2026-04-01"}, "time_instant_requires_timezone"),
 ])
@@ -206,7 +458,7 @@ def test_comparison_cannot_supply_a_second_update_intent():
     proposal = RemoteSemanticAdapter(ResponseTransport(extraction())).extract(source()).proposals[0]
     RemoteSemanticAdapter(transport).compare(proposal, ())
     schema_text = transport.requests[0]["payload"]["messages"][0]["content"]
-    assert "next-semantic-v3" in schema_text
+    assert "next-semantic-v4" in schema_text
     assert "intent" not in json.loads(schema_text.rsplit("\n", 1)[1])["properties"]
 
 
@@ -234,6 +486,21 @@ def test_transport_audits_usage_without_secret_and_enforces_budget(tmp_path):
     assert all("secret-fixture" not in p.read_text() for p in (tmp_path / "calls").iterdir())
 
 
+def test_served_model_drift_audited_per_call_and_warned_once_per_transport(tmp_path, capsys):
+    for directory in (tmp_path / "first", tmp_path / "second"):
+        replies = iter([{}, {"model": ""}, {"model": "fixture"}, {"model": "gateway-v2"}, {"model": "gateway-v3"}])
+        adapter = transport(directory, lambda r: httpx.Response(200, json=completion() | next(replies)), max_requests=5)
+        for _ in range(5):
+            assert adapter.complete(task="extract", payload=PAYLOAD) == {"ok": True}
+
+        rows = [json.loads(line) for line in (adapter.audit_dir / "calls.jsonl").read_text().splitlines()]
+        assert [row["model_mismatch"] for row in rows] == [False, False, False, True, True]
+        assert [row["served_model"] for row in rows] == [None, "", "fixture", "gateway-v2", "gateway-v3"]
+        assert capsys.readouterr().err.splitlines() == [
+            "Warning: model mismatch, requested 'fixture', gateway served 'gateway-v2'."
+        ]
+
+
 @pytest.mark.parametrize("response,error", [
     (httpx.Response(503, json={"error": "busy"}), ModelResponseError),
     (httpx.Response(200, json=completion("length")), ModelResponseError),
@@ -259,3 +526,118 @@ def test_timeout_is_distinct_and_audited(tmp_path):
     with pytest.raises(TimeoutError, match="model_request_timeout"):
         adapter.complete(task="answer", payload=PAYLOAD)
     assert json.loads((tmp_path / "calls/calls.jsonl").read_text())["error_type"] == "ReadTimeout"
+
+
+def model_audit(adapter):
+    return [json.loads(line) for line in (adapter.audit_dir / "calls.jsonl").read_text(encoding="utf-8").splitlines()]
+
+
+@pytest.mark.parametrize("fault", [
+    408, 429, 502, 503, 504, 520, 552, 599, httpx.ConnectError, httpx.RemoteProtocolError, httpx.ReadTimeout,
+])
+def test_transient_model_faults_retry_with_one_receipt_per_attempt(tmp_path, fault):
+    seen, delays = [], []
+
+    def handler(request):
+        seen.append(request.content)
+        if len(seen) == 1:
+            if isinstance(fault, int):
+                return httpx.Response(fault, text="transient")
+            raise fault("fixture", request=request)
+        return httpx.Response(200, json=completion())
+
+    adapter = transport(tmp_path, handler, max_requests=3, max_retries=2, retry_backoff_seconds=0.25, sleep=delays.append)
+    assert adapter.complete(task="answer", payload=PAYLOAD) == {"ok": True}
+    assert seen[0] == seen[1] and len(seen) == adapter.calls == 2
+    assert delays == [0.25]
+    assert [(r["sequence"], r["retry_count"], r["status"]) for r in model_audit(adapter)] == [
+        (1, 0, "error"), (2, 1, "ok")]
+    assert len(list(adapter.audit_dir.glob("*.request.json"))) == 2
+
+
+@pytest.mark.parametrize("status, retries", [(552, True), (501, False)])
+def test_model_body_read_failure_respects_received_status(tmp_path, status, retries):
+    def broken_body():
+        yield b"partial"
+        raise httpx.ReadError("interrupted body")
+
+    replies = iter([httpx.Response(status, content=broken_body()), httpx.Response(200, json=completion())])
+    delays = []
+    model = transport(tmp_path, lambda _: next(replies), max_requests=2, max_retries=1, sleep=delays.append)
+    if retries:
+        assert model.complete(task="answer", payload=PAYLOAD) == {"ok": True}
+    else:
+        with pytest.raises(httpx.ReadError):
+            model.complete(task="answer", payload=PAYLOAD)
+    assert delays == ([1.0] if retries else [])
+    assert [(r["http_status"], r["retry_count"]) for r in model_audit(model)] == (
+        [(status, 0), (200, 1)] if retries else [(status, 0)])
+
+
+@pytest.mark.parametrize("response,error", [
+    (httpx.Response(307, headers={"Location": "https://unused.invalid/"}), ModelResponseError),
+    (httpx.Response(400), ModelResponseError),
+    (httpx.Response(500), ModelResponseError),
+    (httpx.Response(501), ModelResponseError),
+    (httpx.Response(200, json=completion("length")), ModelResponseError),
+    (httpx.Response(200, text="{"), json.JSONDecodeError),
+    (httpx.Response(200, json=completion(content="not-json")), json.JSONDecodeError),
+    (httpx.Response(200, json={}), KeyError),
+])
+def test_permanent_model_faults_consume_only_one_slot_even_with_retries(tmp_path, response, error):
+    delays = []
+    adapter = transport(tmp_path, lambda _: response, max_requests=3, max_retries=2, sleep=delays.append)
+    with pytest.raises(error):
+        adapter.complete(task="answer", payload=PAYLOAD)
+    assert adapter.calls == 1 and delays == []
+    assert [row["retry_count"] for row in model_audit(adapter)] == [0]
+
+
+def test_model_budget_preserves_last_transport_error_and_caps_backoff(tmp_path):
+    delays = []
+    replies = iter([502, 504, 503])
+    model = transport(tmp_path, lambda _: httpx.Response(next(replies)), max_requests=3, max_retries=5,
+                      retry_backoff_seconds=6, sleep=delays.append)
+    with pytest.raises(ModelResponseError, match="model_http_503"):
+        model.complete(task="bind", payload=PAYLOAD)
+    assert delays == [6, 10] and model.calls == 3
+    assert [r["retry_count"] for r in model_audit(model)] == [0, 1, 2]
+    with pytest.raises(RequestBudgetExceeded):
+        model.complete(task="bind", payload=PAYLOAD)
+    assert len(model_audit(model)) == 3
+
+
+def test_model_budget_taken_during_backoff_preserves_original_failure(tmp_path):
+    def handler(req):
+        if json.loads(req.content)["messages"] == PAYLOAD["messages"]:
+            raise httpx.ReadTimeout("test", request=req)
+        return httpx.Response(200, json=completion())
+
+    def competing_call(delay):
+        assert model.complete(task="compare", payload={"messages": []}) == {"ok": True}
+
+    model = transport(tmp_path, handler, max_requests=2, max_retries=2, sleep=competing_call)
+    with pytest.raises(TimeoutError, match="model_request_timeout: read_timeout"):
+        model.complete(task="bind", payload=PAYLOAD)
+    assert model.calls == 2 and [r["task"] for r in model_audit(model)] == ["bind", "compare"]
+
+
+def test_retry_limit_stops_persistent_fault_before_budget_is_spent(tmp_path):
+    delays = []
+    model = transport(tmp_path, lambda _: httpx.Response(503), max_requests=9, max_retries=2,
+                      retry_backoff_seconds=0.5, sleep=delays.append)
+    with pytest.raises(ModelResponseError, match="model_http_503"):
+        model.complete(task="bind", payload=PAYLOAD)
+    assert delays == [0.5, 1.0] and model.calls == 3
+    assert [r["retry_count"] for r in model_audit(model)] == [0, 1, 2]
+
+
+@pytest.mark.parametrize("invalid", [
+    {"max_retries": True}, {"max_retries": 1.5}, {"max_retries": -1},
+    {"retry_backoff_seconds": float("nan")}, {"retry_backoff_seconds": float("inf")},
+    {"retry_backoff_seconds": -1}, {"retry_backoff_seconds": False},
+])
+def test_model_invalid_retry_settings_checked_before_audit_creation(tmp_path, invalid):
+    with pytest.raises(ValueError):
+        transport(tmp_path, None, **invalid)
+    assert not (tmp_path / "calls").exists()

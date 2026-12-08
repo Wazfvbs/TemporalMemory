@@ -14,12 +14,13 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from temporal_memory_next.application.contracts import BrowseRequest, OperationError
+from temporal_memory_next.application.contracts import BrowseRequest, EvidencePackage, OperationError
 from temporal_memory_next import __version__
-from temporal_memory_next.application.runs import QueryCommand, RequestConflict, TERMINAL, WriteCommand
+from temporal_memory_next.application.runs import QueryCommand, RequestConflict, ResolveCommand, TERMINAL, WriteCommand
+from temporal_memory_next.memory.clarifications import Resolution
 
 from .schemas import CalendarDate, Identifier, MessageCreate, QueryCreate, SessionCreate, Timestamp
-from .response import (BrowseResponse, ErrorResponse, GraphResponse, HealthResponse, RequestIssue,
+from .response import (BrowseResponse, ClarificationListResponse, ErrorResponse, GraphResponse, HealthResponse, RequestIssue,
                        RunResponse, SessionListResponse, SessionResponse, SourceResponse, VersionsResponse,
                        run_response)
 
@@ -29,7 +30,9 @@ ERROR_RESPONSES = {code: {"model": ErrorResponse} for code in (404, 409, 422, 50
 
 
 def create_app(db_path: str | Path = "runs/temporal-memory-next/memory.sqlite3", *, semantic=None,
-               observer=None, observe: bool = False) -> FastAPI:
+               observer=None, observe: bool = False, retriever=None, embedding=None,
+               candidate_limit: int = 50, write_limit: int = 50, write_compare_limit: int | None = None,
+               list_candidate_limit: int = 200, shortlist_width: int | None = None, use_graph: bool = True) -> FastAPI:
     from temporal_memory_next.bootstrap import build_runtime
     from temporal_memory_next.adapters.observation import ObservationRecorder
     from .diagnostics import mount_diagnostics
@@ -38,7 +41,10 @@ def create_app(db_path: str | Path = "runs/temporal-memory-next/memory.sqlite3",
         path = Path(db_path)
         observer = ObservationRecorder(path.with_name(path.stem + ".observations"),
             endpoint=os.getenv("TM_OTLP_ENDPOINT"), phoenix_url=os.getenv("TM_PHOENIX_URL"))
-    backend = build_runtime(db_path, semantic=semantic, observer=observer)
+    backend = build_runtime(db_path, semantic=semantic, observer=observer, retriever=retriever,
+                            embedding=embedding, candidate_limit=candidate_limit, write_limit=write_limit,
+                            write_compare_limit=write_compare_limit, list_candidate_limit=list_candidate_limit,
+                            shortlist_width=shortlist_width, use_graph=use_graph)
     runner = backend["runs"]
 
     @asynccontextmanager
@@ -100,13 +106,31 @@ def create_app(db_path: str | Path = "runs/temporal-memory-next/memory.sqlite3",
         require_session(session_id)
         return SessionResponse(session_id=session_id)
 
+    def read_run(run, events, *, status_code=200):
+        view = run_response(run, events)
+        saved = run.result
+        if run.run_protocol == "next-runs-v2" and isinstance(saved, dict):
+            evidence = saved.get("evidence") or {}
+            if (saved.get("write_protocol") == "next-write-v3"
+                    or evidence.get("evidence_protocol") in ("next-evidence-v5", "next-evidence-v6")):
+                # Validate the envelope and archived fields, then send the recorded
+                # JSON. Reserializing the current DTO injects defaults into older runs.
+                payload = view.model_dump(mode="json", exclude={"result"})
+                payload["result"] = saved
+                return JSONResponse(payload, status_code=status_code)
+        return view
+
     def submit(session_id, command, key, wait, response):
         try:
             run, events = runner.submit(session_id, command, key=key, wait=wait)
         except RequestConflict as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
+        if (isinstance(command, ResolveCommand) and isinstance(run.error, OperationError)
+                and run.error.code == "clarification_conflict"):
+            raise HTTPException(status_code=409, detail=run.error.message,
+                                headers={"Location": f"/api/rebuild/runs/{run.run_id}"})
         response.status_code = 202 if run.state not in TERMINAL else 200
-        return run_response(run, events)
+        return read_run(run, events, status_code=response.status_code)
 
     @app.post("/api/rebuild/sessions/{session_id}/messages", response_model=RunResponse,
               responses={202: {"model": RunResponse}})
@@ -119,6 +143,32 @@ def create_app(db_path: str | Path = "runs/temporal-memory-next/memory.sqlite3",
     def query_session(session_id: Identifier, payload: QueryCreate, response: Response, wait: bool = True,
                       idempotency_key: str | None = Header(default=None, min_length=1)):
         return submit(session_id, QueryCommand(**payload.model_dump()), idempotency_key, wait, response)
+
+    @app.get("/api/rebuild/sessions/{session_id}/evidence-pages/{cursor}", response_model=EvidencePackage)
+    def evidence_page(session_id: Identifier, cursor: Identifier):
+        require_session(session_id)
+        try:
+            return backend["query"].evidence_page(session_id, cursor)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="evidence_page_not_found") from exc
+
+    @app.get("/api/rebuild/sessions/{session_id}/clarifications", response_model=ClarificationListResponse)
+    def list_clarifications(session_id: Identifier):
+        require_session(session_id)
+        return ClarificationListResponse(session_id=session_id,
+                                         clarifications=backend["clarifications"].list(session_id))
+
+    @app.post("/api/rebuild/sessions/{session_id}/clarifications/{proposal_id}/resolve",
+              response_model=RunResponse, responses={202: {"model": RunResponse}})
+    def resolve_clarification(session_id: Identifier, proposal_id: Identifier, payload: Resolution,
+                              response: Response, idempotency_key: str = Header(min_length=1, pattern=r"\S"),
+                              wait: bool = True):
+        require_session(session_id)
+        try:
+            backend["clarifications"].get(session_id, proposal_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="clarification_not_found") from exc
+        return submit(session_id, ResolveCommand(proposal_id, payload), idempotency_key, wait, response)
 
     @app.get("/api/rebuild/sessions/{session_id}/memories", response_model=BrowseResponse)
     def memories(session_id: Identifier, known_as_of: Timestamp | None = None, valid_on: CalendarDate | None = None):
@@ -163,7 +213,16 @@ def create_app(db_path: str | Path = "runs/temporal-memory-next/memory.sqlite3",
 
     @app.get("/api/rebuild/runs/{run_id}", response_model=RunResponse)
     def get_run(run_id: str):
-        return run_response(*snapshot(run_id))
+        return read_run(*snapshot(run_id))
+
+    @app.post("/api/rebuild/runs/{run_id}/cancel", response_model=RunResponse)
+    def cancel_run(run_id: str):
+        try:
+            return read_run(*runner.cancel(run_id))
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="run_not_found") from exc
+        except RequestConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
 
     @app.get("/api/rebuild/runs/{run_id}/events", response_class=StreamingResponse,
              responses={200: {"content": {"text/event-stream": {"schema": {"type": "string"}}},

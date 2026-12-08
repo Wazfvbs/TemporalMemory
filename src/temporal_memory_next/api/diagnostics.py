@@ -59,7 +59,7 @@ def mount_diagnostics(app, runner, observer):
             raise HTTPException(404, "run_not_found") from exc
         result = observer.read(run_id) if observer else {"run_id": run_id, "spans": [], "export_enabled": False}
         # An abrupt process exit can leave spans open; do not invent their completion times.
-        if run.state in {"interrupted", "failed", "completed"}:
+        if run.state in {"interrupted", "failed", "completed", "cancelled"}:
             for span in result["spans"]:
                 if span["status"] == "running":
                     span["status"] = "incomplete"

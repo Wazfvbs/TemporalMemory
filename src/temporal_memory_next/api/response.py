@@ -12,6 +12,7 @@ from temporal_memory_next.application.contracts import (
 )
 from temporal_memory_next.graph.contracts import GraphView
 from temporal_memory_next.memory.models import MemoryVersion, MemoryView, SourceMessage
+from temporal_memory_next.memory.clarifications import Clarification
 
 from .schemas import ApiRecord
 
@@ -20,7 +21,7 @@ class RunResponseBase(ApiRecord):
     api_protocol: Literal["next-api-v1"] = "next-api-v1"
     run_id: str
     session_id: str
-    run_state: Literal["queued", "running", "completed", "failed", "interrupted"]
+    run_state: Literal["queued", "running", "completed", "failed", "interrupted", "cancelled"]
     created_at: datetime
     updated_at: datetime
     events: tuple[RunEvent, ...]
@@ -40,17 +41,31 @@ class QueryRunResponse(RunResponseBase):
     error: OperationError | None = None
 
 
+class ResolveRunResponse(RunResponseBase):
+    run_protocol: Literal["next-runs-v3"] = "next-runs-v3"
+    kind: Literal["resolve"] = "resolve"
+    result: Clarification | None = None
+    error: OperationError | None = None
+
+
+class ClarificationListResponse(ApiRecord):
+    api_protocol: Literal["next-api-v1"] = "next-api-v1"
+    session_id: str
+    clarifications: tuple[Clarification, ...]
+
+
 class LegacyRunResponse(RunResponseBase):
+    run_state: Literal["queued", "running", "completed", "failed", "interrupted"]
     run_protocol: Literal["next-runs-v1"] = "next-runs-v1"
     kind: Literal["write", "query"]
     result: dict | None = None
     error: str | None = None
 
 
-CurrentRunResponse = Annotated[WriteRunResponse | QueryRunResponse, Field(discriminator="kind")]
+CurrentRunResponse = Annotated[WriteRunResponse | QueryRunResponse | ResolveRunResponse, Field(discriminator="kind")]
 # A flat union keeps OpenAPI discriminator mappings valid string references.
 # Literal protocol/kind fields still discriminate the generated client types.
-RunResponse = WriteRunResponse | QueryRunResponse | LegacyRunResponse
+RunResponse = WriteRunResponse | QueryRunResponse | ResolveRunResponse | LegacyRunResponse
 _run_adapter = TypeAdapter(RunResponse)
 
 
@@ -96,7 +111,7 @@ class SessionListResponse(ApiRecord):
 class BrowseResponse(ApiRecord):
     api_protocol: Literal["next-api-v1"] = "next-api-v1"
     session_id: str
-    read_protocol: Literal["next-read-view-v3"] = "next-read-view-v3"
+    read_protocol: Literal["next-read-view-v4"] = "next-read-view-v4"
     known_as_of: datetime | None = None
     valid_on: date | None = None
     records: tuple[MemoryView, ...]
@@ -106,7 +121,7 @@ class BrowseResponse(ApiRecord):
 class GraphResponse(ApiRecord):
     api_protocol: Literal["next-api-v1"] = "next-api-v1"
     session_id: str
-    read_protocol: Literal["next-read-view-v3"] = "next-read-view-v3"
+    read_protocol: Literal["next-read-view-v4"] = "next-read-view-v4"
     known_as_of: datetime | None = None
     valid_on: date | None = None
     graph: GraphView

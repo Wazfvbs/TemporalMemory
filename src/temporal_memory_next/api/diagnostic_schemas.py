@@ -46,7 +46,7 @@ class ObservationSpan(DiagnosticRecord):
 class ObservationsResponse(DiagnosticRecord):
     protocol: Literal["next-observation-v1"] = "next-observation-v1"
     run_id: str
-    run_state: Literal["queued", "running", "completed", "failed", "interrupted"]
+    run_state: Literal["queued", "running", "completed", "failed", "interrupted", "cancelled"]
     spans: tuple[ObservationSpan, ...] = ()
     export_enabled: bool = False
     phoenix_url: str | None = None
