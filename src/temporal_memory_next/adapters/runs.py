@@ -67,7 +67,7 @@ class SQLiteRunStore:
     def _record(row):
         protocol = json.loads(row["request_json"]).get("run_protocol", "next-runs-v1")
         error = row["error"]
-        if error is not None and protocol == "next-runs-v2":
+        if error is not None and protocol in ("next-runs-v2", "next-runs-v3"):
             error = OperationError.model_validate_json(error)
         return RunRecord(
             **{key: row[key] for key in ("run_id", "session_id", "kind", "state", "request_json")},
@@ -103,6 +103,10 @@ class SQLiteRunStore:
             conn.execute("INSERT OR IGNORE INTO sessions VALUES(?)", (session_id,))
             conn.execute("INSERT INTO runs VALUES(?,?,?,?,?,?,?,?,?,?)",
                          (run_id, session_id, kind, key, request_json, "queued", now, now, None, None))
+            if key is None and json.loads(request_json).get("run_protocol") in ("next-runs-v2", "next-runs-v3"):
+                conn.execute("""CREATE TABLE IF NOT EXISTS prunable_runs(
+                    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE)""")
+                conn.execute("INSERT INTO prunable_runs VALUES(?)", (run_id,))
             return self._record(conn.execute("SELECT * FROM runs WHERE run_id=?", (run_id,)).fetchone()), True
 
     @staticmethod
@@ -121,24 +125,68 @@ class SQLiteRunStore:
 
     def start(self, run_id):
         with self._transaction() as conn:
-            conn.execute("UPDATE runs SET state='running', updated_at=? WHERE run_id=?",
-                         (datetime.now(timezone.utc).isoformat(), run_id))
+            changed = conn.execute("UPDATE runs SET state='running', updated_at=? WHERE run_id=? AND state='queued'",
+                                   (datetime.now(timezone.utc).isoformat(), run_id)).rowcount
+            if not changed:
+                return False
             self._append(conn, run_id, "run", "started")
+            return True
+
+    def cancel_queued(self, run_id):
+        with self._transaction() as conn:
+            row = conn.execute("SELECT state,request_json FROM runs WHERE run_id=?", (run_id,)).fetchone()
+            if row is None:
+                raise KeyError(run_id)
+            if row["state"] == "cancelled":
+                return
+            if row["state"] != "queued" or json.loads(row["request_json"]).get("run_protocol") not in (
+                    "next-runs-v2", "next-runs-v3"):
+                raise RequestConflict("run_not_queued")
+            conn.execute("UPDATE runs SET state='cancelled', updated_at=? WHERE run_id=?",
+                         (datetime.now(timezone.utc).isoformat(), run_id))
+            self._append(conn, run_id, "cancel", "completed", step_id=f"{run_id}-cancel")
+
+    def prune(self, session_id: str, *, before: datetime, apply: bool = False) -> tuple[str, ...]:
+        """Keep keyed receipts, archived rows and active work. Only an offline owner may apply."""
+        if before.utcoffset() is None or before > datetime.now(timezone.utc):
+            raise ValueError("retention_cutoff_must_be_an_elapsed_aware_instant")
+        owner = self.acquire_owner() if apply else None
+        try:
+            with self._transaction() as conn:
+                if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='prunable_runs'").fetchone():
+                    return ()
+                rows = conn.execute("""
+                    SELECT r.run_id FROM runs r JOIN prunable_runs p ON p.run_id=r.run_id
+                    WHERE r.session_id=? AND r.request_key IS NULL AND r.updated_at < ?
+                      AND r.state IN ('completed','failed','interrupted','cancelled')
+                    ORDER BY r.updated_at, r.run_id""",
+                    (session_id, before.astimezone(timezone.utc).isoformat())).fetchall()
+                ids = tuple(row["run_id"] for row in rows)
+                if apply:
+                    conn.executemany("DELETE FROM events WHERE run_id=?", [(rid,) for rid in ids])
+                    conn.executemany("DELETE FROM runs WHERE run_id=?", [(rid,) for rid in ids])
+                return ids
+        finally:
+            if owner is not None:
+                owner.close()
 
     def finish(self, run_id, *, result=None, error=None):
         state = "failed" if error is not None else "completed"
         with self._transaction() as conn:
-            conn.execute("UPDATE runs SET state=?, result_json=?, error=?, updated_at=? WHERE run_id=?",
-                         (state, json.dumps(result, ensure_ascii=False) if result is not None else None,
-                          error.model_dump_json() if isinstance(error, OperationError) else error,
-                          datetime.now(timezone.utc).isoformat(), run_id))
+            changed = conn.execute(
+                "UPDATE runs SET state=?, result_json=?, error=?, updated_at=? WHERE run_id=? AND state='running'",
+                (state, json.dumps(result, ensure_ascii=False) if result is not None else None,
+                 error.model_dump_json() if isinstance(error, OperationError) else error,
+                 datetime.now(timezone.utc).isoformat(), run_id)).rowcount
+            if not changed:
+                raise RequestConflict("run_not_running")
             self._append(conn, run_id, "run", state, error=error)
 
     def recover(self):
         with self._transaction() as conn:
             rows = conn.execute("SELECT run_id,request_json FROM runs WHERE state IN ('queued','running')").fetchall()
             for row in rows:
-                if json.loads(row["request_json"]).get("run_protocol") != "next-runs-v2":
+                if json.loads(row["request_json"]).get("run_protocol") not in ("next-runs-v2", "next-runs-v3"):
                     continue
                 error = OperationError(code="execution_interrupted", stage="run",
                                        message="Execution stopped before a terminal result was recorded.")

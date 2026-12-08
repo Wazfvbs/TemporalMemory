@@ -8,7 +8,9 @@ from typing import TYPE_CHECKING, TypeVar
 
 from pydantic import BaseModel
 
+from temporal_memory_next.memory.conditions import Conditional, Unconditional
 from temporal_memory_next.memory.models import MemoryProposal, MemoryView, SourceMessage, SourceQuote
+from .answer_size import build_answer_payload
 from .contracts import AnswerContext, AnswerDraft, ComparisonResult, MemoryProposalBatch, QueryNeed, QueryBinding
 # Keep the established schema imports available to callers and the contract exporter.
 from .model_io import (ExtractedAssertion, ExtractionResponse, ModelContent, ModelQuery,
@@ -20,26 +22,73 @@ if TYPE_CHECKING:
 
 
 Output = TypeVar("Output", bound=BaseModel)
+_BIND_SOURCE_TEXT_CHARS = 24_000
+_SENTENCE_ENDS = "。！？；\n"
+
+
+def _expand_quote_to_bases(source_text: str, start: int, end: int,
+                           content: ModelContent) -> tuple[int, int, str, bool]:
+    quote = source_text[start:end]
+    bases = []
+    if isinstance(content.condition, (Unconditional, Conditional)):
+        bases.append(content.condition.basis)
+    if content.target_time is not None:
+        bases.append(content.target_time.expression)
+    bases.extend(claim.basis for claim in content.time or () if claim.role == "observed")
+
+    span_start, span_end = start, end
+    for basis in dict.fromkeys(bases):
+        if basis in quote:
+            continue
+        # The nearest occurrence either ends on the left, or is the first
+        # one that touches, overlaps, or follows the span.
+        width = len(basis)
+        left = source_text.rfind(basis, 0, span_start)
+        right = source_text.find(basis, max(0, span_start - width))
+        positions = [pos for pos in (left, right) if pos >= 0]
+        if positions:
+            nearest = min(positions, key=lambda pos: (max(0, pos - span_end, span_start - (pos + width)), pos))
+            span_start = min(span_start, nearest)
+            span_end = max(span_end, nearest + width)
+
+    if (span_start, span_end) == (start, end):
+        return start, end, quote, False
+    # Preserve qualifiers immediately before or after the recovered wording.
+    while span_start > 0 and source_text[span_start - 1] not in _SENTENCE_ENDS:
+        span_start -= 1
+    while (span_end < len(source_text) and source_text[span_end - 1] not in _SENTENCE_ENDS
+           and source_text[span_end] != "\n"):
+        span_end += 1
+    return span_start, span_end, source_text[span_start:span_end], True
 
 
 class RemoteSemanticAdapter:
     """Validate model contracts once; bind source identifiers locally."""
 
-    protocol = "next-semantic-v3"
+    protocol = "next-semantic-v4"
     prompt_version = PROMPT_VERSION
 
     def __init__(self, transport: RemoteModelTransport):
         self.transport = transport
 
+    @property
+    def reserved_answer_tokens(self) -> int:
+        return getattr(self.transport, "max_tokens", 4096)
+
     def _task(self, task: str, model: type[Output], inputs: dict) -> Output:
-        messages = build_messages(self.protocol, task, model.model_json_schema(), inputs)
+        messages = build_messages(self.protocol, task, model.model_json_schema(), inputs,
+                                  prompt_version=self.prompt_version)
         raw = self.transport.complete(task=task, payload={"messages": messages})
         return model.model_validate_json(json.dumps(raw, ensure_ascii=False))
 
-    def extract(self, source: SourceMessage) -> MemoryProposalBatch:
-        response = self._task("extract", ExtractionResponse, {
-            "text": source.text, "message_at": source.message_at.isoformat(),
-        })
+    def extract(self, source: SourceMessage, *, context_sources: tuple[SourceMessage, ...] = ()) -> MemoryProposalBatch:
+        inputs = {"text": source.text, "message_at": source.message_at.isoformat()}
+        if context_sources:
+            inputs["recent_context"] = [
+                {"source_id": s.source_id, "message_at": s.message_at.isoformat(), "text": s.text}
+                for s in context_sources
+            ]
+        response = self._task("extract", ExtractionResponse, inputs)
         proposals, warnings, seen = [], list(response.warnings), {}
         for index, assertion in enumerate(response.assertions):
             # Deduplicate identical model output, not memory identity or synonyms.
@@ -50,18 +99,38 @@ class RemoteSemanticAdapter:
             start = source.text.find(assertion.quote)
             if start < 0:
                 raise ValueError("extraction_quote_not_in_source")
+            span_start, span_end, quote, expanded = _expand_quote_to_bases(
+                source.text, start, start + len(assertion.quote), assertion.content)
+            if expanded:
+                warnings.append(f"{source.source_id}:p{index}:quote_expanded_to_basis")
+            try:
+                content = assertion.content.to_content(quote=quote, reference_at=source.message_at)
+            except ValueError as exc:
+                if str(exc) != "target_time_expression_not_in_source" or assertion.content.target_time is None:
+                    raise
+                warnings.append(f"{source.source_id}:p{index}:target_time_expression_ungrounded")
+                without_target = assertion.content.model_copy(update={"target_time": None})
+                content = without_target.to_content(quote=quote, reference_at=source.message_at)
+            warnings.extend(f"{source.source_id}:p{index}:{warning}" for warning in content.time.warnings)
             proposals.append(MemoryProposal(
                 proposal_id=f"{source.source_id}:p{index}", session_id=source.session_id,
-                content=assertion.content.to_content(quote=assertion.quote, reference_at=source.message_at),
+                content=content,
                 source_id=source.source_id, raw_text=source.text,
-                evidence=SourceQuote(source_id=source.source_id, start=start,
-                                     end=start + len(assertion.quote), text=assertion.quote),
+                evidence=SourceQuote(source_id=source.source_id, start=span_start, end=span_end, text=quote),
                 explicit_intent=assertion.explicit_intent,
+                target_version_id=assertion.target_version_id,
             ))
             seen[key] = index
         return MemoryProposalBatch(proposals=tuple(proposals), warnings=tuple(warnings))
 
     def compare(self, proposal: MemoryProposal, candidates: tuple[MemoryView, ...]) -> ComparisonResult:
+        compare_segments = proposal.target_version_id is not None or any(r.status == "superseded" for r in candidates)
+        rows = []
+        for item in candidates:
+            row = {"memory_id": item.memory_id, "content": item.content.model_dump(mode="json")}
+            if compare_segments:
+                row.update(version_id=item.current_version_id, segment_status=item.status)
+            rows.append(row)
         return self._task("compare", ComparisonResult, {
             "proposal": {
                 "content": proposal.content.model_dump(mode="json"),
@@ -69,21 +138,43 @@ class RemoteSemanticAdapter:
                 "quote": proposal.evidence.text,
                 "explicit_intent": proposal.explicit_intent,
                 "target_memory_id": proposal.target_memory_id,
+                **({"target_version_id": proposal.target_version_id} if proposal.target_version_id else {}),
             },
-            "candidates": [{"memory_id": item.memory_id, "content": item.content.model_dump(mode="json")}
-                           for item in candidates],
+            "candidates": rows,
         })
 
     def interpret(self, question: str, *, reference_at: datetime) -> QueryNeed:
-        return self._task("interpret", ModelQuery, {"question": question, "reference_at": reference_at.isoformat()}).to_need(reference_at=reference_at)
+        response = self._task("interpret", ModelQuery, {"question": question, "reference_at": reference_at.isoformat()})
+        return response.to_need(reference_at=reference_at, question=question)
 
-    def bind(self, question: str, need: QueryNeed, candidates: tuple[MemoryView, ...]) -> QueryBinding:
-        return self._task("bind", QueryBinding, {
-            "question": question, "need": need.model_dump(mode="json"),
-            "candidates": [{"version_id": r.current_version_id, "content": r.content.model_dump(mode="json")}
-                           for r in candidates],
-        })
+    def bind(self, question: str, need: QueryNeed, candidates: tuple[MemoryView, ...], *,
+             sources: tuple[SourceMessage, ...] = (), subject_aliases=()) -> QueryBinding:
+        rows = []
+        referenced = set()
+        for record in candidates:
+            row = {"version_id": record.current_version_id, "content": record.content.model_dump(mode="json")}
+            if sources:
+                row["source_ids"] = list(record.supporting_source_ids)
+                referenced.update(row["source_ids"])
+            rows.append(row)
+        inputs = {"question": question, "need": need.model_dump(mode="json"), "candidates": rows}
+        if subject_aliases:
+            inputs["subject_aliases"] = {"我": list(subject_aliases)}
+        if sources:
+            remaining = _BIND_SOURCE_TEXT_CHARS
+            source_map = {s.source_id: s for s in sources if s.source_id in referenced}
+            source_rows = []
+            for sid, source in sorted(source_map.items()):
+                entry = {"source_id": sid, "message_at": source.message_at.isoformat()}
+                if len(source.text) <= remaining:
+                    entry["text"] = source.text
+                    remaining -= len(source.text)
+                source_rows.append(entry)
+            inputs["sources"] = source_rows
+        return self._task("bind", QueryBinding, inputs)
 
-    def answer(self, question: str, context: AnswerContext) -> AnswerDraft:
-        return self._task("answer", AnswerDraft, {"question": question,
-                         "context": context.model_dump(mode="json")})
+    def answer(self, question: str, context: AnswerContext, *, sources: tuple[SourceMessage, ...] = (),
+               subject_aliases=(), pending_clarifications=()) -> AnswerDraft:
+        payload = build_answer_payload(question, context, sources=sources, subject_aliases=subject_aliases,
+                                       pending_clarifications=pending_clarifications)
+        return self._task("answer", AnswerDraft, payload)

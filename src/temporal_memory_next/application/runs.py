@@ -1,6 +1,6 @@
 """Durable operation orchestration, independent of HTTP and model transport."""
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import CancelledError, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import json
@@ -10,12 +10,13 @@ from typing import Literal, Protocol
 from pydantic import BaseModel, ConfigDict
 
 from temporal_memory_next.memory.models import SourceMessage
+from temporal_memory_next.memory.clarifications import Resolution
 
 from .contracts import OperationError, QueryRequest, RunEvent
 from .events import StageFailure
 
 
-TERMINAL = frozenset({"completed", "failed", "interrupted"})
+TERMINAL = frozenset({"completed", "failed", "interrupted", "cancelled"})
 
 
 @dataclass(frozen=True)
@@ -31,15 +32,22 @@ class QueryCommand:
     question: str
     reference_at: datetime | None = None
     known_as_of: datetime | None = None
+    evidence_budget: dict | None = None
+
+
+@dataclass(frozen=True)
+class ResolveCommand:
+    proposal_id: str
+    resolution: Resolution
 
 
 class RunRecord(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
     run_id: str
-    run_protocol: Literal["next-runs-v1", "next-runs-v2"] = "next-runs-v2"
+    run_protocol: Literal["next-runs-v1", "next-runs-v2", "next-runs-v3"] = "next-runs-v2"
     session_id: str
-    kind: Literal["write", "query"]
-    state: Literal["queued", "running", "completed", "failed", "interrupted"]
+    kind: Literal["write", "query", "resolve"]
+    state: Literal["queued", "running", "completed", "failed", "interrupted", "cancelled"]
     created_at: datetime
     updated_at: datetime
     request_json: str
@@ -59,16 +67,18 @@ class RunStore(Protocol):
     def recover(self) -> None: ...
     def claim(self, session_id: str, kind: str, request_json: str, key: str | None) -> tuple[RunRecord, bool]: ...
     def snapshot(self, run_id: str, after: int = 0) -> tuple[RunRecord, tuple[RunEvent, ...]]: ...
-    def start(self, run_id: str) -> None: ...
+    def start(self, run_id: str) -> bool: ...
+    def cancel_queued(self, run_id: str) -> None: ...
     def emit(self, run_id: str, stage: str, status: str, *, artifact_ids=(), error=None,
              step_id=None, proposal_id=None) -> RunEvent: ...
     def finish(self, run_id: str, *, result=None, error=None) -> None: ...
 
 
 class RunCoordinator:
-    def __init__(self, *, store: RunStore, write, query, observer=None):
+    def __init__(self, *, store: RunStore, write, query, observer=None, clarifications=None):
         self.store, self.write, self.query = store, write, query
         self.observer = observer
+        self.clarifications = clarifications
         self._owner = store.acquire_owner()
         try:
             store.recover()
@@ -97,9 +107,26 @@ class RunCoordinator:
     def snapshot(self, run_id: str, after: int = 0):
         return self.store.snapshot(run_id, after)
 
-    def submit(self, session_id: str, command: WriteCommand | QueryCommand, *, key=None, wait=True):
+    def cancel(self, run_id: str):
+        with self._submission_lock:
+            self.store.cancel_queued(run_id)
+            future = self._pending.get(run_id)
+            if future is not None:
+                future.cancel()
+        return self.store.snapshot(run_id)
+
+    def submit(self, session_id: str, command: WriteCommand | QueryCommand | ResolveCommand, *, key=None, wait=True):
         kind = "write" if isinstance(command, WriteCommand) else "query"
-        payload = json.dumps({"run_protocol": "next-runs-v2", "command": asdict(command)},
+        command_data = asdict(command)
+        if isinstance(command, QueryCommand) and command.evidence_budget is None:
+            command_data.pop("evidence_budget")
+        protocol = "next-runs-v2"
+        if isinstance(command, ResolveCommand):
+            if key is None or not key.strip():
+                raise ValueError("resolution_requires_idempotency_key")
+            kind, protocol = "resolve", "next-runs-v3"
+            command_data["resolution"] = command.resolution.model_dump(mode="json")
+        payload = json.dumps({"run_protocol": protocol, "command": command_data},
                              sort_keys=True, ensure_ascii=False,
                              default=lambda value: value.astimezone(timezone.utc).isoformat())
         if key is None and isinstance(command, WriteCommand):
@@ -113,7 +140,10 @@ class RunCoordinator:
             else:
                 future = self._pending.get(run.run_id)
         if wait and future is not None:
-            future.result()
+            try:
+                future.result()
+            except CancelledError:
+                pass  # The durable cancellation receipt precedes Future.cancel().
         return self.store.snapshot(run.run_id)
 
     def _forget_pending(self, run_id):
@@ -121,6 +151,8 @@ class RunCoordinator:
             self._pending.pop(run_id, None)
 
     def _execute(self, run, command):
+        if not self.store.start(run.run_id):
+            return
         if self.observer:
             with self.observer.run(run.run_id, run.kind, command) as span:
                 self._execute_operation(run, command)
@@ -133,7 +165,6 @@ class RunCoordinator:
         self._execute_operation(run, command)
 
     def _execute_operation(self, run, command):
-        self.store.start(run.run_id)
         result_payload = None
 
         def stage(name, status, artifact_ids=(), **metadata):
@@ -148,10 +179,14 @@ class RunCoordinator:
                 )
                 result = self.write.remember(source, on_stage=stage)
                 result_payload = result.model_dump(mode="json")
+            elif isinstance(command, ResolveCommand):
+                result = self.clarifications.resolve(run.session_id, command, run.run_id, on_stage=stage)
+                result_payload = result.model_dump(mode="json")
             else:
                 result = self.query.ask(QueryRequest(
                     session_id=run.session_id, question=command.question,
                     reference_at=command.reference_at or run.created_at, known_as_of=command.known_as_of,
+                    evidence_budget=command.evidence_budget,
                 ), on_stage=stage)
                 result_payload = result.model_dump(mode="json")
             self.store.finish(run.run_id, result=result_payload)

@@ -38,7 +38,7 @@ def _direct_support(version: MemoryVersion, previous: MemoryView | None) -> tupl
     return tuple(support.values())
 
 
-def select_views(snapshot: MemorySnapshot, scope: QueryTimeScope) -> tuple[MemoryView, ...]:
+def select_views(snapshot: MemorySnapshot, scope: QueryTimeScope, *, include_history=False) -> tuple[MemoryView, ...]:
     sources = {source.source_id: source for source in snapshot.sources}
     histories = defaultdict(list)
     for version in snapshot.versions:
@@ -46,6 +46,7 @@ def select_views(snapshot: MemorySnapshot, scope: QueryTimeScope) -> tuple[Memor
     selected = []
     for memory_id, versions in sorted(histories.items()):
         segments: list[MemoryView] = []
+        segment_by_version = {}
         for version in sorted(versions, key=lambda item: item.revision):
             # Revisions depend on predecessors and their cumulative provenance.
             if not version.source_ids or not all(
@@ -54,7 +55,11 @@ def select_views(snapshot: MemorySnapshot, scope: QueryTimeScope) -> tuple[Memor
             ):
                 break
             starts_segment = version.kind in ("add", "state_change")
-            previous = segments[-1] if segments else None
+            # Old stores revised the most recent segment. New versions can
+            # explicitly address an earlier segment without reordering it.
+            index = (segment_by_version[version.target_version_id] if version.target_version_id
+                     else len(segments) - 1)
+            previous = segments[index] if segments else None
             status = "withdrawn" if version.kind == "withdraw" else "active"
             if version.kind == "merge" and previous:
                 status = previous.status  # new provenance does not undo withdrawal
@@ -67,9 +72,11 @@ def select_views(snapshot: MemorySnapshot, scope: QueryTimeScope) -> tuple[Memor
             )
             if starts_segment:
                 segments.append(view)
+                segment_by_version[version.version_id] = len(segments) - 1
             else:
-                segments[-1] = view
-        if scope.mode == "latest_known":
+                segments[index] = view
+                segment_by_version[version.version_id] = index
+        if scope.mode == "latest_known" and not include_history:
             selected.extend(segments[-1:] if segments and segments[-1].status == "active" else ())
         else:
             # State changes retain earlier assertions without inventing end dates.

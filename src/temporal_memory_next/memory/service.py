@@ -17,11 +17,18 @@ class MemoryService:
 
     def propose_change(self, proposal: MemoryProposal, candidates: tuple[MemoryView, ...],
                        comparison: ComparisonResult, *, recorded_at: datetime, complete=True,
-                       sources: tuple[SourceMessage, ...] = ()) -> MemoryDecision:
-        return propose_change(proposal, candidates, comparison, recorded_at=recorded_at, complete=complete, sources=sources)
+                       sources: tuple[SourceMessage, ...] = (), snapshot: MemorySnapshot | None = None) -> MemoryDecision:
+        return propose_change(proposal, candidates, comparison, recorded_at=recorded_at, complete=complete,
+                              sources=sources, snapshot=snapshot)
 
     def apply_change(self, change_set: MemoryChangeSet, store: ChangeCommitter) -> CommitResult:
         return store.commit(change_set)
 
     def select_view(self, snapshot: MemorySnapshot, scope: QueryTimeScope) -> tuple[MemoryView, ...]:
         return select_views(snapshot, scope)
+
+    def select_write_view(self, snapshot: MemorySnapshot, proposal: MemoryProposal,
+                          scope: QueryTimeScope) -> tuple[MemoryView, ...]:
+        if proposal.explicit_intent == "correct":
+            return select_views(snapshot, scope, include_history=True)
+        return self.select_view(snapshot, scope)

@@ -31,6 +31,7 @@ class TimeClaim(TemporalRecord):
     value: str = Field(min_length=1)
     precision: Literal["day", "instant", "month", "unknown"]
     basis: str = Field(min_length=1)
+    role_basis: str | None = Field(default=None, min_length=1)
 
 
 class TimeAnnotation(TemporalRecord):
@@ -41,6 +42,7 @@ class TimeAnnotation(TemporalRecord):
     expression: str | None = None
     uncertainty: Literal["none", "unknown_boundary", "uncertain_interval"] = "none"
     claims: tuple[TimeClaim, ...] = ()
+    warnings: tuple[str, ...] = ()
 
     @model_validator(mode="after")
     def ordered(self):

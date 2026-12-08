@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from temporal_memory_next.temporal.models import TimeAnnotation
+from .conditions import condition_key, unresolved_condition
 from .models import MemoryContent
 
 
@@ -26,7 +27,7 @@ def matches_context(required: Context, actual: Context) -> bool:
 
 def _scope_key(content: MemoryContent) -> tuple:
     return (content.subject, content.relation, frozenset(_context_fields(content.context).items()),
-            content.condition, content.modality)
+            condition_key(content.condition), content.modality)
 
 
 def identity_key(content: MemoryContent) -> tuple:
@@ -35,11 +36,12 @@ def identity_key(content: MemoryContent) -> tuple:
 
 
 def same_scope(left: MemoryContent, right: MemoryContent) -> bool:
-    return _scope_key(left) == _scope_key(right)
+    return not unresolved_condition(left.condition) and _scope_key(left) == _scope_key(right)
 
 
 def equivalent(left: MemoryContent, right: MemoryContent) -> bool:
-    return identity_key(left) == identity_key(right) and same_validity(left, right)
+    return (not unresolved_condition(left.condition)
+            and identity_key(left) == identity_key(right) and same_validity(left, right))
 
 
 def _validity_key(time: TimeAnnotation) -> tuple:

@@ -29,12 +29,19 @@ class AnswerQualification(SemanticRecord):
     reason: str
 
 
+class AnswerPathQualification(SemanticRecord):
+    edge_ids: tuple[str, ...]
+    status: str
+    reason: str
+
+
 class AnswerContext(SemanticRecord):
     """Approved facts and explicitly non-factual witnesses for explanation."""
     status: Literal["supported", "partial", "unknown", "conflicting", "unsupported", "needs_clarification"]
     facts: tuple[MemoryView, ...] = ()
     witnesses: tuple[MemoryView, ...] = ()
     paths: tuple[EvidencePath, ...] = ()
+    path_qualifications: tuple[AnswerPathQualification, ...] = ()
     qualifications: tuple[AnswerQualification, ...] = ()
     gaps: tuple[str, ...] = ()
     coverage: Coverage

@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 from datetime import datetime
+from inspect import Parameter, signature
 from typing import Protocol
 
 from temporal_memory_next.memory.models import MemoryProposal, MemoryView, SourceMessage
 
 from .contracts import AnswerContext, AnswerDraft, ComparisonResult, MemoryProposalBatch, QueryNeed, QueryBinding
+
+
+def declares_keyword(method, name: str) -> bool:
+    """Follow @wraps. A bare **kwargs forwarder may delegate to a legacy signature."""
+    try:
+        parameter = signature(method).parameters.get(name)
+    except (TypeError, ValueError):
+        return False
+    return parameter is not None and parameter.kind in (Parameter.POSITIONAL_OR_KEYWORD, Parameter.KEYWORD_ONLY)
 
 
 class SemanticAdapter(Protocol):

@@ -288,14 +288,16 @@ def test_correction_of_latest_state_does_not_erase_earlier_state_segment(store):
     assert ask(store, cutoff=at(15), day="2026-01-15").evidence.records[0].content.object == "苏州"
 
 
-@pytest.mark.parametrize("second,expected", [
+@pytest.mark.parametrize("second,strict", [
     (annotation("2026-02-01", "2026-02-28"), "not_applicable"),
     (annotation("2026-01-15", "2026-02-28"), "supported"),
     (annotation(observed_at=BASE), "unknown"),
 ])
-def test_latest_paths_require_temporal_compatibility(second, expected):
-    result = qualify_path((annotation("2026-01-01", "2026-01-31"), second), scope())
-    assert result.status == expected
+def test_known_association_and_same_day_temporal_compatibility(second, strict):
+    times = (annotation("2026-01-01", "2026-01-31"), second)
+    result = qualify_path(times, scope())
+    assert (result.status, result.reason) == ("supported", "known_association_only")
+    assert qualify_path(times, scope("2026-01-15")).status == strict
 
 
 def test_impossible_path_edge_takes_precedence_over_unknown_edge():
@@ -307,17 +309,19 @@ def test_impossible_path_edge_takes_precedence_over_unknown_edge():
 def test_association_cannot_fall_back_to_unconnected_direct_fact(store):
     put(store, "e1", "项目甲", relation="参与", time=annotation("2026-01-01", "2026-01-31"))
     put(store, "e2", "Go", subject="项目甲", relation="使用", time=annotation("2026-02-01", "2026-02-28"))
-    semantic = FixedSemantic(QueryNeed(subject="我", object="Go", wants_association=True))
+    semantic = FixedSemantic(QueryNeed(subject="我", object="Go", wants_association=True,
+                                       mode="strict_history", valid_on=date(2026, 1, 15)))
     result = ask(store, semantic=semantic)
     assert result.status == "unknown"
     assert not result.evidence.records
-    assert result.evidence.path_qualifications[0].reason == "path_intervals_disjoint"
+    assert result.evidence.path_qualifications[0].reason == "path_contains_inapplicable_fact"
 
 
 def test_uncertain_association_remains_explainable_with_known_witnesses(store):
     put(store, "e1", "项目甲", relation="参与")
     put(store, "e2", "Go", subject="项目甲", relation="使用")
-    semantic = FixedSemantic(QueryNeed(subject="我", object="Go", wants_association=True))
+    semantic = FixedSemantic(QueryNeed(subject="我", object="Go", wants_association=True,
+                                       mode="strict_history", valid_on=date(2026, 1, 15)))
     result = ask(store, semantic=semantic)
     assert result.status == "unknown"
     assert result.evidence.gaps == ("path_time_not_proven",)

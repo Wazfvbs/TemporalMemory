@@ -285,7 +285,7 @@ def test_invalid_interpreted_cutoff_is_not_silently_ignored(tmp_path, cutoff):
     ({}, QueryNeed(condition="批准后"), "unknown", "condition_unknown"),
     ({"polarity": "negated"}, QueryNeed(polarity="affirmed"), "unknown", "polarity_mismatch"),
     ({"modality": "plan", "condition": "批准后"}, QueryNeed(modality="plan"), "supported", "latest_known_assertion"),
-    ({"condition": "批准后"}, QueryNeed(condition="批准后"), "supported", "latest_known_assertion"),
+    ({"condition": "批准后"}, QueryNeed(condition="批准后"), "unknown", "condition_unresolved"),
 ])
 def test_query_applicability_is_not_just_time(tmp_path, fields, need, status, reason):
     store = SQLiteStore(tmp_path / "m.sqlite3")

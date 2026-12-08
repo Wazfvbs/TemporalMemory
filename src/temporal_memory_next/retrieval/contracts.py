@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from temporal_memory_next.memory.models import MemoryView
+from temporal_memory_next.memory.conditions import StoredCondition
 
 
 class RetrievalRecord(BaseModel):
@@ -22,7 +23,8 @@ class QueryNeed(RetrievalRecord):
     context: tuple[tuple[str, str], ...] = ()
     modality: Literal["fact", "preference", "plan", "hypothesis"] | None = None
     polarity: Literal["affirmed", "negated", "unknown"] | None = None
-    condition: str | None = None
+    condition: StoredCondition = None
+    as_stated: bool = False
     mode: Literal["latest_known", "strict_history"] = "latest_known"
     valid_on: date | None = None
     known_as_of: AwareDatetime | None = None

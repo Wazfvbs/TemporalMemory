@@ -13,6 +13,8 @@ from datetime import date, datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 
+from .clarifications import ClarificationStorage
+
 from temporal_memory_next.memory.models import (
     CommitResult, MemoryChange, MemoryChangeSet, MemoryContent, MemorySnapshot, MemoryVersion, MemoryView, SourceMessage,
     SourceQuote,
@@ -24,7 +26,7 @@ def stable_id(prefix: str, *parts: str) -> str:
     return f"{prefix}_{sha256(value.encode('utf-8')).hexdigest()[:24]}"
 
 
-class SQLiteStore:
+class SQLiteStore(ClarificationStorage):
     def __init__(self, path: str | Path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -66,7 +68,8 @@ class SQLiteStore:
                     source_ids_json TEXT NOT NULL,
                     previous_version_id TEXT,
                     source_quote_json TEXT,
-                    source_observation TEXT
+                    source_observation TEXT,
+                    target_version_id TEXT
                 );
                 CREATE INDEX IF NOT EXISTS idx_memories_session ON memories(session_id);
                 CREATE INDEX IF NOT EXISTS idx_sources_session ON sources(session_id);
@@ -85,6 +88,23 @@ class SQLiteStore:
             raise
         finally:
             connection.close()
+
+    def save_evidence_pages(self, session_id: str, pages: dict[str, str]):
+        """Materialized query output. Reading a continuation never reruns the query."""
+        with self._transaction() as connection:
+            connection.execute("CREATE TABLE IF NOT EXISTS evidence_pages("
+                               "session_id TEXT NOT NULL, cursor TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+            connection.executemany("INSERT INTO evidence_pages(session_id,cursor,payload) VALUES(?,?,?)",
+                                   [(session_id, cursor, payload) for cursor, payload in pages.items()])
+
+    def read_evidence_page(self, session_id: str, cursor: str) -> str:
+        with closing(self._connect()) as connection:
+            if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='evidence_pages'").fetchone():
+                row = connection.execute("SELECT payload FROM evidence_pages WHERE session_id=? AND cursor=?",
+                                         (session_id, cursor)).fetchone()
+                if row:
+                    return row["payload"]
+        raise KeyError(cursor)
 
     def save_source(self, source: SourceMessage):
         """Retain immutable evidence independently of the memory transaction."""
@@ -138,6 +158,7 @@ class SQLiteStore:
             recorded_at=datetime.fromisoformat(row["recorded_at"]),
             source_ids=tuple(json.loads(row["source_ids_json"])),
             previous_version_id=row["previous_version_id"],
+            target_version_id=row["target_version_id"] if "target_version_id" in row.keys() else None,
             source_quote=SourceQuote.model_validate_json(quote) if quote is not None else None,
             source_observation=observation,
         )
@@ -163,30 +184,42 @@ class SQLiteStore:
 
     def commit(self, change_set: MemoryChangeSet) -> CommitResult:
         """Persist a complete change set on one connection and transaction."""
-        memory_ids, version_ids = [], []
         with self._transaction() as connection:
-            source = connection.execute(
-                "SELECT text FROM sources WHERE source_id=? AND session_id=?",
-                (change_set.source_id, change_set.session_id),
-            ).fetchone()
-            if source is None:
-                raise ValueError("source_must_be_saved_in_change_session")
-            # Upgrade old stores only on a write. BEGIN IMMEDIATE serializes
-            # concurrent upgrades; a failed change rolls back the ALTER too.
-            columns = {column["name"] for column in connection.execute("PRAGMA table_info(versions)")}
-            if "source_quote_json" not in columns:
-                connection.execute("ALTER TABLE versions ADD COLUMN source_quote_json TEXT")
-            if "source_observation" not in columns:
-                connection.execute("ALTER TABLE versions ADD COLUMN source_observation TEXT")
-            for change in change_set.changes:
-                memory_id, version_id = self._apply_change(connection, change, source["text"])
-                memory_ids.append(memory_id)
-                version_ids.append(version_id)
-            result = CommitResult(change_set=change_set, memory_ids=tuple(memory_ids),
-                                  version_ids=tuple(version_ids))
+            return self._commit_with_connection(connection, change_set)
+
+    def _commit_with_connection(self, connection, change_set):
+        memory_ids, version_ids = [], []
+        source = connection.execute(
+            "SELECT text FROM sources WHERE source_id=? AND session_id=?",
+            (change_set.source_id, change_set.session_id),
+        ).fetchone()
+        if source is None:
+            raise ValueError("source_must_be_saved_in_change_session")
+        dependencies = ()
+        if change_set.decision_source_id:
+            saved = connection.execute("SELECT 1 FROM sources WHERE source_id=? AND session_id=?",
+                                       (change_set.decision_source_id, change_set.session_id)).fetchone()
+            if not saved:
+                raise ValueError("decision_source_must_be_saved_in_change_session")
+            dependencies = (change_set.decision_source_id,)
+        # Upgrade old stores only on a write. BEGIN IMMEDIATE serializes
+        # concurrent upgrades; a failed change rolls back the ALTER too.
+        columns = {column["name"] for column in connection.execute("PRAGMA table_info(versions)")}
+        if "source_quote_json" not in columns:
+            connection.execute("ALTER TABLE versions ADD COLUMN source_quote_json TEXT")
+        if "source_observation" not in columns:
+            connection.execute("ALTER TABLE versions ADD COLUMN source_observation TEXT")
+        if "target_version_id" not in columns:
+            connection.execute("ALTER TABLE versions ADD COLUMN target_version_id TEXT")
+        for change in change_set.changes:
+            memory_id, version_id = self._apply_change(connection, change, source["text"], dependencies)
+            memory_ids.append(memory_id)
+            version_ids.append(version_id)
+        result = CommitResult(change_set=change_set, memory_ids=tuple(memory_ids),
+                              version_ids=tuple(version_ids))
         return result
 
-    def _apply_change(self, connection, change: MemoryChange, source_text: str) -> tuple[str, str]:
+    def _apply_change(self, connection, change: MemoryChange, source_text: str, dependencies=()) -> tuple[str, str]:
         proposal = change.proposal
         quote = proposal.evidence
         if quote.end > len(source_text) or source_text[quote.start:quote.end] != quote.text:
@@ -197,7 +230,7 @@ class SQLiteStore:
         if change.kind == "add":
             memory_id = stable_id("memory", proposal.session_id, proposal.proposal_id)
             version_id = stable_id("version", memory_id, "1")
-            source_ids = (proposal.source_id,)
+            source_ids = tuple(dict.fromkeys((proposal.source_id, *dependencies)))
             content_json = proposal.content.model_dump_json()
             connection.execute(
                 "INSERT INTO memories VALUES(?,?,?,?,?,?,?)",
@@ -220,13 +253,32 @@ class SQLiteStore:
         ).fetchone()
         if row is None:
             raise ValueError("change_target_not_found")
-        previous_version_id = row["current_version_id"]
-        if change.expected_version_id is not None and previous_version_id != change.expected_version_id:
+        head = connection.execute(
+            "SELECT version_id, revision FROM versions WHERE memory_id=? ORDER BY revision DESC LIMIT 1",
+            (change.target_memory_id,),
+        ).fetchone()
+        if change.expected_version_id is not None and head["version_id"] != change.expected_version_id:
             raise ValueError("target_version_changed")
-        previous_revision = connection.execute(
-            "SELECT revision FROM versions WHERE version_id=?", (previous_version_id,)
-        ).fetchone()["revision"]
-        source_ids = tuple(dict.fromkeys((*json.loads(row["source_ids_json"]), proposal.source_id)))
+        target_id = change.target_version_id or row["current_version_id"]
+        historical = target_id != row["current_version_id"]
+        predecessor_sources = row["source_ids_json"]
+        if historical:
+            if change.kind != "correction" or change.expected_version_id is None:
+                raise ValueError("historical_correction_requires_expected_version")
+            segment = connection.execute(
+                "SELECT source_ids_json FROM versions WHERE version_id=? AND memory_id=? AND kind!='withdraw'",
+                (target_id, change.target_memory_id),
+            ).fetchone()
+            if segment is None:
+                raise ValueError("target_version_not_found")
+            revised = connection.execute(
+                "SELECT 1 FROM versions WHERE memory_id=? AND kind IN ('merge','correction','withdraw') "
+                "AND COALESCE(target_version_id,previous_version_id)=? LIMIT 1", (change.target_memory_id, target_id),
+            ).fetchone()
+            if revised:
+                raise ValueError("target_segment_version_changed")
+            predecessor_sources = segment["source_ids_json"]
+        source_ids = tuple(dict.fromkeys((*json.loads(predecessor_sources), proposal.source_id, *dependencies)))
         if change.kind == "merge":
             content_json = row["content_json"]
             status = row["status"]
@@ -236,13 +288,18 @@ class SQLiteStore:
         else:
             content_json = proposal.content.model_dump_json()
             status = "active"
-        version_id = stable_id("version", change.target_memory_id, str(previous_revision + 1), proposal.proposal_id)
+        revision = head["revision"] + 1
+        version_id = stable_id("version", change.target_memory_id, str(revision), proposal.proposal_id)
         connection.execute(
             "INSERT INTO versions(version_id, memory_id, revision, content_json, kind, recorded_at, "
-            "source_ids_json, previous_version_id, source_quote_json, source_observation) VALUES(?,?,?,?,?,?,?,?,?,?)",
-            (version_id, change.target_memory_id, previous_revision + 1, content_json, change.kind,
-             change.recorded_at.isoformat(), json.dumps(source_ids), previous_version_id, quote.model_dump_json(), observed),
+            "source_ids_json, previous_version_id, source_quote_json, source_observation, target_version_id) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (version_id, change.target_memory_id, revision, content_json, change.kind,
+             change.recorded_at.isoformat(), json.dumps(source_ids), head["version_id"], quote.model_dump_json(),
+             observed, target_id),
         )
+        if historical:
+            return change.target_memory_id, version_id
         connection.execute(
             "UPDATE memories SET content_json=?, status=?, source_ids_json=?, current_version_id=?, recorded_at=? WHERE memory_id=?",
             (content_json, status, json.dumps(source_ids), version_id, change.recorded_at.isoformat(), change.target_memory_id),

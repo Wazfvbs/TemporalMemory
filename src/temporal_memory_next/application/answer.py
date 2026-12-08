@@ -2,7 +2,8 @@
 
 from .contracts import AnswerResult, EvidencePackage, OperationError
 from .events import StageFailure, StageRecorder
-from temporal_memory_next.semantic.contracts import AnswerContext, AnswerDraft, AnswerQualification
+from temporal_memory_next.semantic.contracts import AnswerContext, AnswerDraft, AnswerPathQualification, AnswerQualification
+from temporal_memory_next.semantic.tasks import declares_keyword
 
 
 def _fallback_text(evidence: EvidencePackage) -> str:
@@ -14,7 +15,8 @@ def _fallback_text(evidence: EvidencePackage) -> str:
         if content.polarity != "affirmed":
             qualifiers.append("否定" if content.polarity == "negated" else "极性未知")
         if content.condition:
-            qualifiers.append(f"条件：{content.condition}")
+            basis = content.condition if isinstance(content.condition, str) else content.condition.basis
+            qualifiers.append(f"条件：{basis}")
         qualifiers.extend(f"{key}：{value}" for key, value in content.context)
         if content.time.valid_from or content.time.valid_to:
             qualifiers.append(f"有效时间：{content.time.valid_from or '未知'} 至 {content.time.valid_to or '未知'}")
@@ -28,12 +30,36 @@ def _fallback_text(evidence: EvidencePackage) -> str:
         lines.append(f"项目名称依据：记录将“{link.subject}”与“{link.object}”指认为同一项目。")
     if any(reasons.get(row.current_version_id) != "project_alias_support" for row in evidence.witnesses):
         lines.append("另有相关陈述尚未满足本次查询的资格，不能据此给出确定结论。")
-    if evidence.gaps:
-        lines.append("信息缺口：" + "、".join(evidence.gaps))
+    if "pending_clarification_exists" in evidence.gaps:
+        lines.append("另有相关记录待澄清，尚未确认入账。")
+    other_gaps = [gap for gap in evidence.gaps if gap != "pending_clarification_exists"]
+    if other_gaps:
+        lines.append("信息缺口：" + "、".join(other_gaps))
     return "\n".join((prefix, *lines))
 
 
-def compose_answer(question: str, evidence: EvidencePackage, semantic, *, on_stage=None) -> AnswerResult:
+def answer_context(evidence: EvidencePackage) -> AnswerContext:
+    visible = {row.current_version_id for row in (*evidence.records, *evidence.witnesses)}
+    path_rows = tuple(q for q in evidence.path_qualifications if q.status in {"supported", "unknown"}
+                      and set(q.version_ids) <= visible)
+    qualified_paths = {q.edge_ids for q in path_rows}
+    return AnswerContext(status=evidence.status, facts=evidence.records, witnesses=evidence.witnesses,
+        paths=tuple(path for path in evidence.paths if path.edge_ids in qualified_paths),
+        path_qualifications=tuple(AnswerPathQualification(edge_ids=q.edge_ids, status=q.status, reason=q.reason)
+                                  for q in path_rows),
+        gaps=evidence.gaps, coverage=evidence.coverage, known_as_of=evidence.known_as_of,
+        qualifications=tuple(AnswerQualification(version_id=q.version_id, status=q.status, reason=q.reason)
+                             for q in evidence.qualifications if q.version_id in visible))
+
+
+def answer_options(answer, *, subject_aliases, pending_clarifications):
+    return {key: value for key, value in (("subject_aliases", subject_aliases),
+                                          ("pending_clarifications", pending_clarifications))
+            if value and declares_keyword(answer, key)}
+
+
+def compose_answer(question: str, evidence: EvidencePackage, semantic, *, on_stage=None,
+                   subject_aliases=(), pending_clarifications=()) -> AnswerResult:
     stages = StageRecorder(on_stage)
     fact_versions = tuple(item.current_version_id for item in evidence.records)
     identity_versions = tuple(q.version_id for q in evidence.qualifications if q.reason == "project_alias_support")
@@ -53,15 +79,19 @@ def compose_answer(question: str, evidence: EvidencePackage, semantic, *, on_sta
             step.artifact_ids = citations
         stages.skip("answer")
         return result
-    context = AnswerContext(status=evidence.status, facts=evidence.records, witnesses=evidence.witnesses,
-        paths=evidence.paths, gaps=evidence.gaps, coverage=evidence.coverage,
-        known_as_of=evidence.known_as_of, qualifications=tuple(
-            AnswerQualification(version_id=q.version_id, status=q.status, reason=q.reason)
-            for q in evidence.qualifications if q.version_id in available))
+    context = answer_context(evidence)
     draft, error = None, None
     try:
         with stages.step("answer") as step:
-            draft = semantic.answer(question, context)
+            if "answer_model_token_limit" in evidence.gaps:
+                raise StageFailure(OperationError(code="answer_model_token_limit", stage="answer",
+                                   message="The answer request cannot fit the configured token budget."))
+            answer = semantic.answer
+            options = answer_options(answer, subject_aliases=subject_aliases,
+                                     pending_clarifications=pending_clarifications)
+            if declares_keyword(answer, "sources"):
+                options["sources"] = evidence.provenance_sources
+            draft = answer(question, context, **options)
             if not isinstance(draft, AnswerDraft):
                 error = "answer_invalid_contract"
             else:
@@ -82,6 +112,8 @@ def compose_answer(question: str, evidence: EvidencePackage, semantic, *, on_sta
             step.artifact_ids = citations
     else:
         text, citations, mode = draft.text, tuple(dict.fromkeys(draft.version_citations)), "model"
+        if evidence.page and evidence.status == "partial":
+            text = f"部分结果（第 {evidence.page.number}/{evidence.page.total_pages} 页）。" + text
     return AnswerResult(
         question=question, text=text, status=evidence.status, evidence=evidence,
         version_citations=citations,

@@ -8,6 +8,7 @@ from temporal_memory_next.adapters.sqlite import SQLiteStore
 from temporal_memory_next.application.contracts import QueryRequest
 from temporal_memory_next.application.query import QueryApplication
 from temporal_memory_next.application.write import WriteApplication
+from temporal_memory_next.memory.conditions import Conditional, ConditionProposition
 from temporal_memory_next.memory.models import MemoryContent, MemoryProposal, SourceMessage, SourceQuote
 from temporal_memory_next.retrieval.contracts import QueryNeed
 from temporal_memory_next.semantic.contracts import MemoryProposalBatch
@@ -22,6 +23,12 @@ def at(day, hour=12):
 def tool(project, value):
     return MemoryContent(subject=project, relation="使用", object=value,
                          object_type="tool", context=(("project", project),))
+
+
+def deployment(network):
+    return Conditional(state="conditional", basis=f"{network}部署",
+                       proposition=ConditionProposition(subject="部署", predicate="网络为", object=network,
+                                                        polarity="affirmed"))
 
 
 def alias(first, second, **qualifiers):
@@ -61,7 +68,7 @@ def ask(path, project, cutoff, *, session="owner", context=True, valid_on=None, 
     if valid_on:
         question = f"{valid_on}，{question}"
     if condition:
-        question = f"{condition}时，{question}"
+        question = f"{condition.basis}时，{question}"
     result = QueryApplication(store=SQLiteStore(path), semantic=ProjectQuestion()).ask(QueryRequest(
         session_id=session, question=question, reference_at=at(4), known_as_of=cutoff))
     assert result.evidence.known_as_of == cutoff
@@ -181,7 +188,7 @@ def test_identity_requires_a_direct_affirmative_declaration(tmp_path, text, qual
     ("北辰 6 月 10 日至 30 日用 Go。",
      {"time": TimeAnnotation(valid_from=date(2026, 6, 10), valid_to=date(2026, 6, 30))},
      {"valid_on": date(2026, 6, 1)}),
-    ("北辰在外网部署时用 Go。", {"condition": "外网部署"}, {"condition": "内网部署"}),
+    ("北辰在外网部署时用 Go。", {"condition": deployment("外网")}, {"condition": deployment("内网")}),
 ], ids=["not-valid-on-date", "different-condition"])
 def test_dispute_irrelevant_to_requested_fact_does_not_require_clarification(tmp_path, text, properties, query_limits):
     path = tmp_path / "inapplicable.db"
@@ -194,10 +201,10 @@ def test_dispute_irrelevant_to_requested_fact_does_not_require_clarification(tmp
 def test_inapplicable_direct_fact_does_not_hide_a_relevant_dispute(tmp_path):
     path = tmp_path / "alternative.db"
     d1 = write(path, "D1", "银帆就是北辰。", at(1, 9), alias("银帆", "北辰"))
-    write(path, "D2", "北辰在内网部署时用 Go。", at(1, 10), tool("北辰", "Go").model_copy(update={"condition": "内网部署"}))
+    write(path, "D2", "北辰在内网部署时用 Go。", at(1, 10), tool("北辰", "Go").model_copy(update={"condition": deployment("内网")}))
     d3 = write(path, "D3", "银帆和北辰是两个项目。", at(2, 9), alias("银帆", "北辰", polarity="negated"))
-    write(path, "D4", "银帆在外网部署时用 Rust。", at(2, 10), tool("银帆", "Rust").model_copy(update={"condition": "外网部署"}))
-    conflict = ask(path, "银帆", at(4), condition="内网部署")
+    write(path, "D4", "银帆在外网部署时用 Rust。", at(2, 10), tool("银帆", "Rust").model_copy(update={"condition": deployment("外网")}))
+    conflict = ask(path, "银帆", at(4), condition=deployment("内网"))
     assert conflict.status == "needs_clarification" and conflict.answer_mode == "clarification"
     assert not conflict.evidence.records and "Go" not in conflict.text and "Rust" not in conflict.text
     assert set(conflict.source_citations) == {"D1", "D3"}

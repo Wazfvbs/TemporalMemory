@@ -30,7 +30,7 @@ class ReplyTransport:
 
 def source(sid="s1"):
     return SourceMessage(source_id=sid, session_id="s", message_at=AT, known_at=AT,
-                         text="I like Python. I like Go. Since 2026-11-24. Target 2026-12-01.")
+                         text="Since 2026-11-24 I like Python. I like Go only at work. Target 2026-12-01.")
 
 
 def assertion():
@@ -59,7 +59,7 @@ def test_duplicate_output_preserves_raw_reply_warnings_and_original_indices():
     ("quote", "I like Python."),
     ("explicit_intent", "withdraw"),
     ("content.context", {"project": "Other", "role": "developer"}),
-    ("content.condition", "only at work"),
+    ("content.condition", {"state": "conditional", "basis": "only at work"}),
     ("content.modality", "plan"),
     ("content.polarity", "negated"),
     ("content.object_type", "language"),

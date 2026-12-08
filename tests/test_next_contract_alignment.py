@@ -1,20 +1,23 @@
 """End-to-end contract checks using local responses and isolated SQLite fixtures."""
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import sqlite3
 
 import pytest
 
+from temporal_memory_next.adapters.observation import ObservationRecorder
 from temporal_memory_next.adapters.sqlite import SQLiteStore
+from temporal_memory_next.application.answer import answer_context
 from temporal_memory_next.application.browse import BrowseApplication
-from temporal_memory_next.application.contracts import BrowseRequest, QueryRequest
+from temporal_memory_next.application.contracts import BrowseRequest, EvidenceBudget, QueryRequest
 from temporal_memory_next.application.events import StageFailure
 from temporal_memory_next.application.query import QueryApplication
 from temporal_memory_next.application.write import WriteApplication
 from temporal_memory_next.memory.models import SourceMessage
 from temporal_memory_next.memory.models import ComparisonResult
 from temporal_memory_next.retrieval.contracts import Coverage, QueryBinding, QueryNeed
+from temporal_memory_next.semantic.answer_size import answer_input_token_bound
 from temporal_memory_next.semantic.contracts import AnswerContext, AnswerDraft
 from temporal_memory_next.semantic.mock import MockSemanticAdapter, RecordedResponseAdapter
 from temporal_memory_next.semantic.remote import RemoteSemanticAdapter
@@ -38,6 +41,220 @@ class LocalResponseTransport:
         self.calls.append((task, inputs))
         handler = self.handlers[task]
         return handler(inputs) if callable(handler) else handler
+
+
+@pytest.fixture
+def mixed_preferences(tmp_path):
+    store = SQLiteStore(tmp_path / "preferences.sqlite3")
+    transport = LocalResponseTransport({"compare": {"relation": "new"}})
+    writer = WriteApplication(store=store, semantic=RemoteSemanticAdapter(transport), clock=lambda: AT)
+    for obj, kind, relation in (
+        ("苹果", "fruit", "喜欢"), ("面条", "food", "喜欢吃"),
+        ("Python", "programming_language", "喜欢"), ("Rust", "programming_language", "喜欢"),
+    ):
+        message = source(f"我{relation}{obj}", sid=obj)
+        transport.handlers["extract"] = {"assertions": [{"quote": message.text, "content": {
+            "subject": "我", "relation": relation, "object": obj, "object_type": kind, "modality": "preference",
+        }}]}
+        assert writer.remember(message).status == "completed"
+    return store
+
+
+@pytest.mark.parametrize("question,relation,object_type,bound,expected", [
+    pytest.param("我喜欢吃什么", "喜欢吃", None, ("苹果", "面条"), ("苹果", "面条"), id="verb-across-types"),
+    pytest.param("我喜欢什么水果", "喜欢", "fruit", ("苹果",), ("苹果",), id="explicit-fruit"),
+    pytest.param("我喜欢什么编程语言", "喜欢", "programming_language", ("Python", "Rust"), ("Python", "Rust"),
+                 id="explicit-language"),
+    pytest.param("我喜欢什么水果", "喜欢", "fruit", ("苹果", "面条"), ("苹果",), id="bind-includes-wrong-type"),
+])
+def test_preference_query_object_type(mixed_preferences, question, relation, object_type, bound, expected):
+    versions = {row.content.object: row.current_version_id for row in mixed_preferences.snapshot("s")}
+    # Reference replies stand in for the two model decisions. The application
+    # still retrieves visible candidates, qualifies bound versions and resolves citations.
+    transport = LocalResponseTransport({
+        "interpret": {"relation": relation, "object_type": object_type, "modality": "preference", "wants_list": True},
+        "bind": {"direct_version_ids": [versions[obj] for obj in bound]},
+        "answer": lambda inputs: {
+            "text": "、".join(row["content"]["object"] for row in inputs["context"]["facts"]),
+            "version_citations": [row["current_version_id"] for row in inputs["context"]["facts"]],
+        },
+    })
+    result = QueryApplication(store=mixed_preferences, semantic=RemoteSemanticAdapter(transport)).ask(
+        QueryRequest(session_id="s", question=question, reference_at=AT))
+    assert [task for task, _ in transport.calls] == ["interpret", "bind", "answer"]
+    bind_inputs = transport.calls[1][1]
+    assert bind_inputs["question"] == question
+    assert bind_inputs["need"]["object_type"] == object_type and bind_inputs["need"]["relation"] == relation
+    assert {row["content"]["object"] for row in bind_inputs["candidates"]} == {"苹果", "面条", "Python", "Rust"}
+    assert result.status == "supported" and result.answer_mode == "model"
+    assert {row.content.object for row in result.evidence.records} == set(expected)
+    assert set(result.source_citations) == set(expected)
+    assert set(result.version_citations) == {versions[obj] for obj in expected}
+    assert {q.version_id for q in result.evidence.qualifications if q.reason == "object_type_mismatch"} == {
+        versions[obj] for obj in set(bound) - set(expected)
+    }
+
+
+@pytest.mark.parametrize("question,gaps,status,text", [
+    pytest.param("我喜欢吃什么", [], "supported", "你喜欢吃面条，也喜欢苹果。", id="complete-preferences"),
+    pytest.param("我喜欢吃什么，分别是谁推荐的？", ["缺少推荐人的记录"], "partial",
+                 "你喜欢吃面条和苹果，推荐人没有记录。", id="missing-recommenders"),
+])
+def test_preference_binding_gaps_reach_answer_context(mixed_preferences, question, gaps, status, text):
+    versions = {row.content.object: row.current_version_id for row in mixed_preferences.snapshot("s")}
+    food_versions = [versions["面条"], versions["苹果"]]
+    transport = LocalResponseTransport({
+        "interpret": {"relation": "喜欢吃", "object_type": None, "modality": "preference", "wants_list": True},
+        "bind": {"direct_version_ids": food_versions, "gaps": gaps},
+        "answer": {"text": text, "version_citations": food_versions},
+    })
+    result = QueryApplication(store=mixed_preferences, semantic=RemoteSemanticAdapter(transport)).ask(
+        QueryRequest(session_id="s", question=question, reference_at=AT))
+
+    assert [task for task, _ in transport.calls] == ["interpret", "bind", "answer"]
+    bind_inputs = transport.calls[1][1]
+    assert bind_inputs["question"] == question
+    assert {row["content"]["object"] for row in bind_inputs["candidates"]} == {"苹果", "面条", "Python", "Rust"}
+    assert result.query_binding.direct_version_ids == tuple(food_versions)
+    assert result.query_binding.gaps == result.evidence.gaps == tuple(gaps)
+
+    context = transport.calls[2][1]["context"]
+    assert {row["current_version_id"] for row in context["facts"]} == set(food_versions)
+    assert context["gaps"] == gaps
+    assert result.status == context["status"] == status
+    assert context["coverage"]["enumeration_complete"] is (status == "supported")
+    assert result.answer_mode == "model" and result.text == text
+    assert result.version_citations == tuple(food_versions)
+
+
+def ask_about_statements(tmp_path, question, need, statements, *, bind_paths=False):
+    message = source("。".join(text for text, *_ in statements) + "。")
+    assertions = [{"quote": text, "content": {"subject": "我", "relation": relation, "object": obj, **attributes}}
+                  for text, relation, obj, attributes in statements]
+
+    def bind(inputs):
+        rows = inputs["candidates"]
+        if bind_paths:
+            return {"paths": [{"start": "我", "target": row["content"]["object"], "version_ids": [row["version_id"]]}
+                              for row in rows]}
+        return {"direct_version_ids": [row["version_id"] for row in rows]}
+
+    transport = LocalResponseTransport({
+        "extract": {"assertions": assertions}, "compare": {"relation": "new"},
+        "interpret": need, "bind": bind,
+        "answer": lambda inputs: {"text": "本地回答", "version_citations": [
+            row["current_version_id"] for row in inputs["context"]["facts"] + inputs["context"]["witnesses"]]},
+    })
+    adapter = RemoteSemanticAdapter(transport)
+    store = SQLiteStore(tmp_path / "activities.sqlite3")
+    assert WriteApplication(store=store, semantic=adapter).remember(message).status == "completed"
+    result = QueryApplication(store=store, semantic=adapter).ask(
+        QueryRequest(session_id="s", question=question, reference_at=AT))
+    task, inputs = transport.calls[-1]
+    assert task == "answer" and result.answer_mode == "model"
+    return result, inputs["context"]
+
+
+def test_yes_no_query_keeps_multiple_affirmed_facts(tmp_path):
+    result, context = ask_about_statements(tmp_path, "我是否已经启动半马训练？", {
+        "polarity": None, "modality": "fact", "as_stated": False,
+    }, [
+        ("我开始半马首训", "开始", "半马首训", {}),
+        ("我完成15公里长跑", "完成", "15公里长跑", {}),
+    ])
+    assert result.status == "supported" and result.evidence.gaps == ()
+    assert {r["content"]["object"] for r in context["facts"]} == {"半马首训", "15公里长跑"}
+    assert {r["content"]["polarity"] for r in context["facts"]} == {"affirmed"}
+
+
+def test_open_action_query_keeps_advice_and_intention_with_their_modalities(tmp_path):
+    result, context = ask_about_statements(tmp_path, "我需要针对健康问题进行哪些生活方式调整？", {
+        "modality": None, "as_stated": True, "wants_list": True,
+    }, [
+        ("我收到减少高脂饮食的医嘱", "收到医嘱", "减少高脂饮食", {"modality": "fact"}),
+        ("我打算重启饮食记录", "重启", "饮食记录", {"modality": "plan"}),
+    ])
+    assert result.status == "supported" and context["witnesses"] == []
+    assert {(r["content"]["object"], r["content"]["modality"]) for r in context["facts"]} == {
+        ("减少高脂饮食", "fact"), ("饮食记录", "plan"),
+    }
+
+
+def test_observed_query_shares_one_dated_source_across_twelve_full_quotes(tmp_path):
+    store = SQLiteStore(tmp_path / "training.sqlite3")
+    objects = [f"第{i}项练习" for i in range(1, 13)]
+    daily = source("今天完成了" + "、".join(objects) + "。" + "训练日志补充说明。" * 230)
+    daily = daily.model_copy(update={"message_at": AT - timedelta(days=1)})
+    wire = {}
+
+    class Transport(LocalResponseTransport):
+        def complete(self, *, task, payload):
+            wire[task] = payload["messages"]
+            return super().complete(task=task, payload=payload)
+
+    transport = Transport({
+        "extract": {"assertions": [{"quote": daily.text, "content": {
+            "subject": "我", "relation": "完成", "object": obj,
+        }} for obj in objects]},
+        "compare": {"relation": "new"},
+        "interpret": {"relation": "完成", "wants_list": True},
+        "bind": lambda inputs: {"direct_version_ids": [r["version_id"] for r in inputs["candidates"]]},
+        "answer": lambda inputs: {"text": "已完成十二项练习。", "version_citations": [
+            r["current_version_id"] for r in inputs["context"]["facts"]]},
+    })
+    semantic = RemoteSemanticAdapter(transport)
+    assert len(WriteApplication(store=store, semantic=semantic).remember(daily).commits) == 12
+    store.save_source(source("同会话里另一条未被引用的消息。", sid="unreferenced"))
+
+    recorder = ObservationRecorder(tmp_path / "observation")
+    observed = recorder.wrap(semantic, "S", ("interpret", "bind", "answer"))
+    question = "我完成了哪些练习？"
+    budget = EvidenceBudget(max_model_tokens=45_000)
+    with recorder.run("training", "query", question):
+        result = QueryApplication(store=store, semantic=observed).ask(QueryRequest(
+            session_id="s", question=question, reference_at=AT, evidence_budget=budget))
+
+    assert result.status == "supported" and result.answer_mode == "model"
+    assert result.evidence.page is None and len(result.version_citations) == 12
+    expected = {"source_id": daily.source_id, "message_at": daily.message_at.isoformat(), "text": daily.text}
+    bound = json.loads(wire["bind"][1]["content"])
+    assert bound["sources"] == [expected]
+    assert len(bound["candidates"]) == 12 and all(r["source_ids"] == [daily.source_id] for r in bound["candidates"])
+    # Check the application-facing call too, before Remote filters its inputs.
+    bind_span = next(span for span in recorder.read("training")["spans"] if span["name"] == "S.bind")
+    artifact = recorder.directory / "artifacts" / (bind_span["input_ref"] + ".json")
+    bind_sources = json.loads(artifact.read_text(encoding="utf-8"))["kwargs"]["sources"]
+    assert [s["source_id"] for s in bind_sources] == [daily.source_id]
+
+    answered = json.loads(wire["answer"][1]["content"])
+    assert answered["sources"] == [{**expected, "known_at": daily.known_at.isoformat()}]
+    for row in answered["context"]["facts"]:
+        assert row["direct_support"][0]["quote"] == {"source_id": daily.source_id, "start": 0, "end": len(daily.text)}
+    context = answer_context(result.evidence)
+    assert all(row.direct_support[0].quote.text == daily.text for row in context.facts)
+    usage = result.evidence.usage
+    assert usage.input_token_bound == 128 + sum(len(m["content"].encode("utf-8")) for m in wire["answer"])
+    assert usage.input_token_bound + usage.reserved_output_tokens <= budget.max_model_tokens
+    full_quote_bound = answer_input_token_bound(question, context, semantic.protocol, semantic.prompt_version)
+    assert full_quote_bound + usage.reserved_output_tokens > budget.max_model_tokens
+
+
+@pytest.mark.parametrize("bind_paths", [False, True], ids=["direct", "path"])
+def test_only_mismatched_statements_reach_answer_as_witnesses(tmp_path, bind_paths):
+    result, context = ask_about_statements(tmp_path, "查找我已实际执行的训练", {
+        "modality": "fact", "polarity": "affirmed",
+    }, [
+        ("我计划恢复晨跑", "恢复", "晨跑", {"modality": "plan"}),
+        ("我没有去游泳", "参加", "游泳", {"polarity": "negated"}),
+    ], bind_paths=bind_paths)
+    assert result.status == context["status"] == "unknown" and context["facts"] == []
+    assert set(context["gaps"]) == {"modality_mismatch", "polarity_mismatch"}
+    reasons = {q["version_id"]: q["reason"] for q in context["qualifications"]}
+    assert {q["status"] for q in context["qualifications"]} == {"not_applicable"}
+    assert {r["content"]["object"]: reasons[r["current_version_id"]] for r in context["witnesses"]} == {
+        "晨跑": "modality_mismatch", "游泳": "polarity_mismatch",
+    }
+    assert result.source_citations == ("source-1",)
 
 
 def test_observation_precision_survives_write_history_query_and_answer_context(tmp_path):

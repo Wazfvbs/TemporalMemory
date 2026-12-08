@@ -24,8 +24,13 @@ class OperationError(ApplicationRecord):
     proposal_id: str | None = None
 
 
+class ProposalProgress(ApplicationRecord):
+    proposal_id: str
+    status: Literal["committed", "failed", "pending", "needs_clarification", "already_supported"]
+
+
 class WriteResult(ApplicationRecord):
-    write_protocol: Literal["next-write-v3"] = "next-write-v3"
+    write_protocol: Literal["next-write-v3", "next-write-v4"] = "next-write-v4"
     status: Literal["completed", "partial", "needs_clarification", "incomplete"] = "completed"
     source: SourceMessage
     source_saved: bool = True
@@ -36,6 +41,14 @@ class WriteResult(ApplicationRecord):
     proposals: tuple[MemoryProposal, ...] = ()
     comparisons: tuple[ComparisonResult, ...] = ()
     pending_proposal_ids: tuple[str, ...] = ()
+    proposal_progress: tuple[ProposalProgress, ...] = ()
+
+
+class EvidenceBudget(ApplicationRecord):
+    max_versions: int = Field(default=128, ge=1)
+    max_sources: int = Field(default=256, ge=1)
+    max_source_chars: int = Field(default=32768, ge=1)
+    max_model_tokens: int = Field(default=131072, ge=1)
 
 
 class QueryRequest(ApplicationRecord):
@@ -43,6 +56,7 @@ class QueryRequest(ApplicationRecord):
     question: str = Field(min_length=1)
     reference_at: datetime
     known_as_of: datetime | None = None
+    evidence_budget: EvidenceBudget | None = None
 
 
 class EvidenceUsage(ApplicationRecord):
@@ -50,15 +64,30 @@ class EvidenceUsage(ApplicationRecord):
     memory_count: int = 0
     provenance_source_count: int = 0
     source_char_count: int = 0
+    version_count: int = 0
+    input_token_bound: int | None = None
+    reserved_output_tokens: int | None = None
+
+
+class EvidencePage(ApplicationRecord):
+    snapshot_id: str
+    number: int = Field(ge=1)
+    total_pages: int = Field(ge=1)
+    eligible_facts: int = Field(ge=0)
+    omitted_versions: tuple[str, ...] = ()
+    next_cursor: str | None = None
 
 
 class EvidencePackage(ApplicationRecord):
-    evidence_protocol: Literal["next-evidence-v5", "next-evidence-v6"] = "next-evidence-v6"
+    evidence_protocol: Literal["next-evidence-v5", "next-evidence-v6", "next-evidence-v7"] = "next-evidence-v7"
     provenance_sources: tuple[SourceMessage, ...] = ()
     usage: EvidenceUsage = Field(default_factory=EvidenceUsage)
-    read_protocol: Literal["next-read-view-v2", "next-read-view-v3"] = "next-read-view-v3"
+    read_protocol: Literal["next-read-view-v2", "next-read-view-v3", "next-read-view-v4"] = "next-read-view-v4"
     known_as_of: datetime | None = None
     records: tuple[MemoryView, ...] = ()
+    budget: EvidenceBudget | None = None
+    page: EvidencePage | None = None
+    identity_dependencies: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     witnesses: tuple[MemoryView, ...] = ()
     qualifications: tuple["EvidenceQualification", ...] = ()
     paths: tuple[EvidencePath, ...] = ()
@@ -107,13 +136,13 @@ class BrowseRequest(ApplicationRecord):
 
 
 class BrowseResult(ApplicationRecord):
-    read_protocol: Literal["next-read-view-v3"] = "next-read-view-v3"
+    read_protocol: Literal["next-read-view-v4"] = "next-read-view-v4"
     records: tuple[MemoryView, ...] = ()
     qualifications: tuple[EvidenceQualification, ...] = ()
 
 
 class GraphBrowseResult(ApplicationRecord):
-    read_protocol: Literal["next-read-view-v3"] = "next-read-view-v3"
+    read_protocol: Literal["next-read-view-v4"] = "next-read-view-v4"
     graph: GraphView
     qualifications: tuple[EvidenceQualification, ...] = ()
     known_as_of: datetime | None = None

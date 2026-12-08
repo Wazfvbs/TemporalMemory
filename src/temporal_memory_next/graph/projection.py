@@ -36,5 +36,5 @@ def project(records: tuple[MemoryView, ...], *, include_context: bool = True) ->
             nodes.setdefault(project_id, GraphNode(node_id=project_id, label=project_name, kind="context"))
             edges.append(GraphEdge(edge_id=_id("scope", record.current_version_id), source=subject_id, target=project_id,
                                    relation="context", memory_id=record.memory_id, version_id=record.current_version_id,
-                                   source_ids=record.supporting_source_ids))
+                                   source_ids=record.supporting_source_ids, role="browse_context"))
     return GraphView(nodes=tuple(sorted(nodes.values(), key=lambda item: item.node_id)), edges=tuple(edges))

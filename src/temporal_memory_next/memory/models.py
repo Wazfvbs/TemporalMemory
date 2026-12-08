@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from temporal_memory_next.temporal.models import TimeAnnotation, TargetTime
+from .conditions import StoredCondition, require_condition_basis
 
 
 class Record(BaseModel):
@@ -60,7 +61,7 @@ class MemoryContent(Record):
     object: str = Field(min_length=1)
     object_type: str | None = None
     context: tuple[tuple[str, str], ...] = ()
-    condition: str | None = None
+    condition: StoredCondition = None
     modality: Literal["fact", "preference", "plan", "hypothesis"] = "fact"
     polarity: Literal["affirmed", "negated", "unknown"] = "affirmed"
     time: TimeAnnotation = Field(default_factory=TimeAnnotation)
@@ -82,12 +83,14 @@ class MemoryProposal(Record):
     evidence: SourceQuote
     explicit_intent: Literal["add", "correct", "change", "withdraw"] | None = None
     target_memory_id: str | None = None
+    target_version_id: str | None = Field(default=None, min_length=1)
     raw_text: str = Field(min_length=1)
 
     @model_validator(mode="after")
     def quote_matches(self):
         if self.evidence.source_id != self.source_id:
             raise ValueError("proposal_quote_source_mismatch")
+        require_condition_basis(self.content.condition, self.evidence.text)
         return self
 
 
@@ -100,6 +103,7 @@ class MemoryVersion(Record):
     recorded_at: datetime
     source_ids: tuple[str, ...] = ()
     previous_version_id: str | None = None
+    target_version_id: str | None = None
     source_quote: SourceQuote | None = None
     source_observation: datetime | date | None = None
 
@@ -143,6 +147,7 @@ class MemoryChange(Record):
     session_id: str
     proposal: MemoryProposal
     target_memory_id: str | None = None
+    target_version_id: str | None = None
     expected_version_id: str | None = None
     reason: str = Field(min_length=1)
     recorded_at: datetime
@@ -154,6 +159,7 @@ class MemoryChangeSet(Record):
     changes: tuple[MemoryChange, ...] = Field(min_length=1)
     source_id: str
     session_id: str
+    decision_source_id: str | None = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
     def consistent_scope(self):
@@ -175,6 +181,7 @@ class ComparisonResult(Record):
     """Semantic proposal consumed by M; it is not an approved operation."""
     relation: Literal["equivalent", "compatible", "contradictory", "uncertain", "new"] = "new"
     target_memory_id: str | None = None
+    target_version_id: str | None = Field(default=None, min_length=1)
     same_identity: bool = False
     reason: str = "model_or_local_comparison"
 

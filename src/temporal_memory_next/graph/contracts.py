@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class GraphRecord(BaseModel):
@@ -23,6 +24,14 @@ class GraphEdge(GraphRecord):
     memory_id: str
     version_id: str
     source_ids: tuple[str, ...] = ()
+    role: Literal["fact", "browse_context"] = "fact"
+
+    @model_validator(mode="before")
+    @classmethod
+    def legacy_scope_edge(cls, value):
+        if isinstance(value, dict) and "role" not in value and str(value.get("edge_id", "")).startswith("scope_"):
+            return {**value, "role": "browse_context"}
+        return value
 
 
 class GraphView(GraphRecord):

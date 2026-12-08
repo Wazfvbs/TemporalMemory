@@ -214,7 +214,7 @@ def test_old_recorded_response_is_retained_and_not_silently_relabelled():
     assert raw["citations"] == ("m0",)
 
 
-def add(store, sid, value, *, kind=None, time=None, subject="我", relation="喜欢", known=NOW):
+def add(store, sid, value, *, kind=None, time=None, subject="我", relation="喜欢", known=NOW, retriever=None):
     source = SourceMessage(source_id=sid, session_id="s", text=f"{subject}{relation}{value}", message_at=known, known_at=known)
     proposal = MockSemanticAdapter._proposal(source, 0, relation, value, "fact")
     proposal = proposal.model_copy(update={"content": MemoryContent(subject=subject, relation=relation,
@@ -224,7 +224,7 @@ def add(store, sid, value, *, kind=None, time=None, subject="我", relation="喜
         def extract(self, source):
             return MemoryProposalBatch(proposals=(proposal,))
 
-    return WriteApplication(store=store, semantic=FixedExtract(), clock=lambda: NOW).remember(source)
+    return WriteApplication(store=store, semantic=FixedExtract(), retriever=retriever, clock=lambda: NOW).remember(source)
 
 
 class QuerySemantic(MockSemanticAdapter):
@@ -246,8 +246,10 @@ def ask(store, semantic, retriever=None, cutoff=None):
 
 def test_large_list_end_to_end_is_not_silently_truncated(tmp_path):
     store = SQLiteStore(tmp_path / "list.sqlite3")
+    seed_retriever = MemoryRetriever(write_limit=60)
     for i in range(60):
-        add(store, f"s{i}", f"L{i:02}", kind="programming_language")
+        result = add(store, f"s{i}", f"L{i:02}", kind="programming_language", retriever=seed_retriever)
+        assert result.status == "completed" and len(result.commits) == 1
     semantic = QuerySemantic(QueryNeed(wants_list=True, object_type="programming_language"))
     result = ask(store, semantic, MemoryRetriever(candidate_limit=5))
     assert result.status == "supported"
@@ -256,20 +258,47 @@ def test_large_list_end_to_end_is_not_silently_truncated(tmp_path):
     assert result.evidence.usage.fact_count == 60
 
 
-def test_partial_retrieval_and_unknown_type_have_distinct_gaps(tmp_path):
+def test_truncated_nonlist_with_qualified_fact_stays_supported(tmp_path):
     store = SQLiteStore(tmp_path / "partial.sqlite3")
     for i, kind in enumerate(("programming_language", "programming_language", None, "fruit")):
         add(store, f"s{i}", f"value{i}", kind=kind)
     semantic = QuerySemantic(QueryNeed(object_type="programming_language"))
     result = ask(store, semantic, MemoryRetriever(candidate_limit=1))
-    assert result.status == "partial"
+    assert result.status == "supported" and result.evidence.coverage.truncated
     # Binding sees the bounded pool only: do not claim semantic counts or
     # unknown-type findings for records it has not inspected.
-    assert set(result.evidence.gaps) == {"candidate_scope_truncated"}
+    assert result.evidence.gaps == ()
+    assert not result.evidence.coverage.enumeration_complete
     assert result.evidence.coverage.matched_count is None
     assert result.evidence.coverage.unresolved_type_count == 0
     assert len(result.evidence.records) == 1
     assert result.answer_mode == "model"
+
+
+def test_truncated_list_with_qualified_fact_retains_coverage_gap(tmp_path):
+    class BoundedRetriever(MemoryRetriever):
+        def recall(self, need, records):
+            # The standard open retriever enumerates a list. Exercise a provider
+            # that can return only the first page of its matches.
+            return self.find_for_query(need, records)
+
+    store = SQLiteStore(tmp_path / "bounded-list.sqlite3")
+    add(store, "s1", "Python")
+    add(store, "s2", "Rust")
+    result = ask(store, QuerySemantic(QueryNeed(wants_list=True)), BoundedRetriever(candidate_limit=1))
+    assert result.status == "partial" and len(result.evidence.records) == 1
+    assert result.evidence.gaps == ("candidate_scope_truncated",)
+    assert result.evidence.coverage.truncated and not result.evidence.coverage.enumeration_complete
+
+
+def test_truncated_nonlist_without_a_qualified_fact_retains_coverage_gap(tmp_path):
+    store = SQLiteStore(tmp_path / "unmatched.sqlite3")
+    add(store, "s1", "Python", kind="programming_language")
+    add(store, "s2", "Rust", kind="programming_language")
+    result = ask(store, QuerySemantic(QueryNeed(object_type="fruit")), MemoryRetriever(candidate_limit=1))
+    assert result.status == "unknown" and result.evidence.coverage.truncated
+    assert result.evidence.records == result.evidence.witnesses == ()
+    assert result.evidence.gaps == ("no_matching_memory", "candidate_scope_truncated")
 
 
 def test_provenance_usage_counts_unique_sources_without_claiming_direct_support(tmp_path):
