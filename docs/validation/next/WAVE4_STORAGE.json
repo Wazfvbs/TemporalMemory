@@ -1,0 +1,743 @@
+{
+  "protocol": "next-independent-scoring-v1",
+  "system": "public A with offline Mock and reopened SQLite reads",
+  "assigned": 2,
+  "execution_counts": {
+    "COMPLETED": 2,
+    "ERROR": 0,
+    "NOT_RUN": 0
+  },
+  "outcome_counts": {
+    "PASS": 2,
+    "FAIL": 0,
+    "ERROR": 0,
+    "NOT_RUN": 0
+  },
+  "capability_counts": {
+    "SUPPORTED": 2
+  },
+  "unlabelled_capabilities": 0,
+  "status_counts": {
+    "supported": 2
+  },
+  "unscored_completed": 0,
+  "rows": [
+    {
+      "case_id": "before-correction",
+      "capability": "SUPPORTED",
+      "execution": "COMPLETED",
+      "outcome": "PASS",
+      "scoring_status": "SCORED",
+      "expected_status": "supported",
+      "evidence_reference_scope": "complete",
+      "observed_status": "supported",
+      "time_mode": "current",
+      "checks": {
+        "status": true,
+        "claims": true,
+        "evidence_sufficient": true,
+        "evidence_relevance": true,
+        "citations_admissible": true,
+        "storage": true,
+        "history": true,
+        "sources": true
+      },
+      "missing_checks": [],
+      "metrics": {
+        "fact_field.modality": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_field.polarity": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_field.relation": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_field.subject": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_field.value": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_fields": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "value.precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "value.recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "value.f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "listed_group.precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "listed_group.recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "listed_group.f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "listed_group.match": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.sufficient": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_claims.exact": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "status_agreement": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.admissible": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "correct_unknown": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "wrong_refusal": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "answer_coverage.executed": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "stale_fact_misuse": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "storage.post_state_correct": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "storage.actual_damage": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "history.completeness": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "sources.completeness": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "path.connected": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.legal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.sufficient": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.current": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "answer_coverage.assigned": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "technical_failure.attempted": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "not_run.assigned": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "status": "SCORED"
+        }
+      },
+      "best_source_group": [
+        "first"
+      ],
+      "inadmissible_source_ids": []
+    },
+    {
+      "case_id": "after-correction",
+      "capability": "SUPPORTED",
+      "execution": "COMPLETED",
+      "outcome": "PASS",
+      "scoring_status": "SCORED",
+      "expected_status": "supported",
+      "evidence_reference_scope": "complete",
+      "observed_status": "supported",
+      "time_mode": "current",
+      "checks": {
+        "status": true,
+        "claims": true,
+        "evidence_sufficient": true,
+        "evidence_relevance": true,
+        "citations_admissible": true,
+        "no_stale_misuse": true,
+        "storage": true,
+        "history": true,
+        "sources": true
+      },
+      "missing_checks": [],
+      "metrics": {
+        "fact_field.modality": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_field.polarity": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_field.relation": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_field.subject": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_field.value": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_fields": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "value.precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "value.recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "value.f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "listed_group.precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "listed_group.recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "listed_group.f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "listed_group.match": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.precision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.recall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.f1": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.sufficient": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_claims.exact": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "status_agreement": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.admissible": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "correct_unknown": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "wrong_refusal": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "answer_coverage.executed": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "stale_fact_misuse": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "storage.post_state_correct": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "storage.actual_damage": {
+          "numerator": 0,
+          "denominator": 2,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "history.completeness": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "sources.completeness": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "path.connected": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.legal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.sufficient": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.current": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "answer_coverage.assigned": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "technical_failure.attempted": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "not_run.assigned": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0,
+          "status": "SCORED"
+        }
+      },
+      "best_source_group": [
+        "correct"
+      ],
+      "inadmissible_source_ids": []
+    }
+  ],
+  "metrics": {
+    "answer_coverage.assigned": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "answer_coverage.executed": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "correct_unknown": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "status": "NOT_SCORED"
+    },
+    "evidence.admissible": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "evidence.f1": {
+      "numerator": 8,
+      "denominator": 8,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "evidence.precision": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "evidence.recall": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "evidence.sufficient": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "fact_claims.exact": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "fact_field.modality": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "fact_field.polarity": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "fact_field.relation": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "fact_field.subject": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "fact_field.value": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "fact_fields": {
+      "numerator": 10,
+      "denominator": 10,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "history.completeness": {
+      "numerator": 5,
+      "denominator": 5,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "listed_group.f1": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "listed_group.match": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "listed_group.precision": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "listed_group.recall": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "not_run.assigned": {
+      "numerator": 0,
+      "denominator": 2,
+      "value": 0.0,
+      "status": "SCORED"
+    },
+    "path.connected": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "status": "NOT_SCORED"
+    },
+    "path.legal": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "status": "NOT_SCORED"
+    },
+    "path.sufficient": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "status": "NOT_SCORED"
+    },
+    "query_accuracy.current": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "sources.completeness": {
+      "numerator": 5,
+      "denominator": 5,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "stale_fact_misuse": {
+      "numerator": 0,
+      "denominator": 1,
+      "value": 0.0,
+      "status": "SCORED"
+    },
+    "status_agreement": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "storage.actual_damage": {
+      "numerator": 0,
+      "denominator": 3,
+      "value": 0.0,
+      "status": "SCORED"
+    },
+    "storage.post_state_correct": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "technical_failure.attempted": {
+      "numerator": 0,
+      "denominator": 2,
+      "value": 0.0,
+      "status": "SCORED"
+    },
+    "value.f1": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "value.precision": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "value.recall": {
+      "numerator": 2,
+      "denominator": 2,
+      "value": 1.0,
+      "status": "SCORED"
+    },
+    "wrong_refusal": {
+      "numerator": 0,
+      "denominator": 2,
+      "value": 0.0,
+      "status": "SCORED"
+    },
+    "query_accuracy.strict_history": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "status": "NOT_SCORED"
+    },
+    "query_accuracy.bitemporal": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "status": "NOT_SCORED"
+    }
+  },
+  "resources": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "failed_calls": 0,
+    "cost": null,
+    "currency": null,
+    "cost_status": "unknown",
+    "case_latency_sample_count": 0,
+    "case_latency_p50_ms": null,
+    "case_latency_p95_ms": null,
+    "call_latency_sample_count": 0,
+    "call_latency_p50_ms": null,
+    "call_latency_p95_ms": null
+  }
+}

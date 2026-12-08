@@ -4,7 +4,13 @@
 
 ## 当前契约验收
 
-当前契约为 [1.1.0](../contracts/v1.1.0/RELEASE_NOTES.md)。M3 对照重放、获知时间与直接来源的详细结果见[来源与修订验收](next/SOURCE_REVISIONS_V1.md)。
+当前契约为 **1.5.0**。完整评分报告、四方案离线结果与缺失原始批次见 [Wave 4 验收记录](next/WAVE4_ACCEPTANCE.md)。服务端排队与计算耗时取自上游明确报告的字段。取消、重开和离线清理分别核对运行状态与幂等记录。[1.4.0 版本说明](../contracts/v1.4.0/RELEASE_NOTES.md) · [传输与运行治理](next/WAVE3_STABILITY.md) · [Wave 3 验收](next/WAVE3_ACCEPTANCE.md)
+
+1.3.0 的写查候选规模、适配器替换与批量来源交换的离线证据按测试条件记录。[1.3.0 版本说明](../contracts/v1.3.0/RELEASE_NOTES.md) · [Wave 2 规模与替换验收](next/WAVE2_SCALE.md)
+
+1.2.0 的领域正反例、SQLite 重开、契约与前端检查见 [Wave 1 验收](next/WAVE1_ACCEPTANCE.md)。
+
+1.1.0 的 M3 对照重放、获知时间与直接来源的详细结果见[来源与修订验收](next/SOURCE_REVISIONS_V1.md)。
 
 [接口契约 1.0.0 版本说明](../contracts/v1.0.0/RELEASE_NOTES.md) 是该轮独立后端 `0.2.0a1` 的验收入口：包括 Python、前端构建、契约漂移、浏览器与实际 HTTP/SQLite 的 Mock 检查。它未执行付费真实模型回归，不覆盖以前的真实失败。
 

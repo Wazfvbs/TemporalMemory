@@ -85,7 +85,7 @@ S 提出时间角色，T 负责一次归一及资格；S 提出关系和目标�
 - 30个独立参考案例覆盖 extract12、compare5、interpret5、bind4、answer4。参考响应由测试替身注入，不能称为真实模型准确率。
 - 保存本轮前的适配器进行同回复重复对照：旧实现产生2个提案、add+merge及2个版本；新实现产生1个提案、add及1个版本，保留重复位置警告。不同来源的重复仍产生来源追加与可追溯版本。
 - 324份受保护的其他模块、前端、历史数据/实验和机器契约文件哈希不变；`export_next_contracts.py --check` 通过，公共Schema没有漂移。
-- 工件：[离线报告](../../../runs/semantic-optimization-20261124/offline-report.json)、[最终v2回归](../../../runs/semantic-optimization-20261124/pytest-final.xml)。代码和用例见 [归一回归](../../../tests/test_next_semantic_optimization.py)、[五任务检查](../../../tests/test_next_semantic_tasks.py)及[参考集](../../../data/acceptance/semantic-v1/README.md)。最终v2仍为295项通过。
+- 本机工件（路径相对于仓库根目录）：离线报告 `runs/semantic-optimization-20261124/offline-report.json`、最终v2回归 `runs/semantic-optimization-20261124/pytest-final.xml`。代码和用例见 [归一回归](../../../tests/test_next_semantic_optimization.py)、[五任务检查](../../../tests/test_next_semantic_tasks.py)及[参考集](../../../data/acceptance/semantic-v1/README.md)。最终v2仍为295项通过。
 
 ### 真实诊断的执行边界
 
@@ -108,7 +108,7 @@ S 提出时间角色，T 负责一次归一及资格；S 提出关系和目标�
 
 严格参考投影匹配为v1的10/29个成功返回、v2的2/9个成功返回；另各有1例转换失败。这是包含措辞和顺序的诊断计数，**不是准确率**。例如正确的 `new/null` 与参考 `compatible/某候选` 可能不同，英文理由也可含义正确。
 
-所有40份真实响应又进行零调用离线回放，38个结构化结果和2个原失败均一致：[回放审计](../../../runs/semantic-optimization-20261124/live-replay-audit.json)。原请求和响应、完整新后端源码及固定配置分别在 [v1运行](../../../runs/semantic-live-v1-20261124/frozen-config.json) 与 [v2运行](../../../runs/semantic-live-v2-20261124/frozen-config.json)；[v1统计](../../../runs/semantic-live-v1-20261124/summary.json)、[v2统计](../../../runs/semantic-live-v2-20261124/summary.json)保留完整分任务数据。
+所有40份真实响应又进行零调用离线回放，38个结构化结果和2个原失败均一致：回放审计 `runs/semantic-optimization-20261124/live-replay-audit.json`。原请求和响应、完整新后端源码及固定配置分别在 v1运行 `runs/semantic-live-v1-20261124/frozen-config.json` 与 v2运行 `runs/semantic-live-v2-20261124/frozen-config.json`；v1统计 `runs/semantic-live-v1-20261124/summary.json`、v2统计 `runs/semantic-live-v2-20261124/summary.json`保留完整分任务数据。
 
 ### 全部案例的工程复核
 
@@ -147,7 +147,7 @@ S 提出时间角色，T 负责一次归一及资格；S 提出关系和目标�
 | SA03 | 通过：UNKNOWN引用见证，不由7月观察推断6月状态 | 稳定通过的对照；answer正文未变，不能归为本次第二轮收益 |
 | SA04 | 通过：同时说明两个冲突日期，不任意选边 | 未复测 |
 
-逐例完整内容：[v1结果](../../../runs/semantic-live-v1-20261124/results.json)、[v2结果](../../../runs/semantic-live-v2-20261124/results.json)。本轮只验证S任务输入输出，不把下游潜在影响写成已发生的端到端故障；不能将8个绑定/回答任务通过替代原8题完整查询验收。
+逐例完整内容：v1结果 `runs/semantic-live-v1-20261124/results.json`、v2结果 `runs/semantic-live-v2-20261124/results.json`。本轮只验证S任务输入输出，不把下游潜在影响写成已发生的端到端故障；不能将8个绑定/回答任务通过替代原8题完整查询验收。
 
 ### 剩余问题与下一步
 

@@ -283,11 +283,11 @@ BGE 报告 16 输入 Token；Qwen 用量未知。两次请求费用均未知，�
 
 原始工件（本地，runs 被 Git 忽略）：
 
-- [全部模块输入输出](../../../runs/next-diagnostic-20261105T092058Z/module_results.json)
-- [完整案例状态 CSV](../../../runs/next-diagnostic-20261105T092058Z/case_inventory.csv)
-- [真实请求记录](../../../runs/next-diagnostic-20261105T092058Z/live_preflight.json)
-- [真实 HTTP 记录](../../../runs/next-diagnostic-20261105T092058Z/http_results.json)
-- [原有测试输出](../../../runs/next-diagnostic-20261105T092058Z/existing_tests.txt)
-- [源码与数据完整性](../../../runs/next-diagnostic-20261105T092058Z/source_integrity.json)
+- 全部模块输入输出 `runs/next-diagnostic-20261105T092058Z/module_results.json`
+- 完整案例状态 CSV `runs/next-diagnostic-20261105T092058Z/case_inventory.csv`
+- 真实请求记录 `runs/next-diagnostic-20261105T092058Z/live_preflight.json`
+- 真实 HTTP 记录 `runs/next-diagnostic-20261105T092058Z/http_results.json`
+- 原有测试输出 `runs/next-diagnostic-20261105T092058Z/existing_tests.txt`
+- 源码与数据完整性 `runs/next-diagnostic-20261105T092058Z/source_integrity.json`
 
 测试脚本也位于同一 runs 目录，源码未加入生产入口。复跑时必须换新的诊断输出目录，避免在已有探针数据库上重复累积；真实预检复跑会产生新的服务请求。

@@ -1,0 +1,1611 @@
+{
+  "protocol": "next-offline-comparison-v1",
+  "layer": "offline_fixture_comparison",
+  "live": "NOT_RUN",
+  "paid_calls": 0,
+  "sessions": 8,
+  "sources": 64,
+  "questions": 48,
+  "systems": [
+    "B0",
+    "B2",
+    "Ours",
+    "Ablation"
+  ],
+  "configuration": {
+    "semantic": "LayeredSemanticFixture",
+    "embedding": "DeterministicEmbeddingAdapter",
+    "embedding_dimensions": 64,
+    "candidate_limit": 50,
+    "evidence_budget": {
+      "max_versions": 128,
+      "max_sources": 256,
+      "max_source_chars": 32768,
+      "max_model_tokens": 131072
+    },
+    "same_write_clock": "2030-01-01T00:00:00+00:00",
+    "input_sha256": {
+      "sources.jsonl": "365f3c214dc0f91a68f8736885560eeb82b0dcb6a0be90b6921b4ce0d9d2ce19",
+      "queries.jsonl": "786def88d3c2f2a2c603ffeef0b86708c8ce573205fedd5b6247e148f01e210a",
+      "proposals.jsonl": "6c81fae225dbd26cef2875c155ac6fef4d9d2f83c245f01cb7b1f67a4a51aaba",
+      "intents.jsonl": "a8b622852fb7d645292f03872a80d62fb4aad61aec9cad66091fdc77cfc2641e"
+    }
+  },
+  "prefix_full": {
+    "PASS": 192
+  },
+  "shared_versioned_read_views": {
+    "cases": 96,
+    "different": 0
+  },
+  "embedding_measurements": {
+    "prefix": {
+      "append": {
+        "offline_batches": 0,
+        "offline_texts": 0
+      },
+      "versioned": {
+        "offline_batches": 66,
+        "offline_texts": 79
+      },
+      "B0": {
+        "offline_batches": 36,
+        "offline_texts": 111
+      },
+      "B2": {
+        "offline_batches": 29,
+        "offline_texts": 103
+      },
+      "Ours": {
+        "offline_batches": 29,
+        "offline_texts": 103
+      },
+      "Ablation": {
+        "offline_batches": 29,
+        "offline_texts": 103
+      }
+    },
+    "full": {
+      "append": {
+        "offline_batches": 0,
+        "offline_texts": 0
+      },
+      "versioned": {
+        "offline_batches": 66,
+        "offline_texts": 79
+      },
+      "B0": {
+        "offline_batches": 36,
+        "offline_texts": 111
+      },
+      "B2": {
+        "offline_batches": 29,
+        "offline_texts": 103
+      },
+      "Ours": {
+        "offline_batches": 29,
+        "offline_texts": 103
+      },
+      "Ablation": {
+        "offline_batches": 29,
+        "offline_texts": 103
+      }
+    }
+  },
+  "system_differences": {
+    "NX02-Q06": {
+      "B0": {
+        "status": "unknown",
+        "citations": []
+      },
+      "B2": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX02-E02",
+          "NX02-E01"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX02-E02",
+          "NX02-E01"
+        ]
+      }
+    },
+    "NX03-Q01": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX03-E02",
+          "NX03-E01"
+        ]
+      },
+      "B2": {
+        "status": "supported",
+        "citations": [
+          "NX03-E02"
+        ]
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX03-E02"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX03-E02"
+        ]
+      }
+    },
+    "NX03-Q06": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX03-E04",
+          "NX03-E02",
+          "NX03-E05",
+          "NX03-E08",
+          "NX03-E01",
+          "NX03-E06"
+        ]
+      },
+      "B2": {
+        "status": "supported",
+        "citations": [
+          "NX03-E04",
+          "NX03-E08",
+          "NX03-E05",
+          "NX03-E06"
+        ]
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX03-E04",
+          "NX03-E08",
+          "NX03-E05",
+          "NX03-E06"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX03-E04",
+          "NX03-E08",
+          "NX03-E05",
+          "NX03-E06"
+        ]
+      }
+    },
+    "NX04-Q02": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX04-E01",
+          "NX04-E04",
+          "NX04-E02"
+        ]
+      },
+      "B2": {
+        "status": "supported",
+        "citations": [
+          "NX04-E02",
+          "NX04-E04"
+        ]
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX04-E02",
+          "NX04-E04"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX04-E02",
+          "NX04-E04"
+        ]
+      }
+    },
+    "NX04-Q03": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX04-E05",
+          "NX04-E01",
+          "NX04-E04",
+          "NX04-E02"
+        ]
+      },
+      "B2": {
+        "status": "supported",
+        "citations": [
+          "NX04-E05"
+        ]
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX04-E05"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX04-E05"
+        ]
+      }
+    },
+    "NX04-Q05": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX04-E01",
+          "NX04-E05",
+          "NX04-E04",
+          "NX04-E02"
+        ]
+      },
+      "B2": {
+        "status": "supported",
+        "citations": [
+          "NX04-E05"
+        ]
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX04-E05"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX04-E05"
+        ]
+      }
+    },
+    "NX04-Q06": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX04-E07",
+          "NX04-E08"
+        ]
+      },
+      "B2": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ours": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ablation": {
+        "status": "unknown",
+        "citations": []
+      }
+    },
+    "NX06-Q03": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX06-E07"
+        ]
+      },
+      "B2": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ours": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ablation": {
+        "status": "unknown",
+        "citations": []
+      }
+    },
+    "NX06-Q04": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX06-E08",
+          "NX06-E07"
+        ]
+      },
+      "B2": {
+        "status": "supported",
+        "citations": [
+          "NX06-E08"
+        ]
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX06-E08"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX06-E08"
+        ]
+      }
+    },
+    "NX07-Q01": {
+      "B0": {
+        "status": "unknown",
+        "citations": []
+      },
+      "B2": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX07-E01",
+          "NX07-E02",
+          "NX07-E08"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX07-E01",
+          "NX07-E08",
+          "NX07-E02",
+          "NX07-E03"
+        ]
+      }
+    },
+    "NX07-Q02": {
+      "B0": {
+        "status": "unknown",
+        "citations": []
+      },
+      "B2": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX07-E01",
+          "NX07-E04",
+          "NX07-E07",
+          "NX07-E03",
+          "NX07-E08"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX07-E01",
+          "NX07-E08",
+          "NX07-E04",
+          "NX07-E02",
+          "NX07-E05",
+          "NX07-E07",
+          "NX07-E03"
+        ]
+      }
+    },
+    "NX07-Q03": {
+      "B0": {
+        "status": "unknown",
+        "citations": []
+      },
+      "B2": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ours": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX07-E05",
+          "NX07-E04"
+        ]
+      }
+    },
+    "NX07-Q04": {
+      "B0": {
+        "status": "unknown",
+        "citations": []
+      },
+      "B2": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX07-E07",
+          "NX07-E04"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX07-E05",
+          "NX07-E07",
+          "NX07-E04"
+        ]
+      }
+    },
+    "NX07-Q05": {
+      "B0": {
+        "status": "unknown",
+        "citations": []
+      },
+      "B2": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ours": {
+        "status": "unknown",
+        "citations": []
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX07-E01",
+          "NX07-E08",
+          "NX07-E02",
+          "NX07-E03"
+        ]
+      }
+    },
+    "NX08-Q01": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX08-E05",
+          "NX08-E04"
+        ]
+      },
+      "B2": {
+        "status": "supported",
+        "citations": [
+          "NX08-E04"
+        ]
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX08-E04"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX08-E04"
+        ]
+      }
+    },
+    "NX08-Q02": {
+      "B0": {
+        "status": "supported",
+        "citations": [
+          "NX08-E06",
+          "NX08-E05",
+          "NX08-E04"
+        ]
+      },
+      "B2": {
+        "status": "supported",
+        "citations": [
+          "NX08-E06"
+        ]
+      },
+      "Ours": {
+        "status": "supported",
+        "citations": [
+          "NX08-E06"
+        ]
+      },
+      "Ablation": {
+        "status": "supported",
+        "citations": [
+          "NX08-E06"
+        ]
+      }
+    }
+  },
+  "files": {
+    "predictions.jsonl": "451021f4c23ac3daad555a83fa22a01b52c2c75fa1923c0bead6ad7279869078",
+    "writes.jsonl": "be1d9ed6d7dc6fe323ec015eb9a6c9023b6f585b534f628e5dd856aa474fdacf"
+  },
+  "artifact_sha256": "bd89e6cefdbb7e6f646a21f7e4bdbff8c8aea006467a49cd7f37e7e7e52082f7",
+  "label_status": "draft_not_approved",
+  "graphiti": {
+    "distribution": "graphiti-core",
+    "installed_version": null,
+    "pinned_version": null,
+    "availability": "not_available",
+    "execution": "NOT_RUN",
+    "capability": null,
+    "capability_review": "not_assessed",
+    "model_calls": 0,
+    "score": null,
+    "source_count": 64,
+    "question_count": 48
+  },
+  "scores": {
+    "B0": {
+      "protocol": "next-independent-scoring-v1",
+      "system": "B0",
+      "assigned": 48,
+      "execution_counts": {
+        "COMPLETED": 48,
+        "ERROR": 0,
+        "NOT_RUN": 0
+      },
+      "outcome_counts": {
+        "PASS": 0,
+        "FAIL": 11,
+        "ERROR": 0,
+        "NOT_RUN": 0
+      },
+      "capability_counts": {
+        "PARTIAL": 48
+      },
+      "unlabelled_capabilities": 0,
+      "status_counts": {
+        "supported": 33,
+        "unknown": 15
+      },
+      "unscored_completed": 37,
+      "metrics": {
+        "answer_coverage.assigned": {
+          "numerator": 33,
+          "denominator": 48,
+          "value": 0.6875,
+          "status": "SCORED"
+        },
+        "answer_coverage.executed": {
+          "numerator": 33,
+          "denominator": 48,
+          "value": 0.6875,
+          "status": "SCORED"
+        },
+        "correct_unknown": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.admissible": {
+          "numerator": 48,
+          "denominator": 48,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.sufficient": {
+          "numerator": 32,
+          "denominator": 32,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_claims.exact": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.modality": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.polarity": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.relation": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.subject": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.value": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_fields": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "history.completeness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "listed_group.f1": {
+          "numerator": 88,
+          "denominator": 143,
+          "value": 0.6153846153846154,
+          "status": "SCORED"
+        },
+        "listed_group.match": {
+          "numerator": 32,
+          "denominator": 48,
+          "value": 0.6666666666666666,
+          "status": "SCORED"
+        },
+        "listed_group.precision": {
+          "numerator": 44,
+          "denominator": 72,
+          "value": 0.6111111111111112,
+          "status": "SCORED"
+        },
+        "listed_group.recall": {
+          "numerator": 44,
+          "denominator": 71,
+          "value": 0.6197183098591549,
+          "status": "SCORED"
+        },
+        "not_run.assigned": {
+          "numerator": 0,
+          "denominator": 48,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "path.connected": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.legal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.sufficient": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.bitemporal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.current": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "sources.completeness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "stale_fact_misuse": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "status_agreement": {
+          "numerator": 37,
+          "denominator": 48,
+          "value": 0.7708333333333334,
+          "status": "SCORED"
+        },
+        "storage.actual_damage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "storage.post_state_correct": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "technical_failure.attempted": {
+          "numerator": 0,
+          "denominator": 48,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "value.f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "value.precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "value.recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "wrong_refusal": {
+          "numerator": 7,
+          "denominator": 37,
+          "value": 0.1891891891891892,
+          "status": "SCORED"
+        },
+        "query_accuracy.strict_history": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        }
+      },
+      "resources": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "failed_calls": 0,
+        "cost": null,
+        "currency": null,
+        "cost_status": "unknown",
+        "case_latency_sample_count": 48,
+        "case_latency_p50_ms": 1.4024999999999999,
+        "case_latency_p95_ms": 2.6470499999999997,
+        "call_latency_sample_count": 0,
+        "call_latency_p50_ms": null,
+        "call_latency_p95_ms": null
+      }
+    },
+    "B2": {
+      "protocol": "next-independent-scoring-v1",
+      "system": "B2",
+      "assigned": 48,
+      "execution_counts": {
+        "COMPLETED": 48,
+        "ERROR": 0,
+        "NOT_RUN": 0
+      },
+      "outcome_counts": {
+        "PASS": 0,
+        "FAIL": 10,
+        "ERROR": 0,
+        "NOT_RUN": 0
+      },
+      "capability_counts": {
+        "SUPPORTED": 41,
+        "PARTIAL": 7
+      },
+      "unlabelled_capabilities": 0,
+      "status_counts": {
+        "supported": 31,
+        "unknown": 17
+      },
+      "unscored_completed": 38,
+      "metrics": {
+        "answer_coverage.assigned": {
+          "numerator": 31,
+          "denominator": 48,
+          "value": 0.6458333333333334,
+          "status": "SCORED"
+        },
+        "answer_coverage.executed": {
+          "numerator": 31,
+          "denominator": 48,
+          "value": 0.6458333333333334,
+          "status": "SCORED"
+        },
+        "correct_unknown": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.admissible": {
+          "numerator": 48,
+          "denominator": 48,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.sufficient": {
+          "numerator": 29,
+          "denominator": 29,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_claims.exact": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.modality": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.polarity": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.relation": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.subject": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.value": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_fields": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "history.completeness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "listed_group.f1": {
+          "numerator": 76,
+          "denominator": 126,
+          "value": 0.6031746031746031,
+          "status": "SCORED"
+        },
+        "listed_group.match": {
+          "numerator": 29,
+          "denominator": 48,
+          "value": 0.6041666666666666,
+          "status": "SCORED"
+        },
+        "listed_group.precision": {
+          "numerator": 38,
+          "denominator": 55,
+          "value": 0.6909090909090909,
+          "status": "SCORED"
+        },
+        "listed_group.recall": {
+          "numerator": 38,
+          "denominator": 71,
+          "value": 0.5352112676056338,
+          "status": "SCORED"
+        },
+        "not_run.assigned": {
+          "numerator": 0,
+          "denominator": 48,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "path.connected": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.legal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.sufficient": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.bitemporal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.current": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "sources.completeness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "stale_fact_misuse": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "status_agreement": {
+          "numerator": 38,
+          "denominator": 48,
+          "value": 0.7916666666666666,
+          "status": "SCORED"
+        },
+        "storage.actual_damage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "storage.post_state_correct": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "technical_failure.attempted": {
+          "numerator": 0,
+          "denominator": 48,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "value.f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "value.precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "value.recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "wrong_refusal": {
+          "numerator": 7,
+          "denominator": 37,
+          "value": 0.1891891891891892,
+          "status": "SCORED"
+        },
+        "query_accuracy.strict_history": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        }
+      },
+      "resources": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "failed_calls": 0,
+        "cost": null,
+        "currency": null,
+        "cost_status": "unknown",
+        "case_latency_sample_count": 48,
+        "case_latency_p50_ms": 1.5990000000000002,
+        "case_latency_p95_ms": 2.39925,
+        "call_latency_sample_count": 0,
+        "call_latency_p50_ms": null,
+        "call_latency_p95_ms": null
+      }
+    },
+    "Ours": {
+      "protocol": "next-independent-scoring-v1",
+      "system": "Ours",
+      "assigned": 48,
+      "execution_counts": {
+        "COMPLETED": 48,
+        "ERROR": 0,
+        "NOT_RUN": 0
+      },
+      "outcome_counts": {
+        "PASS": 0,
+        "FAIL": 6,
+        "ERROR": 0,
+        "NOT_RUN": 0
+      },
+      "capability_counts": {
+        "SUPPORTED": 48
+      },
+      "unlabelled_capabilities": 0,
+      "status_counts": {
+        "supported": 35,
+        "unknown": 13
+      },
+      "unscored_completed": 42,
+      "metrics": {
+        "answer_coverage.assigned": {
+          "numerator": 35,
+          "denominator": 48,
+          "value": 0.7291666666666666,
+          "status": "SCORED"
+        },
+        "answer_coverage.executed": {
+          "numerator": 35,
+          "denominator": 48,
+          "value": 0.7291666666666666,
+          "status": "SCORED"
+        },
+        "correct_unknown": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.admissible": {
+          "numerator": 48,
+          "denominator": 48,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.sufficient": {
+          "numerator": 33,
+          "denominator": 33,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_claims.exact": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.modality": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.polarity": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.relation": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.subject": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.value": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_fields": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "history.completeness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "listed_group.f1": {
+          "numerator": 96,
+          "denominator": 138,
+          "value": 0.6956521739130435,
+          "status": "SCORED"
+        },
+        "listed_group.match": {
+          "numerator": 33,
+          "denominator": 48,
+          "value": 0.6875,
+          "status": "SCORED"
+        },
+        "listed_group.precision": {
+          "numerator": 48,
+          "denominator": 67,
+          "value": 0.7164179104477612,
+          "status": "SCORED"
+        },
+        "listed_group.recall": {
+          "numerator": 48,
+          "denominator": 71,
+          "value": 0.676056338028169,
+          "status": "SCORED"
+        },
+        "not_run.assigned": {
+          "numerator": 0,
+          "denominator": 48,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "path.connected": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.legal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.sufficient": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.bitemporal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.current": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "sources.completeness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "stale_fact_misuse": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "status_agreement": {
+          "numerator": 42,
+          "denominator": 48,
+          "value": 0.875,
+          "status": "SCORED"
+        },
+        "storage.actual_damage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "storage.post_state_correct": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "technical_failure.attempted": {
+          "numerator": 0,
+          "denominator": 48,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "value.f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "value.precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "value.recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "wrong_refusal": {
+          "numerator": 3,
+          "denominator": 37,
+          "value": 0.08108108108108109,
+          "status": "SCORED"
+        },
+        "query_accuracy.strict_history": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        }
+      },
+      "resources": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "failed_calls": 0,
+        "cost": null,
+        "currency": null,
+        "cost_status": "unknown",
+        "case_latency_sample_count": 48,
+        "case_latency_p50_ms": 1.535,
+        "case_latency_p95_ms": 2.25905,
+        "call_latency_sample_count": 0,
+        "call_latency_p50_ms": null,
+        "call_latency_p95_ms": null
+      }
+    },
+    "Ablation": {
+      "protocol": "next-independent-scoring-v1",
+      "system": "Ablation",
+      "assigned": 48,
+      "execution_counts": {
+        "COMPLETED": 48,
+        "ERROR": 0,
+        "NOT_RUN": 0
+      },
+      "outcome_counts": {
+        "PASS": 0,
+        "FAIL": 6,
+        "ERROR": 0,
+        "NOT_RUN": 0
+      },
+      "capability_counts": {
+        "SUPPORTED": 43,
+        "PARTIAL": 5
+      },
+      "unlabelled_capabilities": 0,
+      "status_counts": {
+        "supported": 37,
+        "unknown": 11
+      },
+      "unscored_completed": 42,
+      "metrics": {
+        "answer_coverage.assigned": {
+          "numerator": 37,
+          "denominator": 48,
+          "value": 0.7708333333333334,
+          "status": "SCORED"
+        },
+        "answer_coverage.executed": {
+          "numerator": 37,
+          "denominator": 48,
+          "value": 0.7708333333333334,
+          "status": "SCORED"
+        },
+        "correct_unknown": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.admissible": {
+          "numerator": 48,
+          "denominator": 48,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "evidence.f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "evidence.sufficient": {
+          "numerator": 35,
+          "denominator": 35,
+          "value": 1.0,
+          "status": "SCORED"
+        },
+        "fact_claims.exact": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.modality": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.polarity": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.relation": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.subject": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_field.value": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "fact_fields": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "history.completeness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "listed_group.f1": {
+          "numerator": 104,
+          "denominator": 148,
+          "value": 0.7027027027027027,
+          "status": "SCORED"
+        },
+        "listed_group.match": {
+          "numerator": 35,
+          "denominator": 48,
+          "value": 0.7291666666666666,
+          "status": "SCORED"
+        },
+        "listed_group.precision": {
+          "numerator": 52,
+          "denominator": 77,
+          "value": 0.6753246753246753,
+          "status": "SCORED"
+        },
+        "listed_group.recall": {
+          "numerator": 52,
+          "denominator": 71,
+          "value": 0.7323943661971831,
+          "status": "SCORED"
+        },
+        "not_run.assigned": {
+          "numerator": 0,
+          "denominator": 48,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "path.connected": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.legal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "path.sufficient": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.bitemporal": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "query_accuracy.current": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "sources.completeness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "stale_fact_misuse": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "status_agreement": {
+          "numerator": 42,
+          "denominator": 48,
+          "value": 0.875,
+          "status": "SCORED"
+        },
+        "storage.actual_damage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "storage.post_state_correct": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "technical_failure.attempted": {
+          "numerator": 0,
+          "denominator": 48,
+          "value": 0.0,
+          "status": "SCORED"
+        },
+        "value.f1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "value.precision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "value.recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        },
+        "wrong_refusal": {
+          "numerator": 2,
+          "denominator": 37,
+          "value": 0.05405405405405406,
+          "status": "SCORED"
+        },
+        "query_accuracy.strict_history": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "status": "NOT_SCORED"
+        }
+      },
+      "resources": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "failed_calls": 0,
+        "cost": null,
+        "currency": null,
+        "cost_status": "unknown",
+        "case_latency_sample_count": 48,
+        "case_latency_p50_ms": 1.6395,
+        "case_latency_p95_ms": 2.2952999999999997,
+        "call_latency_sample_count": 0,
+        "call_latency_p50_ms": null,
+        "call_latency_p95_ms": null
+      }
+    }
+  }
+}

@@ -1,0 +1,2100 @@
+{
+  "format": "next-recorded-response-replay-v3",
+  "model_calls": 0,
+  "embedding_calls": 0,
+  "formal_research_score": false,
+  "legacy": {
+    "source_sha256": {
+      "experiments/fixtures/assertion_v3/saved_replies_v1.json": "f051de26a7884a29e54c2d5554fea8012a8358cfb33d80a7573f1ef9349029b1",
+      "experiments/fixtures/workbench/v1/archive.json": "65df09041db5b99a02503defb80feeb6a239630e9799680ada2eed23fdbcbeb7",
+      "experiments/reports/phase5_assertion_live_validation_v1.json": "f6ab96c110087445c089338fd5dc45184918d61c12de893690d77c3dadd45da7",
+      "experiments/reports/phase5_layered_live_validation_v1.json": "0e55db605b985265ee1077d830f28cf4b977293ff6ab759d491031aaf315dd2a",
+      "tests/fixtures/query_binding_20261030.json": "14a771a0fcfc9014dbd013f9e3e46274b55d5bde52bb52bf32e3e4cb64eea2da",
+      "tests/fixtures/query_intent_v1_refusals.json": "9e685092621f0bfa7deeba87e7eacdc091ac81525d4f5bbb37179440e34d69f2",
+      "tests/fixtures/query_live_v2_responses.json": "65a7479f9f9990d2c489efcf6a6fcf28510112667fb0cfdd0490613df78f6b3e",
+      "tests/fixtures/query_plan_v3_failures.json": "a5c8d8a1762c5e0ce35f27833fe36a24f6aae32156c0176ef14dc6998da7b56f",
+      "tests/fixtures/query_time_whitespace_20261030.json": "76db9bf1b127500482be571d05eac06612d076b437d7795ed39bf7a4375eebb6"
+    },
+    "attempts": [
+      {
+        "producer_identity": "2e8339dbfd4f4ffcb59c4c652a36dd7e",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "5a452c67dcaad802cec3e0a73da253c1db1a42e826a54f062fce2f2fea5b0a98",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/0/trace/model_attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "7794ad9cec484ad08424f700df40e76b",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "3d8dce9cd2efadabc3d1975e6b2ebeffd57208ed97102ae26145bc2fad1919f0",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/0/trace/model_attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "648b1be871e84d24aa1484c83d6831e8",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "3184c50c0da7bf8e2d0d1368258ac7e32b7bc83d88014e1a10bf2d6c6673ceb6",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/0/trace/model_attempts/2"
+        ]
+      },
+      {
+        "producer_identity": "de77ad23b68749c09cc6bd9d52e52f1d",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "cee7e20259cc079fd7621c5ab52bbb8442e38e03b9e7539f895ecc7167042c64",
+        "historical_trace_status": "unconfigured_subject_or_predicate",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/0/trace/model_attempts/3",
+          "experiments/reports/phase5_assertion_live_validation_v1.json#/events_failed/0/attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "d4de592b6aca4a819fbe5076019ff20d",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 2,
+        "sha256": "6eda294869d70c268fcc86ff913644ac89c1f11b9e5c3fc9ae5749bc0ca155f4",
+        "historical_trace_status": "unconfigured_subject_or_predicate",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/0/trace/model_attempts/4",
+          "experiments/reports/phase5_assertion_live_validation_v1.json#/events_failed/0/attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "940c5c74ce81495ebeea331a15d5cb66",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "31e0969e915a3fc059765f62701e9664139005c3eae5456d090d5eec8da34c5a",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/1/trace/model_attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "5cd9e8507d0d46ee90e4e2a52a4a1bf7",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "4f08796f27b0ffb2d9b722d5f2b04027ead7df655b5d8c2c1c9822b9768aa215",
+        "historical_trace_status": "unproven_unique_transition",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/1/trace/model_attempts/1",
+          "experiments/reports/phase5_assertion_live_validation_v1.json#/events_failed/1/attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "2c71d1d5de874b6fbc7fde62682b8af2",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 2,
+        "sha256": "9984b3eaa43ade3b0ca7272185cc6057ae28a9cb626223ba7fcd880dcd854917",
+        "historical_trace_status": "unproven_unique_transition",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/1/trace/model_attempts/2",
+          "experiments/reports/phase5_assertion_live_validation_v1.json#/events_failed/1/attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "3fdb7d14cc7043daaad547b6d6761731",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "4a3bd2c0d5900b31ddb57c1447d19a7f19f5ac30b1552ec24395bd9265e7d3d6",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/1/trace/model_attempts/3"
+        ]
+      },
+      {
+        "producer_identity": "761fed3c5adc413bb5b519ccd5725876",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "a15ce69686209f48fd7328d8acdaebf1a5f5d89507b4eaf42496de163ebff3a8",
+        "historical_trace_status": "unconfigured_subject_or_predicate",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/1/trace/model_attempts/4",
+          "experiments/reports/phase5_assertion_live_validation_v1.json#/events_failed/2/attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "596bd01c958340c5ae242316bbdc8ba7",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 2,
+        "sha256": "a15ce69686209f48fd7328d8acdaebf1a5f5d89507b4eaf42496de163ebff3a8",
+        "historical_trace_status": "unconfigured_subject_or_predicate",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/1/trace/model_attempts/5",
+          "experiments/reports/phase5_assertion_live_validation_v1.json#/events_failed/2/attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "692e13455be44e20b1666c032d82d66e",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "1aac8f75be169fa4ef2484e04989348b7e8d69f77720b07b2f5a4be046317f50",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/2/trace/model_attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "2b4ca77690b64ac585d2c1f87ec3e538",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "4e5622aefa1f369495bfdce23d540390535f465d13d00340a148ffe71d61bd93",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/2/trace/model_attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "68eb4afaf6ef45db8b397e68f668c822",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "3a256ba9d934779a7ad1bde3a1b337b6399b9663f0d47ab4dae325617e3d5bc5",
+        "historical_trace_status": "ungrounded_transition",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/2/trace/model_attempts/2",
+          "experiments/reports/phase5_assertion_live_validation_v1.json#/events_failed/3/attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "82db2ac6c5fa48079afdada7ebdd9b3b",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 2,
+        "sha256": "c69d9e318c5e255b325ee7a522c8a6ca2ea928b29d67821a5cc7d4f2b3f5caa5",
+        "historical_trace_status": "ungrounded_transition",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/2/trace/model_attempts/3",
+          "experiments/reports/phase5_assertion_live_validation_v1.json#/events_failed/3/attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "f1aab10ae3f24f74aa77a90854816c79",
+        "task": "extraction",
+        "prompt": "extraction-zh-v4-assertion",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "51afc22bc15062c159044b56c048839af89384bc68c24143cd1bba81e6df5edd",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/assertion_v3/saved_replies_v1.json#/scenes/2/trace/model_attempts/4"
+        ]
+      },
+      {
+        "producer_identity": "677a6c627d6841b6a7166009c8fdf37a",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "2900881fce6c5654abdf7d8135b4431f35f6c21d61c4ec9d43bfcd533e0655ec",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/events/0/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/model_attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "6f57e44d2c6f482bbad10d095241dce5",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "753d9f309cb94185253803877ea33a4b311710a0dfe3c28073e1292de2d12c2f",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/events/0/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/model_attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "42cb37fe92fc4692b5112108fd2996df",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "7b37df2ae8a8e1539b4f25dbb553994a3fcd9b71b5f3f93461953a5d230790bd",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/events/1/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/model_attempts/2"
+        ]
+      },
+      {
+        "producer_identity": "a617c84c65ed44b9848d452fe9a863bf",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "48c1d701b3db92fc285cc2f83c2b2cd9d23ea380839fa02350eed8769e542226",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/events/1/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/model_attempts/3"
+        ]
+      },
+      {
+        "producer_identity": "ae9d5be2f68448378828bf49e7d3f310",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "b812b300e7fc22d02656579fa53f011fdda90131514c3dfedb0b8ef11bbfa3e2",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/events/1/attempts/2",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/model_attempts/4"
+        ]
+      },
+      {
+        "producer_identity": "0969ba6974a2492a9ee078782ca59eb1",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "7cff3012a2ecbd7ce75cc905fa425f6650071e6e3cfbf3a4a1b5dab3177d7a0a",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/events/2/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/model_attempts/5"
+        ]
+      },
+      {
+        "producer_identity": "28c0ee583fac424db9645a3fde56a52b",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "d3d624d452c6c635d87f5e50fdb1d6f0e64eaf95ea145e7ee3e7fd8caae662b1",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/events/2/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/model_attempts/6"
+        ]
+      },
+      {
+        "producer_identity": "44f94c8ae52a4f3eb6b3d3bae5b85302",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "480e36731f2c44b06725f163e5c803b44874613b429ed06d17b6e32038bf5061",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/events/3/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/model_attempts/7"
+        ]
+      },
+      {
+        "producer_identity": "cd9f560a551a4efb9b219bbd82808f69",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "d9b58f69b2562915376e88d759dc1708ed0b45f87d00f409c104457cd4a14c94",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/events/3/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S1-001~1trace.json/data/model_attempts/8"
+        ]
+      },
+      {
+        "producer_identity": "9994c0fbb05e4aac8146214bd220bca1",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "41e94f03ae21c0bf86deec5f45316962a7c67c8016a81f2bcbe240633fbfa320",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/events/0/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/model_attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "7e1ea2dd88ee423bb36fc92b9adedc29",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "00a479e0e0631df772a277a621e4a7c0ebbc8cf2830fabf3be8cfbad9a9920aa",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/events/0/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/model_attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "276c4ee32d344edb89458541b9e8cee8",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "a47ed73ec2595ae7b65399e2d4860a73db0d290bce52370bfd1315cd485cce02",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/events/1/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/model_attempts/2"
+        ]
+      },
+      {
+        "producer_identity": "a1902f89787141c7a10c1914edf51824",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "9299eaa861f911fd1a89eba8609d09599b8376847b863b700de194c16135aaf2",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/events/1/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/model_attempts/3"
+        ]
+      },
+      {
+        "producer_identity": "4aafcdb7e34043c6bf5ae8dba8afa5aa",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "e370afda483d5d05456bac39c443093c2c33a92b84874191bbd0069800a246d1",
+        "historical_trace_status": "ungrounded_memory",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/events/2/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/model_attempts/4",
+          "experiments/reports/phase5_layered_live_validation_v1.json#/rejected_model_attempts/0"
+        ]
+      },
+      {
+        "producer_identity": "a30cdd063b354c08bc3b0e8ceb51cc5f",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 2,
+        "sha256": "4a3bd2c0d5900b31ddb57c1447d19a7f19f5ac30b1552ec24395bd9265e7d3d6",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/events/2/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/model_attempts/5"
+        ]
+      },
+      {
+        "producer_identity": "6b4602078bc141e7a5f1135bed645803",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "535665b3ef9a3c5c1b1e5e1ee7fc74f504e498b840a46da5deeed22be21618ed",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/events/2/attempts/2",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/model_attempts/6"
+        ]
+      },
+      {
+        "producer_identity": "109e37a9e99a4ad1be1808f0b6651684",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "27d65c3b4ff29d21d2deb24a678e57b00dbe08565faa757814dd05ba1e384f5d",
+        "historical_trace_status": "ungrounded_memory",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/events/3/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/model_attempts/7",
+          "experiments/reports/phase5_layered_live_validation_v1.json#/events_failed/0/attempts/0",
+          "experiments/reports/phase5_layered_live_validation_v1.json#/rejected_model_attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "a28d712b9c294d2a8d336111b9638dc7",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 2,
+        "sha256": "e05eb5e0b9baf9cbb9872347b3946dc01be7a597372e39da356051253619b2c9",
+        "historical_trace_status": "unresolved_or_ambiguous_entity",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/events/3/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S2-001~1trace.json/data/model_attempts/8",
+          "experiments/reports/phase5_layered_live_validation_v1.json#/events_failed/0/attempts/1",
+          "experiments/reports/phase5_layered_live_validation_v1.json#/rejected_model_attempts/2"
+        ]
+      },
+      {
+        "producer_identity": "69e6dd47111f4fdc81b3c899d05a8f78",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "63a8a5cdb5d265035b964e55731a678c65c3dde2bf56a029473e88f808eca8de",
+        "historical_trace_status": "ungrounded_memory",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/0/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/0",
+          "experiments/reports/phase5_layered_live_validation_v1.json#/rejected_model_attempts/3"
+        ]
+      },
+      {
+        "producer_identity": "7ebb8b11b79e4deb80afaf15a3f22b9d",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 2,
+        "sha256": "3d05b332ac240dc1143f24f054334406c2b41e33e86438cfca768a6f924cf9cb",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/0/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/1"
+        ]
+      },
+      {
+        "producer_identity": "d9ee5c0a087f4b929952eafc58fbd56e",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "873556f0a32a1d92b34c1d31b66d1ca56b00287a13e7d4c270136ddbf214d889",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/0/attempts/2",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/2"
+        ]
+      },
+      {
+        "producer_identity": "0a7d5fb627f6419b91c8b610ee02b4f0",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "e31d55a79f4247ceee84561f1416602fb58f71f629511c27cbf9cb6da59a30ee",
+        "historical_trace_status": "ungrounded_memory",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/1/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/3",
+          "experiments/reports/phase5_layered_live_validation_v1.json#/rejected_model_attempts/4"
+        ]
+      },
+      {
+        "producer_identity": "3d19d7dea8214988b6860a7afa6ebe3a",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 2,
+        "sha256": "4e5622aefa1f369495bfdce23d540390535f465d13d00340a148ffe71d61bd93",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/1/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/4"
+        ]
+      },
+      {
+        "producer_identity": "ac097435d8cf42e0b67b7f6f9f383454",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "c801c85852d396091b89e5cef6c9e7159f30b4b3921d4fd23ab84d2c3950e0c4",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/1/attempts/2",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/5"
+        ]
+      },
+      {
+        "producer_identity": "4c9416a953104e2696e2c2a4343444a7",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "ed0aa846385947c8b0e85172c43ffa126412638cb5ef15c79cd16f884e69de87",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/2/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/6"
+        ]
+      },
+      {
+        "producer_identity": "cc9f5c5dc7dd4edda092284ca1433c93",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "5c96f75e6d15f27de36818adbc8188c8030c598e78ba796fb70c6fdfadce8e8c",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/2/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/7"
+        ]
+      },
+      {
+        "producer_identity": "ea298dbc9aed4e3a9b6dc1406dc54055",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "15424b4738900cd12ca803c78533f7c3d8e62361f262cb4588f50b4559d03af5",
+        "historical_trace_status": "ungrounded_memory",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/3/attempts/0",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/8",
+          "experiments/reports/phase5_layered_live_validation_v1.json#/rejected_model_attempts/5"
+        ]
+      },
+      {
+        "producer_identity": "b922f85220884fd6aff4dce77bb9e7c0",
+        "task": "extraction",
+        "prompt": "extraction-zh-v5-layered",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 2,
+        "sha256": "51afc22bc15062c159044b56c048839af89384bc68c24143cd1bba81e6df5edd",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/3/attempts/1",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/9"
+        ]
+      },
+      {
+        "producer_identity": "5f5b80ac2e854f61b00393e58114b8df",
+        "task": "relations",
+        "prompt": "relations-zh-v4-retention",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "c346a965ee16b6c482821a92256037cdc51bbd853502b25df12002ff0864f95b",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/events/3/attempts/2",
+          "experiments/fixtures/workbench/v1/archive.json#/artifacts/runs~1phase5-layered-live-v1~1TM-S6-001~1trace.json/data/model_attempts/10"
+        ]
+      },
+      {
+        "producer_identity": "671b5a619c3c48eb904617cdcda12063",
+        "task": "query_binding",
+        "prompt": "query-binding-v2.1",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "3000586b3cf8fb8a89b8507b705853edaa19a00c962697c8bc452992b3279d62",
+        "historical_trace_status": "binding_changed_entity",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_binding_20261030.json#/0"
+        ]
+      },
+      {
+        "producer_identity": "6947020f21284516a83209d6f2bf0716",
+        "task": "query_binding",
+        "prompt": "query-binding-v2.1",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "e2a9dfd7361ac4b5aa1e6f72a6e5d2f9cfcb48f451216ab5a53ae8aaa602d3b1",
+        "historical_trace_status": "binding_outside_vocabulary",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_binding_20261030.json#/1"
+        ]
+      },
+      {
+        "producer_identity": "f8268e257b6245d5839b767c065d5fa3",
+        "task": "query_binding",
+        "prompt": "query-binding-v2.1",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "f023ecdd37dc1582ac2717cae064910545fe623c44993490696ffe73447285da",
+        "historical_trace_status": "binding_outside_vocabulary",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_binding_20261030.json#/2"
+        ]
+      },
+      {
+        "producer_identity": "09f372d41eec478e80ffb8b4f2992d10",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v1",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "a6e54c91f5cf2d849481e8d8cb653cfe6d933e006a328e3435f47c88b97639c6",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_intent_v1_refusals.json#/runs/0"
+        ]
+      },
+      {
+        "producer_identity": "ca7391a76d90498380f80b70cf13afd0",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v1",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "dc4ba47ebe9592925ae0639cb800c3031657b20423742ae03e867150acea810c",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "string_type"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_intent_v1_refusals.json#/runs/1"
+        ]
+      },
+      {
+        "producer_identity": "ae1dcae3679f4e3f9471c0daa486df94",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v1",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "be61ac1b4566d9866877500801668a679ff041a9d313562c0cda143999d19bd6",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "string_type"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_intent_v1_refusals.json#/runs/2"
+        ]
+      },
+      {
+        "producer_identity": "2f3b3e28a54749ce8dac4bd3a56cbe98",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "0ad77bd111e6f6b4658301aa45964e3592f903a55accc7b0da90e2f7f8e21111",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/0"
+        ]
+      },
+      {
+        "producer_identity": "2f3b3e28a54749ce8dac4bd3a56cbe98",
+        "task": "query_binding",
+        "prompt": "query-binding-v1",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "ca5ec1f58af0a632772bb36d1de67b75ea7cb3b1cfde77e6ac35c795ef83c3d6",
+        "historical_trace_status": "binding_changed_intent",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/1"
+        ]
+      },
+      {
+        "producer_identity": "a6b09e847db5440ab596313557f2e97a",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "a0c683bd8825433bd0457e1e5b38997470b7621f0643762389cf7f69944e4ed0",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "string_type"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/2"
+        ]
+      },
+      {
+        "producer_identity": "a6b09e847db5440ab596313557f2e97a",
+        "task": "query_answer",
+        "prompt": "answer-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "d94cb20159aa9d5dc7bbad2b2c2ad4937c49b919eae9ca97d4df7ffe4185c4ed",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/3"
+        ]
+      },
+      {
+        "producer_identity": "a0742fc44d5c4b07961352de794fef93",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "9eb6396416b88d94a111a2f47501ca7b94e5006e929dd0a1980c8b56f0163ebf",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/4"
+        ]
+      },
+      {
+        "producer_identity": "a0742fc44d5c4b07961352de794fef93",
+        "task": "query_answer",
+        "prompt": "answer-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "88cf70ca973b22cf890dd8675e12d90081c21e160e45736b45659fa8e0c5ddd3",
+        "historical_trace_status": "answer_requires_citations",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/5"
+        ]
+      },
+      {
+        "producer_identity": "b3dc80f1c63643a6979e7c49e37dd8ea",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "a0c683bd8825433bd0457e1e5b38997470b7621f0643762389cf7f69944e4ed0",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "string_type"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/6"
+        ]
+      },
+      {
+        "producer_identity": "b3dc80f1c63643a6979e7c49e37dd8ea",
+        "task": "query_answer",
+        "prompt": "answer-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "484298fcbe1f66a8446c210935be6e45589d8acdae79897872cc20a0bb21f54a",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/7"
+        ]
+      },
+      {
+        "producer_identity": "40162dca72ef4c41992c688c30554aac",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "ebc52c1bc824c60ed1d8e13a30e13ec60fac6f4c82e530b2a81675084b970a9b",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "string_type"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/8"
+        ]
+      },
+      {
+        "producer_identity": "0c2159bf2c5543e9b1cc7130a5bee3c7",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "4af441a128ebf3f7e1037f6997d9df501fc1d8b788a24c086090c5026badeccd",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/9"
+        ]
+      },
+      {
+        "producer_identity": "0c2159bf2c5543e9b1cc7130a5bee3c7",
+        "task": "query_binding",
+        "prompt": "query-binding-v1",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "09c0e51b1db4ecbacd756308890dbb37256165c8b6c524174964a8d83180e72d",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/10"
+        ]
+      },
+      {
+        "producer_identity": "0c2159bf2c5543e9b1cc7130a5bee3c7",
+        "task": "query_answer",
+        "prompt": "answer-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "42ec0ff49f156b669c1a8bf3acfc08ba9f8cea4c361fdec8b80c6ab8bcd609d9",
+        "historical_trace_status": "answer_requires_citations",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/11"
+        ]
+      },
+      {
+        "producer_identity": "71948a78cbcb46f7829d9e5ed0d947e6",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v2",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "1bd226797f0fb6276de07167b8721cb683d7e7b7beb944c7c72ff0e6c86191e7",
+        "historical_trace_status": "valid",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/12"
+        ]
+      },
+      {
+        "producer_identity": "71948a78cbcb46f7829d9e5ed0d947e6",
+        "task": "query_binding",
+        "prompt": "query-binding-v1",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "f8992955b37a80f0aa7a81e14792e0976d34d755c85883d302529b2e21264797",
+        "historical_trace_status": "binding_outside_vocabulary",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_live_v2_responses.json#/responses/13"
+        ]
+      },
+      {
+        "producer_identity": "d838d234207f434d92ae1505e9b90e88",
+        "task": "query_interpretation",
+        "prompt": "query-plan-v3",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "22cdb8539aad4869b4e7b64c075dbee840febb515b3a169b1f04cfb744ac6112",
+        "historical_trace_status": "schema_validation_failed",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_plan_v3_failures.json#/runs/0"
+        ]
+      },
+      {
+        "producer_identity": "93aeac6226244fe7998a88059abd9b45",
+        "task": "query_interpretation",
+        "prompt": "query-plan-v3",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "22cdb8539aad4869b4e7b64c075dbee840febb515b3a169b1f04cfb744ac6112",
+        "historical_trace_status": "schema_validation_failed",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden",
+            "missing"
+          ]
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "extra_forbidden"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_plan_v3_failures.json#/runs/1"
+        ]
+      },
+      {
+        "producer_identity": "e6a88b57f2624f908c67465cc833555d",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v3.3",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "67cbd6cbd3d443dd2fc4d5ce1675919b401159cce0effd8c4ecdc5005215f20d",
+        "historical_trace_status": "query_constraint_not_in_question",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "dict_type",
+            "extra_forbidden",
+            "string_type"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_time_whitespace_20261030.json#/0"
+        ]
+      },
+      {
+        "producer_identity": "59a7c0340c164bec874aa70561a227cc",
+        "task": "query_interpretation",
+        "prompt": "question-intent-v3.3",
+        "model": "Qwen/Qwen3.5-35B-A3B",
+        "attempt": 1,
+        "sha256": "d92b4c9d2d5c2b93e30640062a314c22d7879f0c2c46b29945e8b960c8ff13cf",
+        "historical_trace_status": "query_constraint_not_in_question",
+        "content_kind": "original_assistant_text",
+        "historical_package_schema": {
+          "outcome": "ACCEPTED"
+        },
+        "next_schema": {
+          "outcome": "REJECTED",
+          "issues": [
+            "dict_type",
+            "extra_forbidden",
+            "string_type"
+          ]
+        },
+        "applicability": "INCOMPATIBLE_PROTOCOL",
+        "locations": [
+          "tests/fixtures/query_time_whitespace_20261030.json#/1"
+        ]
+      }
+    ],
+    "embedded_occurrences": 114,
+    "attempt_identities": 69,
+    "distinct_body_hashes": 63,
+    "historical_schema": {
+      "ACCEPTED": 52,
+      "REJECTED": 17
+    },
+    "next_schema": {
+      "REJECTED": 69
+    },
+    "source_grounded_assertion_replay": {
+      "attempt_status_before": {
+        "valid": 8,
+        "rejected": 8
+      },
+      "attempt_status_after": {
+        "valid": 13,
+        "partial": 3
+      },
+      "event_status_before": {
+        "valid": 8,
+        "rejected": 4
+      },
+      "event_status_after": {
+        "valid": 11,
+        "partial": 1
+      },
+      "assertion_count": 14,
+      "input_protocol": "unchanged_saved_v2_replies",
+      "runtime_protocol": "assertion-v3"
+    }
+  },
+  "next_application_excerpt": {
+    "source": "tests/test_next_archived_evidence.py#ARCHIVED_ANSWER",
+    "archive_origin": "project-alias-a1-live-20261125/live/operations.json",
+    "content_kind": "normalized_application_excerpt",
+    "evidence": "next-evidence-v5",
+    "replayed": "A.compose_answer with recorded draft and stored evidence",
+    "matches_stored": {
+      "text": true,
+      "status": true,
+      "answer_mode": true,
+      "memory_citations": true,
+      "version_citations": true,
+      "source_citations": true
+    },
+    "original_provider_envelope_available_in_excerpt": false
+  },
+  "next_batches": [
+    {
+      "path": "semantic-live-v1-20261124",
+      "purpose": "S v1 five tasks",
+      "source_report": "SEMANTIC_TASKS_V1.md",
+      "reported_attempts": 30,
+      "reported_model": "Qwen/Qwen3.5-35B-A3B",
+      "reported_body_count": 30,
+      "reported_timeouts": 0,
+      "calls": [],
+      "available_attempts": 0,
+      "inventory_issues": [
+        "sequence_set_not_exactly_once_1_to_N",
+        "native_transport_ledger_count_mismatch",
+        "reported_body_count_mismatch"
+      ],
+      "case_artifacts": [],
+      "case_conflicts": [],
+      "unindexed_requests": [],
+      "inventory": "MISSING_ORIGINALS"
+    },
+    {
+      "path": "semantic-live-v2-20261124",
+      "purpose": "S v2 ten selected cases",
+      "source_report": "SEMANTIC_TASKS_V1.md",
+      "reported_attempts": 10,
+      "reported_model": "Qwen/Qwen3.5-35B-A3B",
+      "reported_body_count": 10,
+      "reported_timeouts": 0,
+      "calls": [],
+      "available_attempts": 0,
+      "inventory_issues": [
+        "sequence_set_not_exactly_once_1_to_N",
+        "native_transport_ledger_count_mismatch",
+        "reported_body_count_mismatch"
+      ],
+      "case_artifacts": [],
+      "case_conflicts": [],
+      "unindexed_requests": [],
+      "inventory": "MISSING_ORIGINALS"
+    },
+    {
+      "path": "next-boundaries-live-20261105T153508Z",
+      "purpose": "boundary rerun, includes M3 inputs",
+      "source_report": "NEXT_BOUNDARY_LIVE_20261105.md",
+      "reported_attempts": 18,
+      "reported_model": "Qwen/Qwen3.5-35B-A3B",
+      "reported_body_count": 16,
+      "reported_timeouts": 2,
+      "calls": [],
+      "available_attempts": 0,
+      "inventory_issues": [
+        "sequence_set_not_exactly_once_1_to_N",
+        "native_transport_ledger_count_mismatch",
+        "reported_task_counts_mismatch",
+        "reported_body_count_mismatch",
+        "reported_timeout_count_mismatch"
+      ],
+      "case_artifacts": [],
+      "case_conflicts": [],
+      "unindexed_requests": [],
+      "inventory": "MISSING_ORIGINALS"
+    },
+    {
+      "path": "m-memory-diagnostic-20261125/live",
+      "purpose": "M1 two HTTP 503 replies",
+      "source_report": "MEMORY_IDENTITY_V1.md",
+      "reported_attempts": 2,
+      "reported_model": "Qwen/Qwen3.5-35B-A3B",
+      "reported_body_count": 2,
+      "reported_timeouts": 0,
+      "calls": [],
+      "available_attempts": 0,
+      "inventory_issues": [
+        "sequence_set_not_exactly_once_1_to_N",
+        "native_transport_ledger_count_mismatch",
+        "reported_task_counts_mismatch",
+        "reported_body_count_mismatch"
+      ],
+      "case_artifacts": [],
+      "case_conflicts": [],
+      "unindexed_requests": [],
+      "inventory": "MISSING_ORIGINALS"
+    },
+    {
+      "path": "project-scope-paired-live-20261125/live-v1",
+      "purpose": "M2 paired original name",
+      "source_report": "PROJECT_SCOPE_RECALL_V1.md",
+      "reported_attempts": 6,
+      "reported_model": "Qwen/Qwen3.5-35B-A3B",
+      "reported_body_count": 5,
+      "reported_timeouts": 1,
+      "calls": [],
+      "available_attempts": 0,
+      "inventory_issues": [
+        "sequence_set_not_exactly_once_1_to_N",
+        "native_transport_ledger_count_mismatch",
+        "reported_task_counts_mismatch",
+        "reported_body_count_mismatch",
+        "reported_timeout_count_mismatch"
+      ],
+      "case_artifacts": [],
+      "case_conflicts": [],
+      "unindexed_requests": [],
+      "inventory": "MISSING_ORIGINALS"
+    },
+    {
+      "path": "project-alias-a1-live-20261125/live",
+      "purpose": "M2 v3 alias",
+      "source_report": "PROJECT_SCOPE_RECALL_V1.md",
+      "reported_attempts": 3,
+      "reported_model": "Qwen/Qwen3.5-35B-A3B",
+      "reported_body_count": 3,
+      "reported_timeouts": 0,
+      "calls": [],
+      "available_attempts": 0,
+      "inventory_issues": [
+        "sequence_set_not_exactly_once_1_to_N",
+        "native_transport_ledger_count_mismatch",
+        "reported_task_counts_mismatch",
+        "reported_body_count_mismatch"
+      ],
+      "case_artifacts": [],
+      "case_conflicts": [],
+      "unindexed_requests": [],
+      "inventory": "MISSING_ORIGINALS"
+    },
+    {
+      "path": "next-batch5-20261105T115351Z",
+      "purpose": "batch5 original",
+      "source_report": "NEXT_BATCH5_ACCEPTANCE.md",
+      "reported_attempts": 2,
+      "reported_model": "Qwen/Qwen3.5-35B-A3B",
+      "reported_body_count": 0,
+      "reported_timeouts": 2,
+      "calls": [],
+      "available_attempts": 0,
+      "inventory_issues": [
+        "sequence_set_not_exactly_once_1_to_N",
+        "native_transport_ledger_count_mismatch",
+        "reported_task_counts_mismatch",
+        "reported_timeout_count_mismatch"
+      ],
+      "case_artifacts": [],
+      "case_conflicts": [],
+      "unindexed_requests": [],
+      "inventory": "MISSING_ORIGINALS"
+    },
+    {
+      "path": "next-batch5-20261105T115351Z/no-thinking",
+      "purpose": "batch5 four pre-bind tasks",
+      "source_report": "NEXT_BATCH5_ACCEPTANCE.md",
+      "reported_attempts": 26,
+      "reported_model": "Qwen/Qwen3.5-35B-A3B",
+      "reported_body_count": 23,
+      "reported_timeouts": 3,
+      "calls": [],
+      "available_attempts": 0,
+      "inventory_issues": [
+        "sequence_set_not_exactly_once_1_to_N",
+        "native_transport_ledger_count_mismatch",
+        "reported_task_counts_mismatch",
+        "reported_body_count_mismatch",
+        "reported_timeout_count_mismatch"
+      ],
+      "case_artifacts": [],
+      "case_conflicts": [],
+      "unindexed_requests": [],
+      "inventory": "MISSING_ORIGINALS"
+    },
+    {
+      "path": "next-batch5-20261105T115351Z/minimal-probe",
+      "purpose": "generation probe",
+      "source_report": "NEXT_BATCH5_ACCEPTANCE.md",
+      "reported_attempts": 1,
+      "reported_model": "Qwen/Qwen3.5-35B-A3B",
+      "reported_body_count": 1,
+      "reported_timeouts": 0,
+      "calls": [],
+      "available_attempts": 0,
+      "inventory_issues": [
+        "sequence_set_not_exactly_once_1_to_N",
+        "reported_body_count_mismatch"
+      ],
+      "case_artifacts": [],
+      "case_conflicts": [],
+      "probe_artifacts": [],
+      "native_probe_layout": "UNCONFIRMED",
+      "unindexed_requests": [],
+      "inventory": "MISSING_ORIGINALS"
+    }
+  ],
+  "documented_inputs": {
+    "S": {
+      "file": "data/acceptance/semantic-v1/cases.json",
+      "v1_count": 30,
+      "v2_ids": [
+        "SX01",
+        "SX02",
+        "SX03",
+        "SX06",
+        "SX07",
+        "SX08",
+        "SC02",
+        "SC05",
+        "SI02",
+        "SA03"
+      ],
+      "reported_conversion_failures": [
+        "v1 SX02 quote not in source",
+        "v2 SX07 context=null"
+      ]
+    },
+    "M1": {
+      "offline_fixed_scenarios": "tests/test_next_memory_scenarios.py",
+      "live_planned": {
+        "writes": 6,
+        "queries": 2
+      },
+      "live_attempted": {
+        "writes": 2,
+        "queries": 0
+      },
+      "not_run": {
+        "writes": 4,
+        "queries": 2
+      }
+    },
+    "original_queries": {
+      "file": "data/acceptance/next-live-batch5-v1.json",
+      "count": 8,
+      "boundary_attempted": 1,
+      "boundary_not_run": 7
+    },
+    "NX": {
+      "source": "data/acceptance/next-v0.1-draft",
+      "messages": 64,
+      "queries": 48,
+      "live_result": "NOT_RUN"
+    }
+  },
+  "derived_replay_archives": [
+    "semantic-optimization-20261124/live-replay-audit.json",
+    "memory-optimization-20261125/archived-compare-replay.json",
+    "memory-optimization-20261125/archived-compare-final.json",
+    "m3-source-revisions-20261125/final-v1.1.0-archived-replay.json"
+  ],
+  "scheduled_or_summary_only": [
+    "runs/phase3-live-report.json",
+    "runs/phase3-live-report-tuned.json",
+    "runs/phase3-live-verified.json",
+    "TemporalMemory-Review-v1.html",
+    "TemporalMemory-Review-v1.zip",
+    "data/TemporalMemory-Eval-v0.1.0.zip"
+  ],
+  "subsets": {
+    "M3_from_boundary": {
+      "extract": [
+        1,
+        4,
+        6,
+        8,
+        9
+      ],
+      "compare": [
+        2,
+        3,
+        5,
+        7,
+        10,
+        11
+      ],
+      "operations": [
+        "P-E1",
+        "P-E2",
+        "P-E3",
+        "J-E1",
+        "J-E2"
+      ]
+    },
+    "M1_from_S": {
+      "compare_responses": 7,
+      "fixed_inputs": 5
+    }
+  },
+  "separate_probes": [
+    {
+      "path": "next-diagnostic-20261105T092058Z/live_preflight.json",
+      "file_present": false,
+      "reported": {
+        "Qwen": "read_timeout",
+        "BGE-M3": "1024 dimensions, 16 tokens"
+      },
+      "stage": "connectivity_probe",
+      "semantic_case": false
+    }
+  ],
+  "not_run": [
+    "NX01-NX08 full live acceptance",
+    "nonempty live two-hop plus time/condition controls"
+  ],
+  "gate": "MISSING_ORIGINALS"
+}

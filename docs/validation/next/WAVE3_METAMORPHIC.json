@@ -1,0 +1,2146 @@
+{
+  "protocol": "next-metamorphic-report-v1",
+  "prompt_version": "next-semantic-prompts-v4",
+  "reference_review": "pending",
+  "live": "NOT_RUN",
+  "remote_calls": 0,
+  "counts": {
+    "PASS": 25
+  },
+  "relations": [
+    {
+      "case": "rename",
+      "outcome": "PASS",
+      "evidence": [
+        [
+          {
+            "write": "林参与云杉。",
+            "source": "s1",
+            "known_at": "2026-05-02T08:00:00+00:00",
+            "message_at": "2026-05-02T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "write": "云杉使用火山仪。",
+            "source": "s2",
+            "known_at": "2026-05-04T08:00:00+00:00",
+            "message_at": "2026-05-04T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "question": "林与火山仪有什么关联？",
+            "known_as_of": null,
+            "text": "记录的内容包括：火山仪、云杉。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "林",
+                "relation": "参与",
+                "object": "云杉"
+              },
+              {
+                "subject": "云杉",
+                "relation": "使用",
+                "object": "火山仪"
+              }
+            ],
+            "versions": [
+              "version_39b3ae45ec74e123184e5d0e",
+              "version_d8fb2698058b894d0b5023d0"
+            ],
+            "sources": [
+              "s1",
+              "s2"
+            ],
+            "provenance": [
+              "s1",
+              "s2"
+            ],
+            "coverage": {
+              "matched_count": 2,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 2,
+              "returned_count": 2,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": [
+              {
+                "node_ids": [
+                  "entity_0cff3c9b1cdea525",
+                  "entity_aed18c320169e4e0",
+                  "entity_ef5a385fd0636351"
+                ],
+                "edge_ids": [
+                  "edge_d8aa04adf97bf00c",
+                  "edge_5125f5f56bd5ce5e"
+                ],
+                "memory_ids": [
+                  "memory_9407e6d9391545ba322eb748",
+                  "memory_54e3b5c17961816a440792db"
+                ],
+                "version_ids": [
+                  "version_d8fb2698058b894d0b5023d0",
+                  "version_39b3ae45ec74e123184e5d0e"
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "write": "霁言参与雪鹭。",
+            "source": "s1",
+            "known_at": "2026-05-02T08:00:00+00:00",
+            "message_at": "2026-05-02T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "write": "雪鹭使用流量计。",
+            "source": "s2",
+            "known_at": "2026-05-04T08:00:00+00:00",
+            "message_at": "2026-05-04T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "question": "霁言与流量计有什么关联？",
+            "known_as_of": null,
+            "text": "记录的内容包括：流量计、雪鹭。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "雪鹭",
+                "relation": "使用",
+                "object": "流量计"
+              },
+              {
+                "subject": "霁言",
+                "relation": "参与",
+                "object": "雪鹭"
+              }
+            ],
+            "versions": [
+              "version_39b3ae45ec74e123184e5d0e",
+              "version_d8fb2698058b894d0b5023d0"
+            ],
+            "sources": [
+              "s1",
+              "s2"
+            ],
+            "provenance": [
+              "s1",
+              "s2"
+            ],
+            "coverage": {
+              "matched_count": 2,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 2,
+              "returned_count": 2,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": [
+              {
+                "node_ids": [
+                  "entity_1a6b45e1071164ca",
+                  "entity_1bd45b34914568ab",
+                  "entity_57ebb539f02d90c9"
+                ],
+                "edge_ids": [
+                  "edge_d8aa04adf97bf00c",
+                  "edge_5125f5f56bd5ce5e"
+                ],
+                "memory_ids": [
+                  "memory_9407e6d9391545ba322eb748",
+                  "memory_54e3b5c17961816a440792db"
+                ],
+                "version_ids": [
+                  "version_d8fb2698058b894d0b5023d0",
+                  "version_39b3ae45ec74e123184e5d0e"
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "case": "three-paraphrases",
+      "outcome": "PASS",
+      "evidence": [
+        {
+          "write": "我喜欢青梅、松子。",
+          "source": "s1",
+          "known_at": "2026-05-01T08:00:00+00:00",
+          "message_at": "2026-05-01T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add",
+            "add"
+          ]
+        },
+        {
+          "question": "我喜欢哪些东西？",
+          "known_as_of": null,
+          "text": "记录的内容包括：松子、青梅。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "松子",
+              "modality": "preference"
+            },
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "青梅",
+              "modality": "preference"
+            }
+          ],
+          "versions": [
+            "version_aef04a8cf54094ffc7b8b999",
+            "version_d8fb2698058b894d0b5023d0"
+          ],
+          "sources": [
+            "s1"
+          ],
+          "provenance": [
+            "s1"
+          ],
+          "coverage": {
+            "matched_count": 2,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 2,
+            "returned_count": 2,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        },
+        {
+          "question": "我的爱好都是什么？",
+          "known_as_of": null,
+          "text": "记录的内容包括：松子、青梅。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "松子",
+              "modality": "preference"
+            },
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "青梅",
+              "modality": "preference"
+            }
+          ],
+          "versions": [
+            "version_aef04a8cf54094ffc7b8b999",
+            "version_d8fb2698058b894d0b5023d0"
+          ],
+          "sources": [
+            "s1"
+          ],
+          "provenance": [
+            "s1"
+          ],
+          "coverage": {
+            "matched_count": 2,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 2,
+            "returned_count": 2,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        },
+        {
+          "question": "我有哪些偏好？",
+          "known_as_of": null,
+          "text": "记录的内容包括：松子、青梅。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "松子",
+              "modality": "preference"
+            },
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "青梅",
+              "modality": "preference"
+            }
+          ],
+          "versions": [
+            "version_aef04a8cf54094ffc7b8b999",
+            "version_d8fb2698058b894d0b5023d0"
+          ],
+          "sources": [
+            "s1"
+          ],
+          "provenance": [
+            "s1"
+          ],
+          "coverage": {
+            "matched_count": 2,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 2,
+            "returned_count": 2,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        }
+      ]
+    },
+    {
+      "case": "future-isolation",
+      "outcome": "PASS",
+      "evidence": [
+        {
+          "write": "我喜欢青梅。",
+          "source": "first",
+          "known_at": "2026-05-02T08:00:00+00:00",
+          "message_at": "2026-05-02T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "question": "我喜欢哪些？",
+          "known_as_of": "2026-05-03T08:00:00+00:00",
+          "text": "记录的内容包括：青梅。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "青梅",
+              "modality": "preference"
+            }
+          ],
+          "versions": [
+            "version_1fda085fb7ea9a36f7773183"
+          ],
+          "sources": [
+            "first"
+          ],
+          "provenance": [
+            "first"
+          ],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 1,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        },
+        {
+          "write": "我喜欢柚子。",
+          "source": "future",
+          "known_at": "2026-05-04T08:00:00+00:00",
+          "message_at": "2026-05-04T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "question": "我喜欢哪些？",
+          "known_as_of": "2026-05-03T08:00:00+00:00",
+          "text": "记录的内容包括：青梅。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "青梅",
+              "modality": "preference"
+            }
+          ],
+          "versions": [
+            "version_1fda085fb7ea9a36f7773183"
+          ],
+          "sources": [
+            "first"
+          ],
+          "provenance": [
+            "first"
+          ],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 1,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        },
+        {
+          "question": "我喜欢哪些？",
+          "known_as_of": "2026-05-04T08:00:00+00:00",
+          "text": "记录的内容包括：青梅、柚子。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "柚子",
+              "modality": "preference"
+            },
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "青梅",
+              "modality": "preference"
+            }
+          ],
+          "versions": [
+            "version_1fda085fb7ea9a36f7773183",
+            "version_347b4936e4564d0d686b2f2d"
+          ],
+          "sources": [
+            "first",
+            "future"
+          ],
+          "provenance": [
+            "first",
+            "future"
+          ],
+          "coverage": {
+            "matched_count": 2,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 2,
+            "returned_count": 2,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        }
+      ]
+    },
+    {
+      "case": "independent-order",
+      "outcome": "PASS",
+      "evidence": [
+        [
+          {
+            "write": "我喜欢青梅。",
+            "source": "one",
+            "known_at": "2026-05-03T08:00:00+00:00",
+            "message_at": "2026-05-03T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "write": "我使用相机。",
+            "source": "two",
+            "known_at": "2026-05-02T08:00:00+00:00",
+            "message_at": "2026-05-02T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "question": "我喜欢什么？",
+            "known_as_of": null,
+            "text": "记录的内容包括：青梅。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "我",
+                "relation": "喜欢",
+                "object": "青梅",
+                "modality": "preference"
+              }
+            ],
+            "versions": [
+              "version_89c0af61e5fc9d0c9faf90c4"
+            ],
+            "sources": [
+              "one"
+            ],
+            "provenance": [
+              "one"
+            ],
+            "coverage": {
+              "matched_count": 1,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 2,
+              "returned_count": 1,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": []
+          },
+          {
+            "question": "我用什么工具？",
+            "known_as_of": null,
+            "text": "记录的内容包括：相机。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "我",
+                "relation": "使用",
+                "object": "相机"
+              }
+            ],
+            "versions": [
+              "version_20b9e1208d94b61fde72fecc"
+            ],
+            "sources": [
+              "two"
+            ],
+            "provenance": [
+              "two"
+            ],
+            "coverage": {
+              "matched_count": 1,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 2,
+              "returned_count": 1,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": []
+          }
+        ],
+        [
+          {
+            "write": "我使用相机。",
+            "source": "two",
+            "known_at": "2026-05-02T08:00:00+00:00",
+            "message_at": "2026-05-02T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "write": "我喜欢青梅。",
+            "source": "one",
+            "known_at": "2026-05-03T08:00:00+00:00",
+            "message_at": "2026-05-03T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "question": "我喜欢什么？",
+            "known_as_of": null,
+            "text": "记录的内容包括：青梅。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "我",
+                "relation": "喜欢",
+                "object": "青梅",
+                "modality": "preference"
+              }
+            ],
+            "versions": [
+              "version_89c0af61e5fc9d0c9faf90c4"
+            ],
+            "sources": [
+              "one"
+            ],
+            "provenance": [
+              "one"
+            ],
+            "coverage": {
+              "matched_count": 1,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 2,
+              "returned_count": 1,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": []
+          },
+          {
+            "question": "我用什么工具？",
+            "known_as_of": null,
+            "text": "记录的内容包括：相机。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "我",
+                "relation": "使用",
+                "object": "相机"
+              }
+            ],
+            "versions": [
+              "version_20b9e1208d94b61fde72fecc"
+            ],
+            "sources": [
+              "two"
+            ],
+            "provenance": [
+              "two"
+            ],
+            "coverage": {
+              "matched_count": 1,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 2,
+              "returned_count": 1,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": []
+          }
+        ]
+      ]
+    },
+    {
+      "case": "utc-offset",
+      "outcome": "PASS",
+      "evidence": [
+        [
+          {
+            "write": "我喜欢青梅。",
+            "source": "0",
+            "known_at": "2026-05-01T08:00:00+00:00",
+            "message_at": "2026-05-01T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "write": "我喜欢松子。",
+            "source": "1",
+            "known_at": "2026-05-02T08:00:00+00:00",
+            "message_at": "2026-05-02T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "question": "我喜欢什么？",
+            "known_as_of": "2026-05-01T08:00:00+00:00",
+            "text": "记录的内容包括：青梅。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "我",
+                "relation": "喜欢",
+                "object": "青梅",
+                "modality": "preference"
+              }
+            ],
+            "versions": [
+              "version_72646624a478ba8afc3b07f6"
+            ],
+            "sources": [
+              "0"
+            ],
+            "provenance": [
+              "0"
+            ],
+            "coverage": {
+              "matched_count": 1,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 1,
+              "returned_count": 1,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": []
+          }
+        ],
+        [
+          {
+            "write": "我喜欢青梅。",
+            "source": "0",
+            "known_at": "2026-05-01T16:00:00+08:00",
+            "message_at": "2026-05-01T16:00:00+08:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "write": "我喜欢松子。",
+            "source": "1",
+            "known_at": "2026-05-02T16:00:00+08:00",
+            "message_at": "2026-05-02T16:00:00+08:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "question": "我喜欢什么？",
+            "known_as_of": "2026-05-01T16:00:00+08:00",
+            "text": "记录的内容包括：青梅。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "我",
+                "relation": "喜欢",
+                "object": "青梅",
+                "modality": "preference"
+              }
+            ],
+            "versions": [
+              "version_72646624a478ba8afc3b07f6"
+            ],
+            "sources": [
+              "0"
+            ],
+            "provenance": [
+              "0"
+            ],
+            "coverage": {
+              "matched_count": 1,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 1,
+              "returned_count": 1,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": []
+          }
+        ]
+      ]
+    },
+    {
+      "case": "graph-disabled",
+      "outcome": "PASS",
+      "evidence": [
+        [
+          {
+            "write": "林参与云杉。",
+            "source": "s1",
+            "known_at": "2026-05-02T08:00:00+00:00",
+            "message_at": "2026-05-02T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "write": "云杉使用火山仪。",
+            "source": "s2",
+            "known_at": "2026-05-04T08:00:00+00:00",
+            "message_at": "2026-05-04T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "question": "林与火山仪有什么关联？",
+            "known_as_of": null,
+            "text": "记录的内容包括：火山仪、云杉。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "林",
+                "relation": "参与",
+                "object": "云杉"
+              },
+              {
+                "subject": "云杉",
+                "relation": "使用",
+                "object": "火山仪"
+              }
+            ],
+            "versions": [
+              "version_39b3ae45ec74e123184e5d0e",
+              "version_d8fb2698058b894d0b5023d0"
+            ],
+            "sources": [
+              "s1",
+              "s2"
+            ],
+            "provenance": [
+              "s1",
+              "s2"
+            ],
+            "coverage": {
+              "matched_count": 2,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 2,
+              "returned_count": 2,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": [
+              {
+                "node_ids": [
+                  "entity_0cff3c9b1cdea525",
+                  "entity_aed18c320169e4e0",
+                  "entity_ef5a385fd0636351"
+                ],
+                "edge_ids": [
+                  "edge_d8aa04adf97bf00c",
+                  "edge_5125f5f56bd5ce5e"
+                ],
+                "memory_ids": [
+                  "memory_9407e6d9391545ba322eb748",
+                  "memory_54e3b5c17961816a440792db"
+                ],
+                "version_ids": [
+                  "version_d8fb2698058b894d0b5023d0",
+                  "version_39b3ae45ec74e123184e5d0e"
+                ]
+              }
+            ]
+          },
+          {
+            "question": "云杉使用什么？",
+            "known_as_of": null,
+            "text": "记录的内容包括：火山仪。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "云杉",
+                "relation": "使用",
+                "object": "火山仪"
+              }
+            ],
+            "versions": [
+              "version_39b3ae45ec74e123184e5d0e"
+            ],
+            "sources": [
+              "s2"
+            ],
+            "provenance": [
+              "s2"
+            ],
+            "coverage": {
+              "matched_count": 1,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 2,
+              "returned_count": 1,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": []
+          }
+        ],
+        [
+          {
+            "write": "林参与云杉。",
+            "source": "s1",
+            "known_at": "2026-05-02T08:00:00+00:00",
+            "message_at": "2026-05-02T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "write": "云杉使用火山仪。",
+            "source": "s2",
+            "known_at": "2026-05-04T08:00:00+00:00",
+            "message_at": "2026-05-04T08:00:00+00:00",
+            "status": "completed",
+            "changes": [
+              "add"
+            ]
+          },
+          {
+            "question": "林与火山仪有什么关联？",
+            "known_as_of": null,
+            "text": "现有证据不足以确定答案。信息缺口：graph_disabled",
+            "status": "unknown",
+            "records": [],
+            "versions": [],
+            "sources": [],
+            "provenance": [],
+            "coverage": {
+              "matched_count": 0,
+              "unresolved_type_count": 0,
+              "enumeration_complete": false,
+              "visible_count": 2,
+              "returned_count": 0,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [
+              "graph_disabled"
+            ],
+            "paths": []
+          },
+          {
+            "question": "云杉使用什么？",
+            "known_as_of": null,
+            "text": "记录的内容包括：火山仪。",
+            "status": "supported",
+            "records": [
+              {
+                "subject": "云杉",
+                "relation": "使用",
+                "object": "火山仪"
+              }
+            ],
+            "versions": [
+              "version_39b3ae45ec74e123184e5d0e"
+            ],
+            "sources": [
+              "s2"
+            ],
+            "provenance": [
+              "s2"
+            ],
+            "coverage": {
+              "matched_count": 1,
+              "unresolved_type_count": 0,
+              "enumeration_complete": true,
+              "visible_count": 2,
+              "returned_count": 1,
+              "truncated": false,
+              "reason": "semantic_version_binding"
+            },
+            "gaps": [],
+            "paths": []
+          }
+        ]
+      ]
+    },
+    {
+      "case": "late-correction",
+      "outcome": "PASS",
+      "evidence": [
+        {
+          "write": "我居住绍兴。",
+          "source": "initial",
+          "known_at": "2026-05-03T08:00:00+00:00",
+          "message_at": "2026-05-03T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "write": "我喜欢青梅。",
+          "source": "later",
+          "known_at": "2026-05-10T08:00:00+00:00",
+          "message_at": "2026-05-10T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "question": "我住哪里？",
+          "known_as_of": "2026-05-05T08:00:00+00:00",
+          "text": "记录为：绍兴。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "居住",
+              "object": "绍兴"
+            }
+          ],
+          "versions": [
+            "version_bfbf5513de7ffb80437db9d8"
+          ],
+          "sources": [
+            "initial"
+          ],
+          "provenance": [
+            "initial"
+          ],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 1,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        },
+        {
+          "write": "更正我此前的住所，实际是宁波。",
+          "source": "correct",
+          "known_at": "2026-05-06T08:00:00+00:00",
+          "message_at": "2026-05-02T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "correction"
+          ]
+        },
+        {
+          "question": "我住哪里？",
+          "known_as_of": "2026-05-05T08:00:00+00:00",
+          "text": "记录为：绍兴。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "居住",
+              "object": "绍兴"
+            }
+          ],
+          "versions": [
+            "version_bfbf5513de7ffb80437db9d8"
+          ],
+          "sources": [
+            "initial"
+          ],
+          "provenance": [
+            "initial"
+          ],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 1,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        },
+        {
+          "question": "我住哪里？",
+          "known_as_of": "2026-05-07T08:00:00+00:00",
+          "text": "记录为：宁波。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "居住",
+              "object": "宁波"
+            }
+          ],
+          "versions": [
+            "version_7e0427accd4309991c8c373e"
+          ],
+          "sources": [
+            "correct"
+          ],
+          "provenance": [
+            "correct",
+            "initial"
+          ],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 1,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        }
+      ]
+    },
+    {
+      "case": "duplicate-condition",
+      "outcome": "PASS",
+      "evidence": [
+        {
+          "write": "我有空时计划去海边。",
+          "source": "0",
+          "known_at": "2026-05-01T08:00:00+00:00",
+          "message_at": "2026-05-01T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "write": "我空闲时计划去海边。",
+          "source": "1",
+          "known_at": "2026-05-02T08:00:00+00:00",
+          "message_at": "2026-05-02T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "merge"
+          ]
+        },
+        {
+          "write": "我空闲时计划去海边。",
+          "source": "1",
+          "known_at": "2026-05-02T08:00:00+00:00",
+          "message_at": "2026-05-02T08:00:00+00:00",
+          "status": "completed",
+          "changes": []
+        },
+        {
+          "question": "我空闲时计划去哪里？",
+          "known_as_of": null,
+          "text": "计划（有空时）：我目的地海边。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "目的地",
+              "object": "海边",
+              "condition": {
+                "state": "conditional",
+                "basis": "有空时",
+                "proposition": {
+                  "subject": "我",
+                  "predicate": "空闲",
+                  "polarity": "affirmed"
+                }
+              },
+              "modality": "plan"
+            }
+          ],
+          "versions": [
+            "version_faf644677bff0726d6b85a83"
+          ],
+          "sources": [
+            "0",
+            "1"
+          ],
+          "provenance": [
+            "0",
+            "1"
+          ],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 1,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        },
+        {
+          "question": "我已经到了海边吗？",
+          "known_as_of": null,
+          "text": "现有证据不足以确定答案。信息缺口：no_matching_memory",
+          "status": "unknown",
+          "records": [],
+          "versions": [],
+          "sources": [],
+          "provenance": [],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 1,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [
+            "no_matching_memory"
+          ],
+          "paths": []
+        }
+      ]
+    },
+    {
+      "case": "same-name-project",
+      "outcome": "PASS",
+      "evidence": [
+        {
+          "write": "林在远舟负责标注。",
+          "source": "远舟",
+          "known_at": "2026-05-01T08:00:00+00:00",
+          "message_at": "2026-05-01T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "write": "林在微光负责审计。",
+          "source": "微光",
+          "known_at": "2026-05-01T08:00:00+00:00",
+          "message_at": "2026-05-01T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "question": "林在远舟负责什么？",
+          "known_as_of": null,
+          "text": "记录的内容包括：标注。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "林",
+              "relation": "负责",
+              "object": "标注",
+              "context": [
+                [
+                  "project",
+                  "远舟"
+                ]
+              ]
+            }
+          ],
+          "versions": [
+            "version_9e0abb8b2b5f8453d92a3bc9"
+          ],
+          "sources": [
+            "远舟"
+          ],
+          "provenance": [
+            "远舟"
+          ],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 2,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        },
+        {
+          "question": "林在微光负责什么？",
+          "known_as_of": null,
+          "text": "记录的内容包括：审计。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "林",
+              "relation": "负责",
+              "object": "审计",
+              "context": [
+                [
+                  "project",
+                  "微光"
+                ]
+              ]
+            }
+          ],
+          "versions": [
+            "version_656539bb9e12abe8f5d47c63"
+          ],
+          "sources": [
+            "微光"
+          ],
+          "provenance": [
+            "微光"
+          ],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 2,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        }
+      ]
+    },
+    {
+      "case": "multi-value-budget",
+      "outcome": "PASS",
+      "evidence": [
+        {
+          "write": "我喜欢青梅、松子、柚子。",
+          "source": "s1",
+          "known_at": "2026-05-01T08:00:00+00:00",
+          "message_at": "2026-05-01T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add",
+            "add",
+            "add"
+          ]
+        },
+        {
+          "question": "我喜欢哪些？",
+          "known_as_of": null,
+          "text": "记录的内容包括：松子、青梅、柚子。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "松子",
+              "modality": "preference"
+            },
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "柚子",
+              "modality": "preference"
+            },
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "青梅",
+              "modality": "preference"
+            }
+          ],
+          "versions": [
+            "version_aef04a8cf54094ffc7b8b999",
+            "version_b37ef2714d889aa99fd9e199",
+            "version_d8fb2698058b894d0b5023d0"
+          ],
+          "sources": [
+            "s1"
+          ],
+          "provenance": [
+            "s1"
+          ],
+          "coverage": {
+            "matched_count": 3,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 3,
+            "returned_count": 3,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        },
+        {
+          "question": "我喜欢哪些？",
+          "known_as_of": null,
+          "text": "部分结果（第 1/2 页）。记录的内容包括：松子、青梅。信息缺口：answer_budget_partial",
+          "status": "partial",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "松子",
+              "modality": "preference"
+            },
+            {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "青梅",
+              "modality": "preference"
+            }
+          ],
+          "versions": [
+            "version_aef04a8cf54094ffc7b8b999",
+            "version_d8fb2698058b894d0b5023d0"
+          ],
+          "sources": [
+            "s1"
+          ],
+          "provenance": [
+            "s1"
+          ],
+          "coverage": {
+            "matched_count": 3,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 3,
+            "returned_count": 3,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [
+            "answer_budget_partial"
+          ],
+          "paths": []
+        },
+        {
+          "page": 2,
+          "values": [
+            "柚子"
+          ],
+          "eligible": 3
+        }
+      ]
+    },
+    {
+      "case": "path-cutoff",
+      "outcome": "PASS",
+      "evidence": [
+        {
+          "write": "林参与云杉。",
+          "source": "s1",
+          "known_at": "2026-05-02T08:00:00+00:00",
+          "message_at": "2026-05-02T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "write": "云杉使用火山仪。",
+          "source": "s2",
+          "known_at": "2026-05-04T08:00:00+00:00",
+          "message_at": "2026-05-04T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "question": "林与火山仪有什么关联？",
+          "known_as_of": "2026-05-03T08:00:00+00:00",
+          "text": "现有证据不足以确定答案。信息缺口：no_matching_memory",
+          "status": "unknown",
+          "records": [],
+          "versions": [],
+          "sources": [],
+          "provenance": [],
+          "coverage": {
+            "matched_count": 0,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 1,
+            "returned_count": 0,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [
+            "no_matching_memory"
+          ],
+          "paths": []
+        },
+        {
+          "question": "林与火山仪有什么关联？",
+          "known_as_of": "2026-05-04T08:00:00+00:00",
+          "text": "记录的内容包括：火山仪、云杉。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "林",
+              "relation": "参与",
+              "object": "云杉"
+            },
+            {
+              "subject": "云杉",
+              "relation": "使用",
+              "object": "火山仪"
+            }
+          ],
+          "versions": [
+            "version_39b3ae45ec74e123184e5d0e",
+            "version_d8fb2698058b894d0b5023d0"
+          ],
+          "sources": [
+            "s1",
+            "s2"
+          ],
+          "provenance": [
+            "s1",
+            "s2"
+          ],
+          "coverage": {
+            "matched_count": 2,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 2,
+            "returned_count": 2,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": [
+            {
+              "node_ids": [
+                "entity_0cff3c9b1cdea525",
+                "entity_aed18c320169e4e0",
+                "entity_ef5a385fd0636351"
+              ],
+              "edge_ids": [
+                "edge_d8aa04adf97bf00c",
+                "edge_5125f5f56bd5ce5e"
+              ],
+              "memory_ids": [
+                "memory_9407e6d9391545ba322eb748",
+                "memory_54e3b5c17961816a440792db"
+              ],
+              "version_ids": [
+                "version_d8fb2698058b894d0b5023d0",
+                "version_39b3ae45ec74e123184e5d0e"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "B09",
+      "outcome": "PASS",
+      "evidence": [
+        {
+          "write": "我不喜欢 Java。",
+          "source": "s1",
+          "known_at": "2026-05-01T08:00:00+00:00",
+          "message_at": "2026-05-01T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add"
+          ]
+        },
+        {
+          "question": "我是不是喜欢 Java？",
+          "known_as_of": null,
+          "text": "现有证据不足以确定答案。已有相关陈述，但尚未满足本次查询的资格。信息缺口：polarity_not_requested",
+          "status": "unknown",
+          "records": [],
+          "versions": [
+            "version_d8fb2698058b894d0b5023d0"
+          ],
+          "sources": [
+            "s1"
+          ],
+          "provenance": [
+            "s1"
+          ],
+          "coverage": {
+            "matched_count": 1,
+            "unresolved_type_count": 0,
+            "enumeration_complete": false,
+            "visible_count": 1,
+            "returned_count": 1,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [
+            "polarity_not_requested"
+          ],
+          "paths": []
+        },
+        {
+          "write": "我是不是喜欢 Java？",
+          "source": "q",
+          "known_at": "2026-05-01T08:00:00+00:00",
+          "message_at": "2026-05-01T08:00:00+00:00",
+          "status": "completed",
+          "changes": []
+        }
+      ]
+    },
+    {
+      "case": "B10",
+      "outcome": "PASS",
+      "evidence": [
+        {
+          "write": "我在 2026-05-17 看完了 Rust 异步课程第一章，整门课还没有完成。",
+          "source": "0",
+          "known_at": "2026-05-01T08:00:00+00:00",
+          "message_at": "2026-05-01T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add",
+            "add"
+          ]
+        },
+        {
+          "write": "如果下周有空，我打算继续第二章。公司差旅仍未批准。",
+          "source": "1",
+          "known_at": "2026-05-02T08:00:00+00:00",
+          "message_at": "2026-05-02T08:00:00+00:00",
+          "status": "completed",
+          "changes": [
+            "add",
+            "add"
+          ]
+        },
+        {
+          "question": "学习到哪里，接下来做什么？",
+          "known_as_of": null,
+          "text": "计划（下周有空）：我继续第二章；事实：我未完成整门课；事实：我完成第一章。",
+          "status": "supported",
+          "records": [
+            {
+              "subject": "我",
+              "relation": "继续",
+              "object": "第二章",
+              "condition": {
+                "state": "conditional",
+                "basis": "下周有空",
+                "proposition": {
+                  "subject": "我",
+                  "predicate": "空闲",
+                  "polarity": "affirmed"
+                }
+              },
+              "modality": "plan"
+            },
+            {
+              "subject": "我",
+              "relation": "完成",
+              "object": "整门课",
+              "polarity": "negated"
+            },
+            {
+              "subject": "我",
+              "relation": "完成",
+              "object": "第一章"
+            }
+          ],
+          "versions": [
+            "version_2fc3bfecf76181c8cf34dd90",
+            "version_5096c071f95f56f211c749f2",
+            "version_72646624a478ba8afc3b07f6"
+          ],
+          "sources": [
+            "0",
+            "1"
+          ],
+          "provenance": [
+            "0",
+            "1"
+          ],
+          "coverage": {
+            "matched_count": 3,
+            "unresolved_type_count": 0,
+            "enumeration_complete": true,
+            "visible_count": 4,
+            "returned_count": 3,
+            "truncated": false,
+            "reason": "semantic_version_binding"
+          },
+          "gaps": [],
+          "paths": []
+        }
+      ]
+    }
+  ],
+  "reference_replays": [
+    {
+      "case": "objects",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "proposals": [
+            {
+              "proposal_id": "message:p0",
+              "session_id": "reference",
+              "content": {
+                "subject": "我",
+                "relation": "喜欢",
+                "object": "骑车",
+                "object_type": null,
+                "context": [],
+                "condition": null,
+                "modality": "preference",
+                "polarity": "affirmed",
+                "time": {
+                  "observed_at": null,
+                  "observed_on": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "expression": null,
+                  "uncertainty": "none",
+                  "claims": [],
+                  "warnings": []
+                },
+                "target_time": null
+              },
+              "source_id": "message",
+              "evidence": {
+                "source_id": "message",
+                "start": 0,
+                "end": 15,
+                "text": "我喜欢骑车，也喜欢用纸笔速写。"
+              },
+              "explicit_intent": null,
+              "target_memory_id": null,
+              "target_version_id": null,
+              "raw_text": "我喜欢骑车，也喜欢用纸笔速写。"
+            },
+            {
+              "proposal_id": "message:p1",
+              "session_id": "reference",
+              "content": {
+                "subject": "我",
+                "relation": "喜欢",
+                "object": "用纸笔速写",
+                "object_type": null,
+                "context": [],
+                "condition": null,
+                "modality": "preference",
+                "polarity": "affirmed",
+                "time": {
+                  "observed_at": null,
+                  "observed_on": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "expression": null,
+                  "uncertainty": "none",
+                  "claims": [],
+                  "warnings": []
+                },
+                "target_time": null
+              },
+              "source_id": "message",
+              "evidence": {
+                "source_id": "message",
+                "start": 0,
+                "end": 15,
+                "text": "我喜欢骑车，也喜欢用纸笔速写。"
+              },
+              "explicit_intent": null,
+              "target_memory_id": null,
+              "target_version_id": null,
+              "raw_text": "我喜欢骑车，也喜欢用纸笔速写。"
+            }
+          ],
+          "warnings": []
+        }
+      },
+      "task": "extract"
+    },
+    {
+      "case": "responsibilities",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "proposals": [
+            {
+              "proposal_id": "message:p0",
+              "session_id": "reference",
+              "content": {
+                "subject": "我",
+                "relation": "维护",
+                "object": "采样器",
+                "object_type": null,
+                "context": [
+                  [
+                    "project",
+                    "微光"
+                  ]
+                ],
+                "condition": null,
+                "modality": "fact",
+                "polarity": "affirmed",
+                "time": {
+                  "observed_at": null,
+                  "observed_on": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "expression": null,
+                  "uncertainty": "none",
+                  "claims": [],
+                  "warnings": []
+                },
+                "target_time": null
+              },
+              "source_id": "message",
+              "evidence": {
+                "source_id": "message",
+                "start": 0,
+                "end": 20,
+                "text": "我在微光项目维护采样器，并负责复核标注。"
+              },
+              "explicit_intent": null,
+              "target_memory_id": null,
+              "target_version_id": null,
+              "raw_text": "我在微光项目维护采样器，并负责复核标注。"
+            },
+            {
+              "proposal_id": "message:p1",
+              "session_id": "reference",
+              "content": {
+                "subject": "我",
+                "relation": "复核",
+                "object": "标注",
+                "object_type": null,
+                "context": [
+                  [
+                    "project",
+                    "微光"
+                  ]
+                ],
+                "condition": null,
+                "modality": "fact",
+                "polarity": "affirmed",
+                "time": {
+                  "observed_at": null,
+                  "observed_on": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "expression": null,
+                  "uncertainty": "none",
+                  "claims": [],
+                  "warnings": []
+                },
+                "target_time": null
+              },
+              "source_id": "message",
+              "evidence": {
+                "source_id": "message",
+                "start": 0,
+                "end": 20,
+                "text": "我在微光项目维护采样器，并负责复核标注。"
+              },
+              "explicit_intent": null,
+              "target_memory_id": null,
+              "target_version_id": null,
+              "raw_text": "我在微光项目维护采样器，并负责复核标注。"
+            }
+          ],
+          "warnings": []
+        }
+      },
+      "task": "extract"
+    },
+    {
+      "case": "withdraw",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "proposals": [
+            {
+              "proposal_id": "message:p0",
+              "session_id": "reference",
+              "content": {
+                "subject": "我",
+                "relation": "参会地点",
+                "object": "衡阳",
+                "object_type": null,
+                "context": [],
+                "condition": {
+                  "state": "conditional",
+                  "basis": "获得经费",
+                  "proposition": {
+                    "subject": "我",
+                    "predicate": "获得",
+                    "object": "经费",
+                    "polarity": "affirmed",
+                    "time_scope": null,
+                    "project_scope": null
+                  }
+                },
+                "modality": "plan",
+                "polarity": "affirmed",
+                "time": {
+                  "observed_at": null,
+                  "observed_on": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "expression": null,
+                  "uncertainty": "none",
+                  "claims": [],
+                  "warnings": []
+                },
+                "target_time": null
+              },
+              "source_id": "message",
+              "evidence": {
+                "source_id": "message",
+                "start": 0,
+                "end": 17,
+                "text": "我取消获得经费后去衡阳参会的计划。"
+              },
+              "explicit_intent": "withdraw",
+              "target_memory_id": null,
+              "target_version_id": null,
+              "raw_text": "我取消获得经费后去衡阳参会的计划。"
+            }
+          ],
+          "warnings": []
+        }
+      },
+      "task": "extract"
+    },
+    {
+      "case": "project-declaration",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "proposals": [
+            {
+              "proposal_id": "message:p0",
+              "session_id": "reference",
+              "content": {
+                "subject": "栖霞",
+                "relation": "project_alias",
+                "object": "晚照",
+                "object_type": "project",
+                "context": [],
+                "condition": null,
+                "modality": "fact",
+                "polarity": "affirmed",
+                "time": {
+                  "observed_at": null,
+                  "observed_on": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "expression": null,
+                  "uncertainty": "none",
+                  "claims": [],
+                  "warnings": []
+                },
+                "target_time": null
+              },
+              "source_id": "message",
+              "evidence": {
+                "source_id": "message",
+                "start": 0,
+                "end": 12,
+                "text": "栖霞和晚照是同一个项目。"
+              },
+              "explicit_intent": null,
+              "target_memory_id": null,
+              "target_version_id": null,
+              "raw_text": "栖霞和晚照是同一个项目。"
+            }
+          ],
+          "warnings": []
+        }
+      },
+      "task": "extract"
+    },
+    {
+      "case": "clock-role",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "proposals": [
+            {
+              "proposal_id": "message:p0",
+              "session_id": "reference",
+              "content": {
+                "subject": "他",
+                "relation": "居住",
+                "object": "泉州",
+                "object_type": null,
+                "context": [],
+                "condition": null,
+                "modality": "fact",
+                "polarity": "affirmed",
+                "time": {
+                  "observed_at": null,
+                  "observed_on": "2026-03-01",
+                  "valid_from": null,
+                  "valid_to": null,
+                  "expression": "今天",
+                  "uncertainty": "none",
+                  "claims": [
+                    {
+                      "role": "observed",
+                      "value": "2026-03-01",
+                      "precision": "day",
+                      "basis": "今天",
+                      "role_basis": null
+                    }
+                  ],
+                  "warnings": []
+                },
+                "target_time": null
+              },
+              "source_id": "message",
+              "evidence": {
+                "source_id": "message",
+                "start": 0,
+                "end": 10,
+                "text": "今天看到他住在泉州。"
+              },
+              "explicit_intent": null,
+              "target_memory_id": null,
+              "target_version_id": null,
+              "raw_text": "今天看到他住在泉州。"
+            }
+          ],
+          "warnings": []
+        }
+      },
+      "task": "extract"
+    },
+    {
+      "case": "history-target",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "relation": "contradictory",
+          "target_memory_id": "residence",
+          "target_version_id": "v-a72b",
+          "same_identity": true,
+          "reason": "明指二月的旧段"
+        }
+      },
+      "task": "compare"
+    },
+    {
+      "case": "ambiguous-target",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "relation": "uncertain",
+          "target_memory_id": null,
+          "target_version_id": null,
+          "same_identity": false,
+          "reason": "两个可能段均未被定位"
+        }
+      },
+      "task": "compare"
+    },
+    {
+      "case": "conditional-query",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "subject": "我",
+          "relation": "参会地点",
+          "object": null,
+          "object_type": null,
+          "context": [],
+          "modality": "plan",
+          "polarity": null,
+          "condition": {
+            "state": "conditional",
+            "basis": "获得经费",
+            "proposition": {
+              "subject": "我",
+              "predicate": "获得",
+              "object": "经费",
+              "polarity": "affirmed",
+              "time_scope": null,
+              "project_scope": null
+            }
+          },
+          "as_stated": true,
+          "mode": "latest_known",
+          "valid_on": null,
+          "known_as_of": null,
+          "clarification_gaps": [],
+          "wants_list": false,
+          "wants_association": false
+        }
+      },
+      "task": "interpret"
+    },
+    {
+      "case": "clarify-date",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "subject": "我",
+          "relation": null,
+          "object": null,
+          "object_type": null,
+          "context": [],
+          "modality": null,
+          "polarity": null,
+          "condition": null,
+          "as_stated": false,
+          "mode": "strict_history",
+          "valid_on": null,
+          "known_as_of": null,
+          "clarification_gaps": [
+            "strict_history_requires_valid_on"
+          ],
+          "wants_list": false,
+          "wants_association": true
+        }
+      },
+      "task": "interpret"
+    },
+    {
+      "case": "bind-independent",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "direct_version_ids": [
+            "sampler",
+            "labels"
+          ],
+          "paths": [],
+          "gaps": []
+        }
+      },
+      "task": "bind"
+    },
+    {
+      "case": "answer-condition",
+      "outcome": "PASS",
+      "evidence": {
+        "observed": {
+          "text": "只记录了获得经费后去衡阳的计划，目前还不能确认会成行。",
+          "version_citations": [
+            "plan"
+          ]
+        }
+      },
+      "task": "answer"
+    },
+    {
+      "case": "null-context",
+      "outcome": "PASS",
+      "evidence": {
+        "error": "ValidationError",
+        "fields": [
+          [
+            "assertions",
+            0,
+            "content",
+            "context"
+          ]
+        ]
+      },
+      "task": "extract"
+    }
+  ]
+}

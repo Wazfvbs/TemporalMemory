@@ -1,0 +1,309 @@
+{
+  "fixture": "draft, offline injection",
+  "input_sha256": {
+    "fault-cases.json": "a1dadea5b7bfb9c24dc3b4adf77a51aae17445325003bb0889918eda672c26bd",
+    "boundary-cases.json": "b7de985ea542dd379443885e505eee31070ec5a491a8968d963a7e2b77787b2c"
+  },
+  "pytest_exit": 0,
+  "browser_exit": 0,
+  "cases": [
+    {
+      "id": "F01",
+      "case": "模型返回 503",
+      "owner": "S/I",
+      "checks": {
+        "tests/test_next_service_stability.py::test_fault_through_public_remember[F01_503]": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F02",
+      "case": "输出截断",
+      "owner": "S/I",
+      "checks": {
+        "tests/test_next_service_stability.py::test_fault_through_public_remember[F02_length]": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F03",
+      "case": "输出不符合契约",
+      "owner": "S/I",
+      "checks": {
+        "tests/test_next_boundaries.py::test_new_model_contract_does_not_accumulate_legacy_shape_repairs[shape0]": "PASS",
+        "tests/test_next_boundaries.py::test_new_model_contract_does_not_accumulate_legacy_shape_repairs[shape1]": "PASS",
+        "tests/test_next_boundaries.py::test_new_model_contract_does_not_accumulate_legacy_shape_repairs[shape2]": "PASS",
+        "tests/test_next_message_transaction.py::test_f16_partial_and_unparsed_message_persist_exactly_once[commit]": "PASS",
+        "tests/test_next_message_transaction.py::test_f16_partial_and_unparsed_message_persist_exactly_once[semantic]": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F04",
+      "case": "引用与原文不符",
+      "owner": "M/I",
+      "checks": {
+        "tests/test_next_remote.py::test_invalid_quote_is_rejected_without_repair": "PASS",
+        "tests/test_next_storage_boundary.py::test_bad_quote_rolls_back_changes_but_keeps_original_source": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F05",
+      "case": "事务失败",
+      "owner": "A/I",
+      "checks": {
+        "tests/test_next_storage_boundary.py::test_database_failure_rolls_back_entire_change_set_and_releases_connection[add]": "PASS",
+        "tests/test_next_storage_boundary.py::test_database_failure_rolls_back_entire_change_set_and_releases_connection[correction]": "PASS",
+        "tests/test_next_storage_boundary.py::test_database_failure_rolls_back_entire_change_set_and_releases_connection[withdraw]": "PASS",
+        "tests/test_next_storage_boundary.py::test_failed_commit_does_not_emit_completed_commit": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F06",
+      "case": "同请求重发",
+      "owner": "A/I",
+      "checks": {
+        "tests/test_next_runs.py::test_same_request_keeps_defaults_and_calls_model_once[header]": "PASS",
+        "tests/test_next_runs.py::test_same_request_keeps_defaults_and_calls_model_once[source]": "PASS",
+        "tests/test_next_runs.py::test_concurrent_duplicate_submissions_share_running_operation": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F07",
+      "case": "同身份不同内容",
+      "owner": "A/I",
+      "checks": {
+        "tests/test_next_runs.py::test_changed_payload_with_same_key_is_conflict_before_model": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F08",
+      "case": "事件断流",
+      "owner": "A/I",
+      "checks": {
+        "tests/test_next_runs.py::test_sse_replays_only_events_after_cursor[3]": "PASS",
+        "tests/test_next_runs.py::test_live_tcp_sse_arrives_before_model_finishes_and_resumes": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F09",
+      "case": "进程重启",
+      "owner": "A/I",
+      "checks": {
+        "tests/test_next_runs.py::test_restart_recovers_result_and_idempotent_query": "PASS",
+        "tests/test_next_runs.py::test_abrupt_process_exit_is_marked_interrupted_without_reexecution[False]": "PASS",
+        "tests/test_next_runs.py::test_abrupt_process_exit_is_marked_interrupted_without_reexecution[True]": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F10",
+      "case": "回答越界引用",
+      "owner": "S/A",
+      "checks": {
+        "tests/test_next_evidence_answer.py::test_invalid_or_incomplete_reference_never_becomes_final_answer[cites0-citation_outside_evidence]": "PASS",
+        "tests/test_next_evidence_answer.py::test_invalid_or_incomplete_reference_never_becomes_final_answer[cites1-citation_outside_evidence]": "PASS",
+        "tests/test_next_evidence_answer.py::test_invalid_or_incomplete_reference_never_becomes_final_answer[cites2-incomplete_evidence_citations]": "PASS",
+        "tests/test_next_evidence_answer.py::test_invalid_or_incomplete_reference_never_becomes_final_answer[cites3-incomplete_evidence_citations]": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F11",
+      "case": "回答调用失败",
+      "owner": "S/A",
+      "checks": {
+        "tests/test_next_runs.py::test_answer_fallback_is_completed_run_with_separate_model_error": "PASS",
+        "tests/test_next_evidence_answer.py::test_answer_errors_keep_evidence_and_are_not_semantic_unknown[error0-answer_timeout]": "PASS",
+        "tests/test_next_evidence_answer.py::test_answer_errors_keep_evidence_and_are_not_semantic_unknown[error1-answer_failed]": "PASS",
+        "tests/test_next_evidence_answer.py::test_answer_errors_keep_evidence_and_are_not_semantic_unknown[error2-answer_failed]": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F12",
+      "case": "候选范围超限",
+      "owner": "R/A",
+      "checks": {
+        "tests/test_next_evidence_answer.py::test_full_enumeration_is_not_bounded_recall[0]": "PASS",
+        "tests/test_next_evidence_answer.py::test_full_enumeration_is_not_bounded_recall[3]": "PASS",
+        "tests/test_next_evidence_answer.py::test_full_enumeration_is_not_bounded_recall[51]": "PASS",
+        "tests/test_next_evidence_answer.py::test_full_enumeration_is_not_bounded_recall[200]": "PASS",
+        "tests/test_next_hybrid_retrieval.py::test_public_write_bounds_compare_and_refuses_incomplete_withdrawal": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F13",
+      "case": "证据预算不足",
+      "owner": "A/G/R",
+      "checks": {
+        "tests/test_next_fault_boundaries.py::test_nx07_two_paths_share_a_three_version_budget": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F14",
+      "case": "跨会话同名",
+      "owner": "M/R/I",
+      "checks": {
+        "tests/test_next_storage_boundary.py::test_cross_session_target_cannot_be_changed_and_prior_change_rolls_back[merge]": "PASS",
+        "tests/test_next_storage_boundary.py::test_cross_session_target_cannot_be_changed_and_prior_change_rolls_back[correction]": "PASS",
+        "tests/test_next_storage_boundary.py::test_cross_session_target_cannot_be_changed_and_prior_change_rolls_back[state_change]": "PASS",
+        "tests/test_next_storage_boundary.py::test_cross_session_target_cannot_be_changed_and_prior_change_rolls_back[withdraw]": "PASS",
+        "tests/test_next_clarifications.py::test_stale_target_and_cross_session_selection_stay_pending": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F15",
+      "case": "评分器负样本",
+      "owner": "E",
+      "checks": {
+        "tests/test_next_fault_boundaries.py::test_fault_f15_missing_wrong_modality_future_and_all_unknown_have_distinct_results": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "F16",
+      "case": "多提案局部失败",
+      "owner": "A/M/I",
+      "checks": {
+        "tests/test_next_message_transaction.py::test_f16_partial_and_unparsed_message_persist_exactly_once[commit]": "PASS",
+        "tests/test_next_message_transaction.py::test_f16_partial_and_unparsed_message_persist_exactly_once[semantic]": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B01",
+      "case": "相对日期跨年",
+      "owner": "T",
+      "checks": {
+        "tests/test_next_fault_boundaries.py::test_relative_day_across_new_year_preserves_event_precision": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B02",
+      "case": "观察不填区间",
+      "owner": "T",
+      "checks": {
+        "tests/test_next_remote.py::test_observation_preserves_precision_without_inventing_validity[day-2026-04-01-observed_on]": "PASS",
+        "tests/test_next_remote.py::test_observation_preserves_precision_without_inventing_validity[instant-2026-04-01T08:30:00+08:00-observed_at]": "PASS",
+        "tests/test_next_temporal_views.py::test_ordinary_recall_does_not_require_dates": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B03",
+      "case": "模糊范围与确定区间",
+      "owner": "T",
+      "checks": {
+        "tests/test_next_fault_boundaries.py::test_uncertain_move_is_not_an_interval_of_residence": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B04",
+      "case": "日闭区间四边界",
+      "owner": "T",
+      "checks": {
+        "tests/test_next_fault_boundaries.py::test_four_days_around_a_closed_february": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B05",
+      "case": "新旧观察与迟到顺序",
+      "owner": "T/M",
+      "checks": {
+        "tests/test_next_fault_boundaries.py::test_late_observation_cannot_become_current_merely_by_arriving_last": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B06",
+      "case": "条件未知与明确无条件",
+      "owner": "M/S",
+      "checks": {
+        "tests/test_next_wave1_conditions_time.py::test_three_states_and_paraphrases_through_public_use_cases": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B07",
+      "case": "多候选纠错目标",
+      "owner": "M",
+      "checks": {
+        "tests/test_next_boundaries.py::test_ambiguous_revision_is_deferred_and_preserves_proposal": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B08",
+      "case": "一边不适用、一边未知",
+      "owner": "G/T",
+      "checks": {
+        "tests/test_next_temporal_views.py::test_impossible_path_edge_takes_precedence_over_unknown_edge": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B09",
+      "case": "否定和疑问不制造正事实",
+      "owner": "S",
+      "checks": {
+        "tests/test_next_metamorphic.py::test_metamorphic_relation[B09]": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B10",
+      "case": "同一回答包含事实和计划",
+      "owner": "A/S",
+      "checks": {
+        "tests/test_next_metamorphic.py::test_metamorphic_relation[B10]": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B11",
+      "case": "新核心隔离和模块主责",
+      "owner": "架构",
+      "checks": {
+        "tests/test_next_fault_boundaries.py::test_evaluation_is_downstream_of_the_online_backend": "PASS",
+        "tests/test_next_boundaries.py::test_association_hint_does_not_force_graph_when_direct_evidence_suffices": "PASS",
+        "tests/test_temporal_memory_next.py::test_retrieval_and_semantic_adapters_are_replaceable": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "id": "B12",
+      "case": "JSON 与展示契约",
+      "owner": "I/API/前端",
+      "checks": {
+        "tests/test_next_storage_boundary.py::test_http_iso_timestamps_work_for_write_and_query[2026-11-01T12:00:00Z]": "PASS",
+        "tests/test_next_storage_boundary.py::test_http_iso_timestamps_work_for_write_and_query[2026-11-01T20:00:00+08:00]": "PASS",
+        "tests/test_next_temporal_views.py::test_api_browse_graph_and_query_share_knowledge_view": "PASS",
+        "tests/test_next_archived_evidence.py::test_http_and_same_key_return_exact_archived_result_after_reopen[v5-recorded-answer]": "PASS",
+        "tests/test_next_archived_evidence.py::test_http_and_same_key_return_exact_archived_result_after_reopen[v6-constructed-answer]": "PASS",
+        "tests/test_next_archived_evidence.py::test_http_and_same_key_return_exact_archived_result_after_reopen[v3-constructed-write]": "PASS",
+        "isolated_browser_contract": "PASS",
+        "three_canvas_workbench": "NOT_RUN"
+      },
+      "outcome": "PARTIAL"
+    }
+  ],
+  "counts": {
+    "PASS": 27,
+    "PARTIAL": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "NOT_RUN": 0
+  }
+}
