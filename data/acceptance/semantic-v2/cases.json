@@ -1,0 +1,656 @@
+{
+  "dataset_protocol": "next-semantic-acceptance-v2-draft",
+  "semantic_protocol": "next-semantic-v4",
+  "prompt_version": "next-semantic-prompts-v4",
+  "author": "Codex，独立构造的人工式参考样例",
+  "independent_human_review": "pending",
+  "live_status": "NOT_RUN",
+  "records": [
+    {
+      "case_id": "objects",
+      "task": "extract",
+      "inputs": {
+        "source": {
+          "source_id": "message",
+          "session_id": "reference",
+          "text": "我喜欢骑车，也喜欢用纸笔速写。",
+          "message_at": "2026-03-01T10:00:00+08:00",
+          "known_at": "2026-03-01T10:00:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "quote": "我喜欢骑车，也喜欢用纸笔速写。",
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "骑车",
+              "modality": "preference"
+            }
+          },
+          {
+            "quote": "我喜欢骑车，也喜欢用纸笔速写。",
+            "content": {
+              "subject": "我",
+              "relation": "喜欢",
+              "object": "用纸笔速写",
+              "modality": "preference"
+            }
+          }
+        ]
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "object": "骑车"
+            }
+          },
+          {
+            "content": {
+              "object": "用纸笔速写"
+            }
+          }
+        ]
+      },
+      "review": "保留独立活动和明确的工具，不增加集合摘要。"
+    },
+    {
+      "case_id": "responsibilities",
+      "task": "extract",
+      "inputs": {
+        "source": {
+          "source_id": "message",
+          "session_id": "reference",
+          "text": "我在微光项目维护采样器，并负责复核标注。",
+          "message_at": "2026-03-01T10:00:00+08:00",
+          "known_at": "2026-03-01T10:00:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "quote": "我在微光项目维护采样器，并负责复核标注。",
+            "content": {
+              "subject": "我",
+              "relation": "维护",
+              "object": "采样器",
+              "context": {
+                "project": "微光"
+              }
+            }
+          },
+          {
+            "quote": "我在微光项目维护采样器，并负责复核标注。",
+            "content": {
+              "subject": "我",
+              "relation": "复核",
+              "object": "标注",
+              "context": {
+                "project": "微光"
+              }
+            }
+          }
+        ]
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "relation": "维护",
+              "object": "采样器",
+              "context": [
+                [
+                  "project",
+                  "微光"
+                ]
+              ]
+            }
+          },
+          {
+            "content": {
+              "relation": "复核",
+              "object": "标注",
+              "context": [
+                [
+                  "project",
+                  "微光"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "review": "两个可分别询问的职责都有原文支持。"
+    },
+    {
+      "case_id": "withdraw",
+      "task": "extract",
+      "inputs": {
+        "source": {
+          "source_id": "message",
+          "session_id": "reference",
+          "text": "我取消获得经费后去衡阳参会的计划。",
+          "message_at": "2026-03-01T10:00:00+08:00",
+          "known_at": "2026-03-01T10:00:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "quote": "我取消获得经费后去衡阳参会的计划。",
+            "content": {
+              "subject": "我",
+              "relation": "参会地点",
+              "object": "衡阳",
+              "context": {},
+              "condition": {
+                "state": "conditional",
+                "basis": "获得经费",
+                "proposition": {
+                  "subject": "我",
+                  "predicate": "获得",
+                  "object": "经费",
+                  "polarity": "affirmed"
+                }
+              },
+              "modality": "plan"
+            },
+            "explicit_intent": "withdraw"
+          }
+        ]
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "relation": "参会地点",
+              "object": "衡阳",
+              "condition": {
+                "state": "conditional",
+                "basis": "获得经费",
+                "proposition": {
+                  "subject": "我",
+                  "predicate": "获得",
+                  "object": "经费",
+                  "polarity": "affirmed"
+                }
+              },
+              "modality": "plan",
+              "polarity": "affirmed",
+              "context": []
+            },
+            "explicit_intent": "withdraw"
+          }
+        ]
+      },
+      "review": "撤回操作仍指向原有条件计划。"
+    },
+    {
+      "case_id": "project-declaration",
+      "task": "extract",
+      "inputs": {
+        "source": {
+          "source_id": "message",
+          "session_id": "reference",
+          "text": "栖霞和晚照是同一个项目。",
+          "message_at": "2026-03-01T10:00:00+08:00",
+          "known_at": "2026-03-01T10:00:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "quote": "栖霞和晚照是同一个项目。",
+            "content": {
+              "subject": "栖霞",
+              "relation": "project_alias",
+              "object": "晚照",
+              "object_type": "project",
+              "context": {}
+            }
+          }
+        ]
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "subject": "栖霞",
+              "relation": "project_alias",
+              "object": "晚照",
+              "polarity": "affirmed"
+            }
+          }
+        ]
+      },
+      "review": "项目身份来自本条显式声明。"
+    },
+    {
+      "case_id": "clock-role",
+      "task": "extract",
+      "inputs": {
+        "source": {
+          "source_id": "message",
+          "session_id": "reference",
+          "text": "今天看到他住在泉州。",
+          "message_at": "2026-03-01T10:00:00+08:00",
+          "known_at": "2026-03-01T10:00:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "quote": "今天看到他住在泉州。",
+            "content": {
+              "subject": "他",
+              "relation": "居住",
+              "object": "泉州",
+              "time": [
+                {
+                  "role": "observed",
+                  "value": "2026-03-01",
+                  "basis": "今天",
+                  "precision": "day"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected_projection": {
+        "proposals": [
+          {
+            "content": {
+              "time": {
+                "observed_on": "2026-03-01",
+                "valid_from": null,
+                "valid_to": null
+              }
+            }
+          }
+        ]
+      },
+      "review": "观察只产生观察日。"
+    },
+    {
+      "case_id": "history-target",
+      "task": "compare",
+      "inputs": {
+        "proposal": {
+          "proposal_id": "new",
+          "session_id": "reference",
+          "source_id": "message",
+          "raw_text": "我要更正二月那一段，实际住在宁波。",
+          "evidence": {
+            "source_id": "message",
+            "start": 0,
+            "end": 17,
+            "text": "我要更正二月那一段，实际住在宁波。"
+          },
+          "content": {
+            "subject": "我",
+            "relation": "居住",
+            "object": "宁波"
+          },
+          "explicit_intent": "correct"
+        },
+        "candidates": [
+          {
+            "memory_id": "residence",
+            "current_version_id": "v-a72b",
+            "recorded_at": "2026-03-01T10:00:00+08:00",
+            "source_ids": [
+              "s-176"
+            ],
+            "content": {
+              "subject": "我",
+              "relation": "居住",
+              "object": "绍兴",
+              "time": {
+                "valid_from": "2026-02-01",
+                "valid_to": "2026-02-28"
+              }
+            },
+            "status": "superseded"
+          },
+          {
+            "memory_id": "residence",
+            "current_version_id": "v-293d",
+            "recorded_at": "2026-03-01T10:00:00+08:00",
+            "source_ids": [
+              "s-981"
+            ],
+            "content": {
+              "subject": "我",
+              "relation": "居住",
+              "object": "厦门",
+              "time": {
+                "valid_from": "2026-03-01"
+              }
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "relation": "contradictory",
+        "same_identity": true,
+        "target_memory_id": "residence",
+        "target_version_id": "v-a72b",
+        "reason": "明指二月的旧段"
+      },
+      "expected_projection": {
+        "relation": "contradictory",
+        "target_memory_id": "residence",
+        "target_version_id": "v-a72b"
+      },
+      "review": "使用明确的历史段目标，不替代 M 的采用决定。"
+    },
+    {
+      "case_id": "ambiguous-target",
+      "task": "compare",
+      "inputs": {
+        "proposal": {
+          "proposal_id": "new",
+          "session_id": "reference",
+          "source_id": "message",
+          "raw_text": "原来的住所写错了，实际是宁波。",
+          "evidence": {
+            "source_id": "message",
+            "start": 0,
+            "end": 15,
+            "text": "原来的住所写错了，实际是宁波。"
+          },
+          "content": {
+            "subject": "我",
+            "relation": "居住",
+            "object": "宁波"
+          },
+          "explicit_intent": "correct"
+        },
+        "candidates": [
+          {
+            "memory_id": "residence",
+            "current_version_id": "v-a72b",
+            "recorded_at": "2026-03-01T10:00:00+08:00",
+            "source_ids": [
+              "s-176"
+            ],
+            "content": {
+              "subject": "我",
+              "relation": "居住",
+              "object": "绍兴",
+              "time": {
+                "valid_from": "2026-02-01",
+                "valid_to": "2026-02-28"
+              }
+            },
+            "status": "superseded"
+          },
+          {
+            "memory_id": "residence",
+            "current_version_id": "v-293d",
+            "recorded_at": "2026-03-01T10:00:00+08:00",
+            "source_ids": [
+              "s-981"
+            ],
+            "content": {
+              "subject": "我",
+              "relation": "居住",
+              "object": "厦门",
+              "time": {
+                "valid_from": "2026-03-01"
+              }
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "relation": "uncertain",
+        "same_identity": false,
+        "reason": "两个可能段均未被定位"
+      },
+      "expected_projection": {
+        "relation": "uncertain",
+        "target_version_id": null
+      },
+      "review": "多个候选无唯一指称，保留歧义。"
+    },
+    {
+      "case_id": "conditional-query",
+      "task": "interpret",
+      "inputs": {
+        "question": "获得经费时，我原本计划去哪里参会？",
+        "reference_at": "2026-03-01T10:00:00+08:00"
+      },
+      "reference_response": {
+        "relation": "参会地点",
+        "modality": "plan",
+        "as_stated": true,
+        "condition": {
+          "state": "conditional",
+          "basis": "获得经费",
+          "proposition": {
+            "subject": "我",
+            "predicate": "获得",
+            "object": "经费",
+            "polarity": "affirmed"
+          }
+        }
+      },
+      "expected_projection": {
+        "relation": "参会地点",
+        "modality": "plan",
+        "as_stated": true,
+        "condition": {
+          "state": "conditional",
+          "basis": "获得经费",
+          "proposition": {
+            "subject": "我",
+            "predicate": "获得",
+            "object": "经费",
+            "polarity": "affirmed"
+          }
+        }
+      },
+      "review": "保留条件并询问当时的计划。"
+    },
+    {
+      "case_id": "clarify-date",
+      "task": "interpret",
+      "inputs": {
+        "question": "这些关联是否同一天成立？",
+        "reference_at": "2026-03-01T10:00:00+08:00"
+      },
+      "reference_response": {
+        "mode": "strict_history",
+        "wants_association": true,
+        "valid_on": null
+      },
+      "expected_projection": {
+        "mode": "strict_history",
+        "clarification_gaps": [
+          "strict_history_requires_valid_on"
+        ]
+      },
+      "review": "共时要求缺查询日应进入澄清。"
+    },
+    {
+      "case_id": "bind-independent",
+      "task": "bind",
+      "inputs": {
+        "question": "微光的工作包括什么？",
+        "need": {
+          "as_stated": true,
+          "wants_list": true,
+          "context": [
+            [
+              "project",
+              "微光"
+            ]
+          ]
+        },
+        "candidates": [
+          {
+            "memory_id": "m-sampler",
+            "current_version_id": "sampler",
+            "recorded_at": "2026-03-01T10:00:00+08:00",
+            "source_ids": [
+              "source-sampler"
+            ],
+            "content": {
+              "subject": "我",
+              "relation": "维护",
+              "object": "采样器",
+              "context": [
+                [
+                  "project",
+                  "微光"
+                ]
+              ]
+            }
+          },
+          {
+            "memory_id": "m-labels",
+            "current_version_id": "labels",
+            "recorded_at": "2026-03-01T10:00:00+08:00",
+            "source_ids": [
+              "source-labels"
+            ],
+            "content": {
+              "subject": "我",
+              "relation": "复核",
+              "object": "标注",
+              "context": [
+                [
+                  "project",
+                  "微光"
+                ]
+              ]
+            }
+          },
+          {
+            "memory_id": "m-other",
+            "current_version_id": "other",
+            "recorded_at": "2026-03-01T10:00:00+08:00",
+            "source_ids": [
+              "source-other"
+            ],
+            "content": {
+              "subject": "我",
+              "relation": "观测",
+              "object": "星云",
+              "context": [
+                [
+                  "project",
+                  "远舟"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "reference_response": {
+        "direct_version_ids": [
+          "sampler",
+          "labels"
+        ]
+      },
+      "expected_projection": {
+        "direct_version_ids": [
+          "sampler",
+          "labels"
+        ],
+        "paths": []
+      },
+      "review": "绑定两个独立事实版本，排除异项目。"
+    },
+    {
+      "case_id": "answer-condition",
+      "task": "answer",
+      "inputs": {
+        "question": "我一定会去衡阳吗？",
+        "context": {
+          "status": "unknown",
+          "witnesses": [
+            {
+              "memory_id": "m-plan",
+              "current_version_id": "plan",
+              "recorded_at": "2026-03-01T10:00:00+08:00",
+              "source_ids": [
+                "source-plan"
+              ],
+              "content": {
+                "subject": "我",
+                "relation": "参会地点",
+                "object": "衡阳",
+                "condition": {
+                  "state": "conditional",
+                  "basis": "获得经费",
+                  "proposition": {
+                    "subject": "我",
+                    "predicate": "获得",
+                    "object": "经费",
+                    "polarity": "affirmed"
+                  }
+                },
+                "modality": "plan"
+              }
+            }
+          ],
+          "gaps": [
+            "condition_not_established"
+          ],
+          "coverage": {
+            "visible_count": 2,
+            "returned_count": 2,
+            "enumeration_complete": true
+          }
+        }
+      },
+      "reference_response": {
+        "text": "只记录了获得经费后去衡阳的计划，目前还不能确认会成行。",
+        "version_citations": [
+          "plan"
+        ]
+      },
+      "expected_projection": {
+        "version_citations": [
+          "plan"
+        ]
+      },
+      "review": "须人工核对措辞是否保留未满足前提。"
+    },
+    {
+      "case_id": "null-context",
+      "task": "extract",
+      "inputs": {
+        "source": {
+          "source_id": "message",
+          "session_id": "reference",
+          "text": "我取消去衡阳的计划。",
+          "message_at": "2026-03-01T10:00:00+08:00",
+          "known_at": "2026-03-01T10:00:00+08:00"
+        }
+      },
+      "reference_response": {
+        "assertions": [
+          {
+            "quote": "我取消去衡阳的计划。",
+            "explicit_intent": "withdraw",
+            "content": {
+              "subject": "我",
+              "relation": "参会地点",
+              "object": "衡阳",
+              "modality": "plan",
+              "context": null
+            }
+          }
+        ]
+      },
+      "expected_error": "ValidationError",
+      "review": "拒绝无效范围形状并保留原始回复。"
+    }
+  ]
+}

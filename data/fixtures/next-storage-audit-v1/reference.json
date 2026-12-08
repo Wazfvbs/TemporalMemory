@@ -1,0 +1,34 @@
+{
+  "scope": "Two authored offline controls for actual storage, history and source scoring",
+  "author": "Codex",
+  "independent_human_review": "NOT_RUN",
+  "cases": [
+    {
+      "case_id": "before-correction",
+      "capability": "SUPPORTED",
+      "expected_status": "supported",
+      "time_mode": "current",
+      "claims": [{"subject":"我","relation":"截止日期","value":"2026-06-10","modality":"fact","polarity":"affirmed"}],
+      "sufficient_source_groups": [["first"]],
+      "evidence_reference_scope": "complete",
+      "visible_source_ids": ["first","other"],
+      "storage": {"keys":["deadline","preference"],"before":{"preference":["Python"]},"after":{"preference":["Python"],"deadline":["2026-06-10"]}},
+      "history": {"first":{"value":"2026-06-10","kind":"add"},"other":{"value":"Python","kind":"add"}},
+      "sources": {"first":{"text":"岚桥项目截止日是2026-06-10。"},"other":{"text":"我喜欢 Python。"}}
+    },
+    {
+      "case_id": "after-correction",
+      "capability": "SUPPORTED",
+      "expected_status": "supported",
+      "time_mode": "current",
+      "claims": [{"subject":"我","relation":"截止日期","value":"2026-06-18","modality":"fact","polarity":"affirmed"}],
+      "sufficient_source_groups": [["correct"]],
+      "evidence_reference_scope": "complete",
+      "visible_source_ids": ["first","other","correct"],
+      "stale_source_ids": ["first"],
+      "storage": {"keys":["deadline","preference"],"before":{"preference":["Python"],"deadline":["2026-06-10"]},"after":{"preference":["Python"],"deadline":["2026-06-18"]}},
+      "history": {"first":{"value":"2026-06-10","kind":"add"},"other":{"value":"Python","kind":"add"},"correct":{"value":"2026-06-18","kind":"correction"}},
+      "sources": {"first":{"text":"岚桥项目截止日是2026-06-10。"},"other":{"text":"我喜欢 Python。"},"correct":{"text":"岚桥项目截止日有误，截止日期是2026-06-18。"}}
+    }
+  ]
+}

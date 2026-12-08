@@ -20,6 +20,7 @@ from temporal_memory_next.retrieval.binding import select_bound
 from temporal_memory_next.retrieval.contracts import CandidateSet, Coverage, QueryNeed
 from temporal_memory_next.semantic.contracts import AnswerContext
 from temporal_memory_next.semantic.remote import RemoteSemanticAdapter
+from temporal_memory_next.evaluation.recorded_v3 import RecordedV3SemanticAdapter
 
 
 CORPUS_DIR = Path(__file__).resolve().parents[1] / "data/acceptance/semantic-v1"
@@ -88,12 +89,13 @@ def keys_in(value):
 def test_five_task_reference_roundtrip_and_model_input_boundary(case):
     # Metadata and scoring fields are deliberately not passed into invoke().
     original = deepcopy(case["reference_response"])
-    transport = ReferenceResponseTransport(original)
-    result = invoke(RemoteSemanticAdapter(transport), case["task"], case["inputs"])
+    archive = RecordedV3SemanticAdapter({case["task"]: original},
+                                       bundle=CORPUS_DIR.parents[2] / "docs/contracts/v1.1.0")
+    result = invoke(archive, case["task"], case["inputs"])
     assert_projection(result.model_dump(mode="json"), case["expected_projection"])
-    assert transport.response == original
-    assert len(transport.requests) == 1
-    request = transport.requests[0]
+    assert archive.responses[case["task"]] == case["reference_response"]
+    assert len(archive.requests) == 1
+    request = archive.requests[0]
     assert request["task"] == case["task"]
     payload = json.loads(request["payload"]["messages"][1]["content"])
     assert not ({"case_id", "expected_projection", "reference_response", "review", "gold"} & set(keys_in(payload)))

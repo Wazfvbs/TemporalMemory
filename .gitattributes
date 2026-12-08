@@ -1,4 +1,8 @@
 # Preserve audited dataset bytes across platforms and core.autocrlf settings.
+/docs/archive/design/PROJECT_V0_2_20261013.md text eol=lf
+/docs/validation/next/WAVE*.json text eol=lf
+/data/fixtures/next-*/*.jsonl text eol=lf
+/data/fixtures/next-*/*.json text eol=lf
 /data/TemporalMemory-Eval-v0.1.0.zip binary
 /data/TemporalMemory-Eval-v0.1.0/** -text
 

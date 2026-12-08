@@ -1,0 +1,48 @@
+{"question":"我喜欢哪些编程语言？","need":{"subject":"我","relation":"喜欢","modality":"preference","object_type":"programming_language","wants_list":true},"direct":[{"subject":"我","relation":"喜欢"}]}
+{"question":"我喜欢吃什么水果？","need":{"subject":"我","relation":"喜欢","modality":"preference","object_type":"fruit","wants_list":true},"direct":[{"subject":"我","relation":"喜欢"}]}
+{"question":"工作笔记和协作文档分别用什么？","need":{"subject":"我","relation":"使用","wants_list":true},"direct":[{"subject":"我","relation":"使用","context":[["purpose","工作笔记"]]},{"subject":"我","relation":"使用","context":[["purpose","协作文档"]]}]}
+{"question":"Java 是我的偏好还是周宁的？","need":{"subject":"我或周宁","relation":"喜欢","object":"Java","modality":"preference"},"direct":[{"subject":"我","relation":"喜欢","object":"Java"},{"subject":"周宁","relation":"喜欢","object":"Java"}]}
+{"question":"我写脚本和小型服务分别偏向什么？","need":{"subject":"我","relation":"偏向","wants_list":true,"modality":"preference"},"direct":[{"subject":"我","relation":"偏向","context":[["purpose","小型服务"]]},{"subject":"我","relation":"偏向","context":[["purpose","清洗脚本"]]}]}
+{"question":"2025-12-01 我就喜欢 Rust 吗？","need":{"subject":"我","relation":"喜欢","object":"Rust","modality":"preference","mode":"strict_history","valid_on":"2025-12-01"},"direct":[{"subject":"我","relation":"喜欢","object":"Rust"}]}
+{"question":"星河-01 的业务服务用什么语言？","need":{"subject":"星河-01","relation":"使用","object_type":"programming_language","context":[["purpose","业务服务"]]},"direct":[{"subject":"星河-01","relation":"使用"}]}
+{"question":"海棠项目目前做文本分类用什么？","need":{"subject":"海棠","relation":"使用","context":[["purpose","文本分类"]]},"direct":[{"subject":"海棠","relation":"使用"}]}
+{"question":"哪些项目用 PostgreSQL？","need":{"subject":"项目","relation":"存储","object":"PostgreSQL","wants_list":true},"direct":[{"relation":"存储","object":"PostgreSQL"}]}
+{"question":"星河-01 为什么会同时出现 Go 和 Python？","need":{"subject":"星河-01","relation":"使用","wants_list":true},"direct":[{"subject":"星河-01","relation":"使用","object":"Go"},{"subject":"星河-01","relation":"使用","object":"Python"}]}
+{"question":"海棠已经迁移到 Rust 了吗？","need":{"subject":"海棠","relation":"已实施迁移","object":"Rust","as_stated":true},"direct":[{"subject":"海棠","relation":"已实施迁移","object":"Rust"}]}
+{"question":"我参与的项目里，哪个业务服务用了 Go？","need":{"subject":"我","object":"Go","wants_association":true},"steps":[{"subject":"我","relation":"参与"},{"relation":"使用","object":"Go","context":[["purpose","业务服务"]]}]}
+{"question":"按现在已经知道的信息，我最近报告住在哪里？","need":{"subject":"我","relation":"居住地"},"direct":[{"subject":"我","relation":"居住地"}]}
+{"question":"2026-01-20 我住哪里？","need":{"subject":"我","relation":"居住地","mode":"strict_history","valid_on":"2026-01-20"},"direct":[{"subject":"我","relation":"居住地"}]}
+{"question":"现在回看 2026-01-20，我住哪里？","need":{"subject":"我","relation":"居住地","mode":"strict_history","valid_on":"2026-01-20"},"direct":[{"subject":"我","relation":"居住地"}]}
+{"question":"2026-02-28 我住哪里？","need":{"subject":"我","relation":"居住地","mode":"strict_history","valid_on":"2026-02-28"},"direct":[{"subject":"我","relation":"居住地"}]}
+{"question":"仅凭 3 月 1 日搬入苏州，能确定 3 月 20 日也住在那里吗？","need":{"subject":"我","relation":"居住地","object":"苏州","mode":"strict_history","valid_on":"2026-03-20"},"direct":[{"subject":"我","relation":"居住地","object":"苏州"}]}
+{"question":"最近一次明确报告的居住地是什么？","need":{"subject":"我","relation":"居住地"},"direct":[{"subject":"我","relation":"居住地"}]}
+{"question":"星河-01 第一阶段什么时候截止？","need":{"subject":"星河-01","relation":"截止日期","context":[["phase","第一阶段"]]},"direct":[{"subject":"星河-01","relation":"截止日期"}]}
+{"question":"星河-01 第一阶段的截止日是什么？","need":{"subject":"星河-01","relation":"截止日期","context":[["phase","第一阶段"]]},"direct":[{"subject":"星河-01","relation":"截止日期"}]}
+{"question":"星河-01 第一阶段现在的截止日是什么？","need":{"subject":"星河-01","relation":"截止日期","context":[["phase","第一阶段"]]},"direct":[{"subject":"星河-01","relation":"截止日期"}]}
+{"question":"海棠项目现在截止日是多少？","need":{"subject":"海棠","relation":"截止日期"},"direct":[{"subject":"海棠","relation":"截止日期"}]}
+{"question":"星河-01 的截止日为什么改过两次？","need":{"subject":"星河-01","relation":"截止日期"},"direct":[{"subject":"星河-01","relation":"截止日期"}]}
+{"question":"灯塔预算现在可以确定为多少？","need":{"subject":"灯塔","relation":"预算"},"direct":[{"subject":"灯塔","relation":"预算"}]}
+{"question":"我已经完成了哪些课程？","need":{"subject":"我","relation":"完成","modality":"fact","polarity":"affirmed","object_type":"course","wants_list":true},"direct":[{"subject":"我","relation":"完成"}]}
+{"question":"我已经去成都参会了吗？","need":{"subject":"我","relation":"参加","object":"成都技术会议","modality":"fact"},"direct":[{"subject":"我","relation":"参加","object":"成都技术会议"}]}
+{"question":"Rust 课程学习到哪一步了？","need":{"subject":"我","relation":"完成","as_stated":true},"direct":[{"subject":"我","relation":"完成","object_contains":"Rust"}]}
+{"question":"现在能说我已学完 Rust 异步编程吗？","need":{"subject":"我","relation":"完成","object":"Rust 异步编程","as_stated":true,"object_type":"course"},"direct":[{"subject":"我","relation":"完成","object":"Rust 异步编程"}]}
+{"question":"第二章一定会在下周完成吗？","need":{"subject":"我","relation":"完成","modality":"fact"},"direct":[{"subject":"我","relation":"学习","object_contains":"第二章"},{"subject":"我","relation":"完成","object_contains":"第二章"}]}
+{"question":"差旅批准了吗？","need":{"subject":"公司","relation":"批准差旅","object":"本次差旅","as_stated":true},"direct":[{"subject":"公司","relation":"批准差旅","object":"本次差旅"}]}
+{"question":"谁负责星河-01 的接口开发？","need":{"subject":"负责人","relation":"负责","object":"接口开发","context":[["project","星河-01"]]},"direct":[{"relation":"负责","object":"接口开发"}]}
+{"question":"阿晨喜欢什么编程语言？","need":{"subject":"阿晨","relation":"喜欢","object_type":"programming_language","modality":"preference"},"direct":[{"subject":"阿晨","relation":"喜欢"}]}
+{"question":"陈晨下周要去深圳，是哪位？","need":{"subject":"陈晨","relation":"前往","object":"深圳","modality":"plan","polarity":"affirmed"},"direct":[{"relation":"前往","object":"深圳"}]}
+{"question":"计划去深圳的是哪位陈晨？","need":{"subject":"陈晨","relation":"前往","object":"深圳","modality":"plan","polarity":"affirmed"},"direct":[{"relation":"前往","object":"深圳"}]}
+{"question":"设计组陈晨有哪些已知信息？","need":{"subject":"设计组陈晨","wants_list":true,"as_stated":true},"direct":[{"subject":"设计组陈晨"}]}
+{"question":"因为阿晨喜欢 Go，所以我也喜欢 Go 吗？","need":{"subject":"我","relation":"喜欢","object":"Go","modality":"preference"},"direct":[{"subject":"我","relation":"喜欢","object":"Go"}]}
+{"question":"2026-02-15 我参与的项目使用什么业务语言？","need":{"subject":"我","object_type":"programming_language","wants_list":true,"mode":"strict_history","valid_on":"2026-02-15","wants_association":true},"steps":[{"subject":"我","relation":"参与"},{"relation":"使用","context":[["purpose","业务服务"]]}]}
+{"question":"2026-03-15 我参与的项目使用哪些语言？","need":{"subject":"我","object_type":"programming_language","wants_list":true,"mode":"strict_history","valid_on":"2026-03-15","wants_association":true},"steps":[{"subject":"我","relation":"参与"},{"relation":"使用"}]}
+{"question":"按 5 月 4 日已知信息，3 月 15 日我参与的海棠能连到 Python 吗？","need":{"subject":"我","object":"Python","object_type":"programming_language","mode":"strict_history","valid_on":"2026-03-15","wants_association":true},"steps":[{"subject":"我","relation":"参与","object":"海棠"},{"relation":"使用","object":"Python"}]}
+{"question":"现在回看 3 月 15 日，我参与的海棠使用 Python 吗？","need":{"subject":"我","object":"Python","object_type":"programming_language","mode":"strict_history","valid_on":"2026-03-15","wants_association":true},"steps":[{"subject":"我","relation":"参与","object":"海棠"},{"relation":"使用","object":"Python"}]}
+{"question":"4 月 2 日还能用星河-01 的参与关系推我的业务语言吗？","need":{"subject":"我","object_type":"programming_language","mode":"strict_history","valid_on":"2026-04-02","wants_association":true},"steps":[{"subject":"我","relation":"参与","object":"星河-01"},{"relation":"使用","context":[["purpose","业务服务"]]}]}
+{"question":"从我出发，经参与项目、采用框架，查到维护框架的团队。","need":{"subject":"我","wants_association":true},"steps":[{"subject":"我","relation":"参与"},{"relation":"采用"},{"relation":"维护团队"}]}
+{"question":"灯塔演示的时间地点确定了吗？","need":{"subject":"灯塔演示","relation":"安排"},"direct":[{"subject":"灯塔演示","relation":"安排"}]}
+{"question":"灯塔演示最终安排在什么时候、哪里？","need":{"subject":"灯塔演示","relation":"安排"},"direct":[{"subject":"灯塔演示","relation":"安排"}]}
+{"question":"文档、录屏和任务记录分别用什么？","need":{"subject":"我","relation":"使用","wants_list":true},"direct":[{"subject":"我","relation":"使用","context":[["purpose","文档"]]},{"subject":"我","relation":"使用","context":[["purpose","录屏"]]},{"subject":"我","relation":"使用","context":[["purpose","任务记录"]]}]}
+{"question":"部署清单里有哪些内容？","need":{"subject":"部署清单","relation":"包含","wants_list":true},"direct":[{"subject":"部署清单","relation":"包含"}]}
+{"question":"哪些部署事项完成了，哪些还没完成？","need":{"subject":"部署事项","relation":"进度","wants_list":true,"as_stated":true},"direct":[{"relation":"进度"}]}
+{"question":"灯塔已经正式发布了吗？","need":{"subject":"灯塔","relation":"正式发布"},"direct":[{"subject":"灯塔","relation":"正式发布"}]}
