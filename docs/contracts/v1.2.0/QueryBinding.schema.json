@@ -1,0 +1,62 @@
+{
+  "$defs": {
+    "BoundPath": {
+      "additionalProperties": false,
+      "description": "Concrete existing endpoints and facts selected for a requested relation.",
+      "properties": {
+        "start": {
+          "title": "Start",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "version_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Version Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "start",
+        "target",
+        "version_ids"
+      ],
+      "title": "BoundPath",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "direct_version_ids": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Direct Version Ids",
+      "type": "array"
+    },
+    "gaps": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Gaps",
+      "type": "array"
+    },
+    "paths": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/BoundPath"
+      },
+      "title": "Paths",
+      "type": "array"
+    }
+  },
+  "title": "QueryBinding",
+  "type": "object"
+}

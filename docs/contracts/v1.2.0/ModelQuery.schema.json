@@ -1,0 +1,288 @@
+{
+  "$defs": {
+    "ConditionProposition": {
+      "additionalProperties": false,
+      "properties": {
+        "object": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object"
+        },
+        "polarity": {
+          "enum": [
+            "affirmed",
+            "negated"
+          ],
+          "title": "Polarity",
+          "type": "string"
+        },
+        "predicate": {
+          "minLength": 1,
+          "title": "Predicate",
+          "type": "string"
+        },
+        "project_scope": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Scope"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "time_scope": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time Scope"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "polarity"
+      ],
+      "title": "ConditionProposition",
+      "type": "object"
+    },
+    "Conditional": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "proposition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConditionProposition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state": {
+          "const": "conditional",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "basis"
+      ],
+      "title": "Conditional",
+      "type": "object"
+    },
+    "Unconditional": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "state": {
+          "const": "unconditional",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "basis"
+      ],
+      "title": "Unconditional",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "as_stated": {
+      "default": false,
+      "title": "As Stated",
+      "type": "boolean"
+    },
+    "condition": {
+      "anyOf": [
+        {
+          "discriminator": {
+            "mapping": {
+              "conditional": "#/$defs/Conditional",
+              "unconditional": "#/$defs/Unconditional"
+            },
+            "propertyName": "state"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Unconditional"
+            },
+            {
+              "$ref": "#/$defs/Conditional"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Condition"
+    },
+    "context": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Context",
+      "type": "object"
+    },
+    "known_as_of": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Known As Of"
+    },
+    "modality": {
+      "anyOf": [
+        {
+          "enum": [
+            "fact",
+            "preference",
+            "plan",
+            "hypothesis"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Modality"
+    },
+    "mode": {
+      "default": "latest_known",
+      "enum": [
+        "latest_known",
+        "strict_history"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "object": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Object"
+    },
+    "object_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Object Type"
+    },
+    "polarity": {
+      "anyOf": [
+        {
+          "enum": [
+            "affirmed",
+            "negated",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Polarity"
+    },
+    "relation": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Relation"
+    },
+    "subject": {
+      "default": "我",
+      "title": "Subject",
+      "type": "string"
+    },
+    "valid_on": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Valid On"
+    },
+    "wants_association": {
+      "default": false,
+      "title": "Wants Association",
+      "type": "boolean"
+    },
+    "wants_list": {
+      "default": false,
+      "title": "Wants List",
+      "type": "boolean"
+    }
+  },
+  "title": "ModelQuery",
+  "type": "object"
+}

@@ -92,6 +92,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rebuild/runs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Run */
+        post: operations["cancel_run_api_rebuild_runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rebuild/runs/{run_id}/events": {
         parameters: {
             query?: never;
@@ -153,6 +170,57 @@ export interface paths {
         };
         /** Session */
         get: operations["session_api_rebuild_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rebuild/sessions/{session_id}/clarifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Clarifications */
+        get: operations["list_clarifications_api_rebuild_sessions__session_id__clarifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rebuild/sessions/{session_id}/clarifications/{proposal_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Clarification */
+        post: operations["resolve_clarification_api_rebuild_sessions__session_id__clarifications__proposal_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rebuild/sessions/{session_id}/evidence-pages/{cursor}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evidence Page */
+        get: operations["evidence_page_api_rebuild_sessions__session_id__evidence_pages__cursor__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -380,16 +448,63 @@ export interface components {
             qualifications: components["schemas"]["EvidenceQualification"][];
             /**
              * Read Protocol
-             * @default next-read-view-v3
+             * @default next-read-view-v4
              * @constant
              */
-            read_protocol: "next-read-view-v3";
+            read_protocol: "next-read-view-v4";
             /** Records */
             records: components["schemas"]["MemoryView"][];
             /** Session Id */
             session_id: string;
             /** Valid On */
             valid_on: string | null;
+        };
+        /** Clarification */
+        Clarification: {
+            /** Candidates */
+            candidates: components["schemas"]["ClarificationTarget"][];
+            /**
+             * Committed Version Ids
+             * @default []
+             */
+            committed_version_ids: string[];
+            comparison: components["schemas"]["ComparisonResult"];
+            deferred: components["schemas"]["DeferredProposal"];
+            resolution: components["schemas"]["Resolution-Output"] | null;
+            /** Resolution Run Id */
+            resolution_run_id: string | null;
+            /** Resolution Source Id */
+            resolution_source_id: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /**
+             * Status
+             * @default pending
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "ignored";
+        };
+        /** ClarificationListResponse */
+        ClarificationListResponse: {
+            /**
+             * Api Protocol
+             * @default next-api-v1
+             * @constant
+             */
+            api_protocol: "next-api-v1";
+            /** Clarifications */
+            clarifications: components["schemas"]["Clarification"][];
+            /** Session Id */
+            session_id: string;
+        };
+        /** ClarificationTarget */
+        ClarificationTarget: {
+            /** Expected Version Id */
+            expected_version_id: string;
+            /** Memory Id */
+            memory_id: string;
+            /** Version Id */
+            version_id: string;
         };
         /** CommitResult */
         CommitResult: {
@@ -422,6 +537,37 @@ export interface components {
             same_identity: boolean;
             /** Target Memory Id */
             target_memory_id: string | null;
+            /** Target Version Id */
+            target_version_id: string | null;
+        };
+        /** ConditionProposition */
+        ConditionProposition: {
+            /** Object */
+            object: string | null;
+            /**
+             * Polarity
+             * @enum {string}
+             */
+            polarity: "affirmed" | "negated";
+            /** Predicate */
+            predicate: string;
+            /** Project Scope */
+            project_scope: string | null;
+            /** Subject */
+            subject: string;
+            /** Time Scope */
+            time_scope: string | null;
+        };
+        /** Conditional */
+        Conditional: {
+            /** Basis */
+            basis: string;
+            proposition: components["schemas"]["ConditionProposition"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            state: "conditional";
         };
         /** Coverage */
         Coverage: {
@@ -476,22 +622,74 @@ export interface components {
              */
             issues: components["schemas"]["RequestIssue"][];
         };
+        /** EvidenceBudget */
+        "EvidenceBudget-Input": {
+            /**
+             * Max Model Tokens
+             * @default 131072
+             */
+            max_model_tokens: number;
+            /**
+             * Max Source Chars
+             * @default 32768
+             */
+            max_source_chars: number;
+            /**
+             * Max Sources
+             * @default 256
+             */
+            max_sources: number;
+            /**
+             * Max Versions
+             * @default 128
+             */
+            max_versions: number;
+        };
+        /** EvidenceBudget */
+        "EvidenceBudget-Output": {
+            /**
+             * Max Model Tokens
+             * @default 131072
+             */
+            max_model_tokens: number;
+            /**
+             * Max Source Chars
+             * @default 32768
+             */
+            max_source_chars: number;
+            /**
+             * Max Sources
+             * @default 256
+             */
+            max_sources: number;
+            /**
+             * Max Versions
+             * @default 128
+             */
+            max_versions: number;
+        };
         /** EvidencePackage */
         EvidencePackage: {
+            budget: components["schemas"]["EvidenceBudget-Output"] | null;
             coverage: components["schemas"]["Coverage"];
             /**
              * Evidence Protocol
-             * @default next-evidence-v6
+             * @default next-evidence-v7
              * @enum {string}
              */
-            evidence_protocol: "next-evidence-v5" | "next-evidence-v6";
+            evidence_protocol: "next-evidence-v5" | "next-evidence-v6" | "next-evidence-v7";
             /**
              * Gaps
              * @default []
              */
             gaps: string[];
+            /** Identity Dependencies */
+            identity_dependencies: {
+                [key: string]: string[];
+            };
             /** Known As Of */
             known_as_of: string | null;
+            page: components["schemas"]["EvidencePage"] | null;
             /**
              * Path Qualifications
              * @default []
@@ -514,10 +712,10 @@ export interface components {
             qualifications: components["schemas"]["EvidenceQualification"][];
             /**
              * Read Protocol
-             * @default next-read-view-v3
+             * @default next-read-view-v4
              * @enum {string}
              */
-            read_protocol: "next-read-view-v2" | "next-read-view-v3";
+            read_protocol: "next-read-view-v2" | "next-read-view-v3" | "next-read-view-v4";
             /**
              * Records
              * @default []
@@ -534,6 +732,24 @@ export interface components {
              * @default []
              */
             witnesses: components["schemas"]["MemoryView"][];
+        };
+        /** EvidencePage */
+        EvidencePage: {
+            /** Eligible Facts */
+            eligible_facts: number;
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Number */
+            number: number;
+            /**
+             * Omitted Versions
+             * @default []
+             */
+            omitted_versions: string[];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Total Pages */
+            total_pages: number;
         };
         /** EvidencePath */
         EvidencePath: {
@@ -569,6 +785,8 @@ export interface components {
              * @default 0
              */
             fact_count: number;
+            /** Input Token Bound */
+            input_token_bound: number | null;
             /**
              * Memory Count
              * @default 0
@@ -579,11 +797,18 @@ export interface components {
              * @default 0
              */
             provenance_source_count: number;
+            /** Reserved Output Tokens */
+            reserved_output_tokens: number | null;
             /**
              * Source Char Count
              * @default 0
              */
             source_char_count: number;
+            /**
+             * Version Count
+             * @default 0
+             */
+            version_count: number;
         };
         /** GraphEdge */
         GraphEdge: {
@@ -593,6 +818,12 @@ export interface components {
             memory_id: string;
             /** Relation */
             relation: string;
+            /**
+             * Role
+             * @default fact
+             * @enum {string}
+             */
+            role: "fact" | "browse_context";
             /** Source */
             source: string;
             /**
@@ -632,10 +863,10 @@ export interface components {
             qualifications: components["schemas"]["EvidenceQualification"][];
             /**
              * Read Protocol
-             * @default next-read-view-v3
+             * @default next-read-view-v4
              * @constant
              */
-            read_protocol: "next-read-view-v3";
+            read_protocol: "next-read-view-v4";
             /** Session Id */
             session_id: string;
             /** Valid On */
@@ -754,6 +985,8 @@ export interface components {
             session_id: string;
             /** Target Memory Id */
             target_memory_id: string | null;
+            /** Target Version Id */
+            target_version_id: string | null;
         };
         /**
          * MemoryChangeSet
@@ -762,6 +995,8 @@ export interface components {
         MemoryChangeSet: {
             /** Changes */
             changes: components["schemas"]["MemoryChange"][];
+            /** Decision Source Id */
+            decision_source_id: string | null;
             /** Session Id */
             session_id: string;
             /** Source Id */
@@ -770,7 +1005,7 @@ export interface components {
         /** MemoryContent */
         MemoryContent: {
             /** Condition */
-            condition: string | null;
+            condition: (components["schemas"]["Unconditional"] | components["schemas"]["Conditional"]) | string | null;
             /**
              * Context
              * @default []
@@ -818,6 +1053,8 @@ export interface components {
             source_id: string;
             /** Target Memory Id */
             target_memory_id: string | null;
+            /** Target Version Id */
+            target_version_id: string | null;
         };
         /** MemoryVersion */
         MemoryVersion: {
@@ -846,6 +1083,8 @@ export interface components {
             /** Source Observation */
             source_observation: string | null;
             source_quote: components["schemas"]["SourceQuote"] | null;
+            /** Target Version Id */
+            target_version_id: string | null;
             /** Version Id */
             version_id: string;
         };
@@ -948,7 +1187,7 @@ export interface components {
              * Run State
              * @enum {string}
              */
-            run_state: "queued" | "running" | "completed" | "failed" | "interrupted";
+            run_state: "queued" | "running" | "completed" | "failed" | "interrupted" | "cancelled";
             /** Semantic Mode */
             semantic_mode: string;
             /**
@@ -986,6 +1225,16 @@ export interface components {
             /** Version Ids */
             version_ids: string[];
         };
+        /** ProposalProgress */
+        ProposalProgress: {
+            /** Proposal Id */
+            proposal_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "committed" | "failed" | "pending" | "needs_clarification" | "already_supported";
+        };
         /** QueryBinding */
         QueryBinding: {
             /**
@@ -1006,6 +1255,7 @@ export interface components {
         };
         /** QueryCreate */
         QueryCreate: {
+            evidence_budget?: components["schemas"]["EvidenceBudget-Input"] | null;
             /** Known As Of */
             known_as_of?: string | null;
             /** Question */
@@ -1016,12 +1266,17 @@ export interface components {
         /** QueryNeed */
         QueryNeed: {
             /**
+             * As Stated
+             * @default false
+             */
+            as_stated: boolean;
+            /**
              * Clarification Gaps
              * @default []
              */
             clarification_gaps: string[];
             /** Condition */
-            condition: string | null;
+            condition: (components["schemas"]["Unconditional"] | components["schemas"]["Conditional"]) | string | null;
             /**
              * Context
              * @default []
@@ -1101,7 +1356,7 @@ export interface components {
              * Run State
              * @enum {string}
              */
-            run_state: "queued" | "running" | "completed" | "failed" | "interrupted";
+            run_state: "queued" | "running" | "completed" | "failed" | "interrupted" | "cancelled";
             /** Session Id */
             session_id: string;
             /**
@@ -1118,6 +1373,82 @@ export interface components {
             location: (string | number)[];
             /** Message */
             message: string;
+        };
+        /** Resolution */
+        "Resolution-Input": {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "confirm" | "ignore";
+            /** Expected Version Id */
+            expected_version_id?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** Target Memory Id */
+            target_memory_id?: string | null;
+            /** Target Version Id */
+            target_version_id?: string | null;
+        };
+        /** Resolution */
+        "Resolution-Output": {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "confirm" | "ignore";
+            /** Expected Version Id */
+            expected_version_id: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Target Memory Id */
+            target_memory_id: string | null;
+            /** Target Version Id */
+            target_version_id: string | null;
+        };
+        /** ResolveRunResponse */
+        ResolveRunResponse: {
+            /**
+             * Api Protocol
+             * @default next-api-v1
+             * @constant
+             */
+            api_protocol: "next-api-v1";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            error: components["schemas"]["OperationError"] | null;
+            /** Events */
+            events: components["schemas"]["RunEvent"][];
+            /**
+             * Kind
+             * @default resolve
+             * @constant
+             */
+            kind: "resolve";
+            result: components["schemas"]["Clarification"] | null;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Run Protocol
+             * @default next-runs-v3
+             * @constant
+             */
+            run_protocol: "next-runs-v3";
+            /**
+             * Run State
+             * @enum {string}
+             */
+            run_state: "queued" | "running" | "completed" | "failed" | "interrupted" | "cancelled";
+            /** Session Id */
+            session_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** RunEvent */
         RunEvent: {
@@ -1278,6 +1609,11 @@ export interface components {
             valid_from: string | null;
             /** Valid To */
             valid_to: string | null;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
         };
         /**
          * TimeClaim
@@ -1296,8 +1632,20 @@ export interface components {
              * @enum {string}
              */
             role: "observed" | "valid_from" | "valid_to";
+            /** Role Basis */
+            role_basis: string | null;
             /** Value */
             value: string;
+        };
+        /** Unconditional */
+        Unconditional: {
+            /** Basis */
+            basis: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            state: "unconditional";
         };
         /** VersionsResponse */
         VersionsResponse: {
@@ -1344,6 +1692,11 @@ export interface components {
              */
             pending_proposal_ids: string[];
             /**
+             * Proposal Progress
+             * @default []
+             */
+            proposal_progress: components["schemas"]["ProposalProgress"][];
+            /**
              * Proposals
              * @default []
              */
@@ -1367,10 +1720,10 @@ export interface components {
             warnings: string[];
             /**
              * Write Protocol
-             * @default next-write-v3
-             * @constant
+             * @default next-write-v4
+             * @enum {string}
              */
-            write_protocol: "next-write-v3";
+            write_protocol: "next-write-v3" | "next-write-v4";
         };
         /** WriteRunResponse */
         WriteRunResponse: {
@@ -1407,7 +1760,7 @@ export interface components {
              * Run State
              * @enum {string}
              */
-            run_state: "queued" | "running" | "completed" | "failed" | "interrupted";
+            run_state: "queued" | "running" | "completed" | "failed" | "interrupted" | "cancelled";
             /** Session Id */
             session_id: string;
             /**
@@ -1612,7 +1965,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["LegacyRunResponse"];
+                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["ResolveRunResponse"] | components["schemas"]["LegacyRunResponse"];
                 };
             };
             /** @description Not Found */
@@ -1672,6 +2025,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_run_api_rebuild_runs__run_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["ResolveRunResponse"] | components["schemas"]["LegacyRunResponse"];
                 };
             };
             /** @description Not Found */
@@ -2006,6 +2417,199 @@ export interface operations {
             };
         };
     };
+    list_clarifications_api_rebuild_sessions__session_id__clarifications_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClarificationListResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resolve_clarification_api_rebuild_sessions__session_id__clarifications__proposal_id__resolve_post: {
+        parameters: {
+            query?: {
+                wait?: boolean;
+            };
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                session_id: string;
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Resolution-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["ResolveRunResponse"] | components["schemas"]["LegacyRunResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["ResolveRunResponse"] | components["schemas"]["LegacyRunResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    evidence_page_api_rebuild_sessions__session_id__evidence_pages__cursor__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                cursor: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidencePackage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     graph_api_rebuild_sessions__session_id__graph_get: {
         parameters: {
             query?: {
@@ -2214,7 +2818,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["LegacyRunResponse"];
+                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["ResolveRunResponse"] | components["schemas"]["LegacyRunResponse"];
                 };
             };
             /** @description Accepted */
@@ -2223,7 +2827,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["LegacyRunResponse"];
+                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["ResolveRunResponse"] | components["schemas"]["LegacyRunResponse"];
                 };
             };
             /** @description Not Found */
@@ -2289,7 +2893,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["LegacyRunResponse"];
+                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["ResolveRunResponse"] | components["schemas"]["LegacyRunResponse"];
                 };
             };
             /** @description Accepted */
@@ -2298,7 +2902,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["LegacyRunResponse"];
+                    "application/json": components["schemas"]["WriteRunResponse"] | components["schemas"]["QueryRunResponse"] | components["schemas"]["ResolveRunResponse"] | components["schemas"]["LegacyRunResponse"];
                 };
             };
             /** @description Not Found */

@@ -1,0 +1,55 @@
+{
+  "additionalProperties": false,
+  "description": "Semantic proposal consumed by M; it is not an approved operation.",
+  "properties": {
+    "reason": {
+      "default": "model_or_local_comparison",
+      "title": "Reason",
+      "type": "string"
+    },
+    "relation": {
+      "default": "new",
+      "enum": [
+        "equivalent",
+        "compatible",
+        "contradictory",
+        "uncertain",
+        "new"
+      ],
+      "title": "Relation",
+      "type": "string"
+    },
+    "same_identity": {
+      "default": false,
+      "title": "Same Identity",
+      "type": "boolean"
+    },
+    "target_memory_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Memory Id"
+    },
+    "target_version_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Version Id"
+    }
+  },
+  "title": "ComparisonResult",
+  "type": "object"
+}

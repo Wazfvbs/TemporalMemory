@@ -1,0 +1,32 @@
+{
+  "compatibility": "HTTP and semantic schemas match 1.2.0. The offline batch format adds source lines, cutoff view metadata, and per-row import receipts.",
+  "evaluation": "Descriptive citation counts only; frozen V3 benchmark protocol unchanged.",
+  "sha256": {
+    "AnswerContext.schema.json": "bd685700117d1026312191ea74362c4ecbd7bcca46026f8c99c892f6ea840ee0",
+    "AnswerDraft.schema.json": "5f3232e5ffd40d28c5d2f90510d04a88d94e97f9494d530f07d9204f52d934fc",
+    "BatchFileLine.schema.json": "c0a3ac3c90835586b829909eefabc0fbedea265d7293b01fa743b2c9eb3db4de",
+    "BatchImportReport.schema.json": "18ef0a8e14a6a94d3240fa07ca0e1567994bf0ec15c82e8b5d21446fab3ce04c",
+    "ComparisonResult.schema.json": "5df3f03bd4d99151b704a17c53d20184aac5c6f02f9df1fdbd8a79f1a8fe5fee",
+    "ExtractionResponse.schema.json": "3ca1af5cbee89cd9c62a7a453f37aaec20653524ef5394a866388167fd368cf6",
+    "ModelQuery.schema.json": "f673d5b92fcfadd437daad69a530b66405f0ca7a49a1942be81a0e66616cc94f",
+    "QueryBinding.schema.json": "393a0a516b772263ee66386d57adbc82cef267d89a81edd183269c5a4ff1fee4",
+    "RunEvent.schema.json": "d59f37b7677e8d4b74f6a49e0a892e2ca7995c8e3e9f5532300a59bf2304313e",
+    "openapi.json": "d38c15dd2d0f5cb44d659181ebd7a46ff3b0cfdca3e713b520ff1521fc245f3b"
+  },
+  "versions": {
+    "api": "next-api-v1",
+    "architecture": "next-architecture-v1",
+    "batch_client": "next-source-batch-v1",
+    "bundle": "1.3.0",
+    "evaluation_summary": "next-result-summary-v1",
+    "events": "next-events-v2",
+    "evidence": "next-evidence-v7",
+    "observation": "next-observation-v1",
+    "read": "next-read-view-v4",
+    "resolution_runs": "next-runs-v3",
+    "runs": "next-runs-v2",
+    "semantic": "next-semantic-v4",
+    "software": "0.2.0a1",
+    "write": "next-write-v4"
+  }
+}

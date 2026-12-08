@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {MessageCreate, QueryCreate, RunEvent, CurrentRunResponse, LegacyRunResponse} from './next-contracts';
-import {currentRun, decodeEvent, errorText, mergeRunEvents, NextApiError, readRun, submitRun, terminalRun, type SavedRun} from './nextApi';
+import {cancelQueuedRun, currentRun, decodeEvent, errorText, mergeRunEvents, NextApiError, readRun, submitRun, terminalRun, type SavedRun} from './nextApi';
 
 type Operation = {sessionId: string} & (
   {kind: 'write'; body: MessageCreate} | {kind: 'query'; body: QueryCreate}
@@ -92,7 +92,7 @@ export function useNextRun() {
               const incoming = decodeEvent(JSON.parse(event.data));
               if (incoming.run_id !== runId) return;
               setEvents(old => mergeRunEvents(old, [incoming]));
-              if (incoming.stage === 'run' && incoming.status !== 'started') void load();
+              if (incoming.stage === 'cancel' || (incoming.stage === 'run' && incoming.status !== 'started')) void load();
             } catch (cause) {
               setError(errorText(cause)); void load();
             }
@@ -149,7 +149,17 @@ export function useNextRun() {
     } else await send(operation);
   }
 
-  return {run, legacyRun, runId, events, pending, connection, error, submit, recoverSubmission,
+  async function cancelQueued() {
+    if (run?.run_state !== 'queued') return;
+    try {receive(await cancelQueuedRun(run.run_id));}
+    catch (cause) {
+      if (cause instanceof NextApiError && cause.code === 'run_not_queued') {
+        try {receive(await readRun(run.run_id));} catch (readError) {setError(errorText(readError));}
+      } else setError(errorText(cause));
+    }
+  }
+
+  return {run, legacyRun, runId, events, pending, connection, error, submit, recoverSubmission, cancelQueued,
     initialSessionId: initial.sessionId,
     busy: submitting || (!!runId && !run && !legacyRun && !unavailable) || (!!run && !terminalRun(run.run_state)),
     awaitingReceipt: !!pending && !pending.runId};

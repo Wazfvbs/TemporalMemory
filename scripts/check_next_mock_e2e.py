@@ -3,6 +3,7 @@
 Uses built frontend assets and the project Python environment for the backend.
 No API interception, .env loading, model service or user-service restart.
 """
+import argparse
 import json
 import os
 from pathlib import Path
@@ -17,7 +18,6 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "runs/contract-alignment-20261123/browser"
 SERVER = """
 import sys, threading
 import uvicorn
@@ -33,8 +33,14 @@ server.run()
 
 
 def main():
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    case_dir = OUTPUT / datetime.now(timezone.utc).strftime("e2e-%Y%m%dT%H%M%S%fZ")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="New directory for the SQLite database, screenshots and results.")
+    args = parser.parse_args()
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    output = (args.output or ROOT / "runs" / f"next-mock-browser-{stamp}").resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    print(f"Browser evidence: {output}", flush=True)
+    case_dir = output / "backend"
     case_dir.mkdir()
     database = case_dir / "memory.sqlite3"
     with socket.socket() as listener:
@@ -55,7 +61,7 @@ def main():
                                 str(database), str(port)], cwd=ROOT, env=env,
                                stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT,
                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    outcome = {"database": str(database.relative_to(ROOT)), "port": port, "checks": checks,
+    outcome = {"database": str(database), "port": port, "checks": checks,
                "page_errors": errors, "model_mode": "MockSemanticAdapter", "paid_model_calls": 0,
                "api_interception": False, "user_services_changed": False}
     try:
@@ -99,12 +105,12 @@ def main():
             expect(page.get_by_role("heading", name="回答 · 有证据支持", exact=True)).to_be_visible(timeout=15000)
             query_id = parse_qs(urlparse(page.url).query)["run"][0]
             answer = read_json(f"/api/rebuild/runs/{query_id}")
-            assert answer["result"]["evidence"]["evidence_protocol"] == "next-evidence-v6"
+            assert answer["result"]["evidence"]["evidence_protocol"] == "next-evidence-v7"
             for language in ("Python", "Go", "Rust"):
                 assert language in answer["result"]["text"]
             assert len(answer["result"]["version_citations"]) == 3
             assert len(answer["result"]["memory_citations"]) == 3
-            expect(page.get_by_text("next-evidence-v6 · 来源引用指向所引版本的直接支持来源。", exact=True)).to_be_visible()
+            expect(page.get_by_text("next-evidence-v7 · 来源引用指向所引版本的直接支持来源。", exact=True)).to_be_visible()
             (case_dir / "query.json").write_text(json.dumps(answer, ensure_ascii=False, indent=2), encoding="utf-8")
             checks.append("browser_query_three_values_and_version_source_citations")
 
@@ -127,9 +133,9 @@ def main():
             page.reload()
             expect(page.get_by_role("heading", name="回答 · 有证据支持", exact=True)).to_be_visible(timeout=10000)
             assert len(posts) == count
-            page.screenshot(path=str(OUTPUT / "next-mock-e2e.png"), full_page=True)
+            page.screenshot(path=str(output / "next-mock-e2e.png"), full_page=True)
             page.get_by_role("heading", name="回答 · 有证据支持", exact=True).locator("..").screenshot(
-                path=str(OUTPUT / "next-mock-answer.png"))
+                path=str(output / "next-mock-answer.png"))
             checks.append("refresh_recovers_actual_persisted_query_without_post")
 
             page.get_by_placeholder("自然语言提问，例如：我喜欢什么编程语言？").fill("当时喜欢什么编程语言")
@@ -148,7 +154,7 @@ def main():
             browser.close()
         outcome["status"] = "passed"
     except Exception as exc:
-        outcome.update(status="failed", failure=str(exc))
+        outcome.update(status="failed", error_type=type(exc).__name__, failure=str(exc))
         raise
     finally:
         if process.stdin:
@@ -163,7 +169,7 @@ def main():
             process.wait(timeout=10)
         log.close()
         outcome.update(backend_exit_code=process.returncode, posts=posts, isolated_backend_stopped=True)
-        (OUTPUT / "mock-e2e-result.json").write_text(json.dumps(outcome, ensure_ascii=False, indent=2), encoding="utf-8")
+        (output / "mock-e2e-result.json").write_text(json.dumps(outcome, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"PASS actual Mock HTTP/browser/SQLite E2E: {len(checks)} checks; paid model calls 0")
 
 

@@ -1,0 +1,5562 @@
+{
+  "components": {
+    "schemas": {
+      "AnswerDraft": {
+        "additionalProperties": false,
+        "description": "The model proposes wording and version references, never truth status.",
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "version_citations": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Version Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "version_citations"
+        ],
+        "title": "AnswerDraft",
+        "type": "object"
+      },
+      "AnswerResult": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Error"
+          },
+          "answer_mode": {
+            "default": "model",
+            "enum": [
+              "model",
+              "fallback",
+              "clarification"
+            ],
+            "title": "Answer Mode",
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidencePackage"
+          },
+          "memory_citations": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Memory Citations",
+            "type": "array"
+          },
+          "query_binding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueryBinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "query_need": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueryNeed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "source_citations": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Citations",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "partial",
+              "unknown",
+              "conflicting",
+              "unsupported",
+              "needs_clarification"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "version_citations": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Version Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query_need",
+          "query_binding",
+          "answer_draft",
+          "answer_mode",
+          "answer_error",
+          "version_citations",
+          "question",
+          "text",
+          "status",
+          "memory_citations",
+          "source_citations",
+          "evidence"
+        ],
+        "title": "AnswerResult",
+        "type": "object"
+      },
+      "ArchitectureConnection": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "ArchitectureConnection",
+        "type": "object"
+      },
+      "ArchitectureModule": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "title": "ArchitectureModule",
+        "type": "object"
+      },
+      "ArchitectureResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/ArchitectureConnection"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "kind": {
+            "const": "declared_architecture",
+            "default": "declared_architecture",
+            "title": "Kind",
+            "type": "string"
+          },
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ArchitectureModule"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "protocol": {
+            "const": "next-architecture-v1",
+            "default": "next-architecture-v1",
+            "title": "Protocol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol",
+          "kind",
+          "modules",
+          "connections"
+        ],
+        "title": "ArchitectureResponse",
+        "type": "object"
+      },
+      "BoundPath": {
+        "additionalProperties": false,
+        "description": "Concrete existing endpoints and facts selected for a requested relation.",
+        "properties": {
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "start",
+          "target",
+          "version_ids"
+        ],
+        "title": "BoundPath",
+        "type": "object"
+      },
+      "BrowseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "known_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known As Of"
+          },
+          "qualifications": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceQualification"
+            },
+            "title": "Qualifications",
+            "type": "array"
+          },
+          "read_protocol": {
+            "const": "next-read-view-v4",
+            "default": "next-read-view-v4",
+            "title": "Read Protocol",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/MemoryView"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "valid_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid On"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "session_id",
+          "read_protocol",
+          "known_as_of",
+          "valid_on",
+          "records",
+          "qualifications"
+        ],
+        "title": "BrowseResponse",
+        "type": "object"
+      },
+      "Clarification": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/ClarificationTarget"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "committed_version_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Committed Version Ids",
+            "type": "array"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/ComparisonResult"
+          },
+          "deferred": {
+            "$ref": "#/components/schemas/DeferredProposal"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Resolution-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolution_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Run Id"
+          },
+          "resolution_source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Source Id"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "status": {
+            "default": "pending",
+            "enum": [
+              "pending",
+              "confirmed",
+              "ignored"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deferred",
+          "candidates",
+          "comparison",
+          "status",
+          "resolution",
+          "resolved_at",
+          "resolution_run_id",
+          "resolution_source_id",
+          "committed_version_ids"
+        ],
+        "title": "Clarification",
+        "type": "object"
+      },
+      "ClarificationListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "clarifications": {
+            "items": {
+              "$ref": "#/components/schemas/Clarification"
+            },
+            "title": "Clarifications",
+            "type": "array"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "session_id",
+          "clarifications"
+        ],
+        "title": "ClarificationListResponse",
+        "type": "object"
+      },
+      "ClarificationTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version_id": {
+            "title": "Expected Version Id",
+            "type": "string"
+          },
+          "memory_id": {
+            "title": "Memory Id",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "memory_id",
+          "version_id",
+          "expected_version_id"
+        ],
+        "title": "ClarificationTarget",
+        "type": "object"
+      },
+      "CommitResult": {
+        "additionalProperties": false,
+        "properties": {
+          "change_set": {
+            "$ref": "#/components/schemas/MemoryChangeSet"
+          },
+          "memory_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Memory Ids",
+            "type": "array"
+          },
+          "version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "change_set",
+          "memory_ids",
+          "version_ids"
+        ],
+        "title": "CommitResult",
+        "type": "object"
+      },
+      "ComparisonResult": {
+        "additionalProperties": false,
+        "description": "Semantic proposal consumed by M; it is not an approved operation.",
+        "properties": {
+          "reason": {
+            "default": "model_or_local_comparison",
+            "title": "Reason",
+            "type": "string"
+          },
+          "relation": {
+            "default": "new",
+            "enum": [
+              "equivalent",
+              "compatible",
+              "contradictory",
+              "uncertain",
+              "new"
+            ],
+            "title": "Relation",
+            "type": "string"
+          },
+          "same_identity": {
+            "default": false,
+            "title": "Same Identity",
+            "type": "boolean"
+          },
+          "target_memory_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Memory Id"
+          },
+          "target_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Version Id"
+          }
+        },
+        "required": [
+          "relation",
+          "target_memory_id",
+          "target_version_id",
+          "same_identity",
+          "reason"
+        ],
+        "title": "ComparisonResult",
+        "type": "object"
+      },
+      "ConditionProposition": {
+        "additionalProperties": false,
+        "properties": {
+          "object": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object"
+          },
+          "polarity": {
+            "enum": [
+              "affirmed",
+              "negated"
+            ],
+            "title": "Polarity",
+            "type": "string"
+          },
+          "predicate": {
+            "minLength": 1,
+            "title": "Predicate",
+            "type": "string"
+          },
+          "project_scope": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Scope"
+          },
+          "subject": {
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          },
+          "time_scope": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Scope"
+          }
+        },
+        "required": [
+          "subject",
+          "predicate",
+          "object",
+          "polarity",
+          "time_scope",
+          "project_scope"
+        ],
+        "title": "ConditionProposition",
+        "type": "object"
+      },
+      "Conditional": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "proposition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConditionProposition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "const": "conditional",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "basis",
+          "proposition"
+        ],
+        "title": "Conditional",
+        "type": "object"
+      },
+      "Coverage": {
+        "additionalProperties": false,
+        "properties": {
+          "enumeration_complete": {
+            "default": false,
+            "title": "Enumeration Complete",
+            "type": "boolean"
+          },
+          "matched_count": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bound candidates before applicability; unknown when recall is truncated",
+            "title": "Matched Count"
+          },
+          "reason": {
+            "default": "full_scope",
+            "title": "Reason",
+            "type": "string"
+          },
+          "returned_count": {
+            "title": "Returned Count",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "unresolved_type_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Unresolved Type Count",
+            "type": "integer"
+          },
+          "visible_count": {
+            "title": "Visible Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "matched_count",
+          "unresolved_type_count",
+          "enumeration_complete",
+          "visible_count",
+          "returned_count",
+          "truncated",
+          "reason"
+        ],
+        "title": "Coverage",
+        "type": "object"
+      },
+      "DeferredProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/MemoryProposal"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal",
+          "reason"
+        ],
+        "title": "DeferredProposal",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/OperationError"
+          },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RequestIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "error",
+          "issues"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "EvidenceBudget-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "max_model_tokens": {
+            "default": 131072,
+            "minimum": 1.0,
+            "title": "Max Model Tokens",
+            "type": "integer"
+          },
+          "max_source_chars": {
+            "default": 32768,
+            "minimum": 1.0,
+            "title": "Max Source Chars",
+            "type": "integer"
+          },
+          "max_sources": {
+            "default": 256,
+            "minimum": 1.0,
+            "title": "Max Sources",
+            "type": "integer"
+          },
+          "max_versions": {
+            "default": 128,
+            "minimum": 1.0,
+            "title": "Max Versions",
+            "type": "integer"
+          }
+        },
+        "title": "EvidenceBudget",
+        "type": "object"
+      },
+      "EvidenceBudget-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "max_model_tokens": {
+            "default": 131072,
+            "minimum": 1.0,
+            "title": "Max Model Tokens",
+            "type": "integer"
+          },
+          "max_source_chars": {
+            "default": 32768,
+            "minimum": 1.0,
+            "title": "Max Source Chars",
+            "type": "integer"
+          },
+          "max_sources": {
+            "default": 256,
+            "minimum": 1.0,
+            "title": "Max Sources",
+            "type": "integer"
+          },
+          "max_versions": {
+            "default": 128,
+            "minimum": 1.0,
+            "title": "Max Versions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "max_versions",
+          "max_sources",
+          "max_source_chars",
+          "max_model_tokens"
+        ],
+        "title": "EvidenceBudget",
+        "type": "object"
+      },
+      "EvidencePackage": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceBudget-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "evidence_protocol": {
+            "default": "next-evidence-v7",
+            "enum": [
+              "next-evidence-v5",
+              "next-evidence-v6",
+              "next-evidence-v7"
+            ],
+            "title": "Evidence Protocol",
+            "type": "string"
+          },
+          "gaps": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "identity_dependencies": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Identity Dependencies",
+            "type": "object"
+          },
+          "known_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known As Of"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidencePage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path_qualifications": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PathQualification"
+            },
+            "title": "Path Qualifications",
+            "type": "array"
+          },
+          "paths": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EvidencePath"
+            },
+            "title": "Paths",
+            "type": "array"
+          },
+          "provenance_sources": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SourceMessage"
+            },
+            "title": "Provenance Sources",
+            "type": "array"
+          },
+          "qualifications": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EvidenceQualification"
+            },
+            "title": "Qualifications",
+            "type": "array"
+          },
+          "read_protocol": {
+            "default": "next-read-view-v4",
+            "enum": [
+              "next-read-view-v2",
+              "next-read-view-v3",
+              "next-read-view-v4"
+            ],
+            "title": "Read Protocol",
+            "type": "string"
+          },
+          "records": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MemoryView"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "partial",
+              "unknown",
+              "conflicting",
+              "unsupported",
+              "needs_clarification"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/EvidenceUsage"
+          },
+          "witnesses": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MemoryView"
+            },
+            "title": "Witnesses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "evidence_protocol",
+          "provenance_sources",
+          "usage",
+          "read_protocol",
+          "known_as_of",
+          "records",
+          "budget",
+          "page",
+          "identity_dependencies",
+          "witnesses",
+          "qualifications",
+          "paths",
+          "path_qualifications",
+          "coverage",
+          "status",
+          "gaps"
+        ],
+        "title": "EvidencePackage",
+        "type": "object"
+      },
+      "EvidencePage": {
+        "additionalProperties": false,
+        "properties": {
+          "eligible_facts": {
+            "minimum": 0.0,
+            "title": "Eligible Facts",
+            "type": "integer"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "number": {
+            "minimum": 1.0,
+            "title": "Number",
+            "type": "integer"
+          },
+          "omitted_versions": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Omitted Versions",
+            "type": "array"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "total_pages": {
+            "minimum": 1.0,
+            "title": "Total Pages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "number",
+          "total_pages",
+          "eligible_facts",
+          "omitted_versions",
+          "next_cursor"
+        ],
+        "title": "EvidencePage",
+        "type": "object"
+      },
+      "EvidencePath": {
+        "additionalProperties": false,
+        "properties": {
+          "edge_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Edge Ids",
+            "type": "array"
+          },
+          "memory_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Memory Ids",
+            "type": "array"
+          },
+          "node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 2,
+            "title": "Node Ids",
+            "type": "array"
+          },
+          "version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "node_ids",
+          "edge_ids",
+          "memory_ids",
+          "version_ids"
+        ],
+        "title": "EvidencePath",
+        "type": "object"
+      },
+      "EvidenceQualification": {
+        "additionalProperties": false,
+        "properties": {
+          "memory_id": {
+            "title": "Memory Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "memory_id",
+          "status",
+          "reason",
+          "source_ids"
+        ],
+        "title": "EvidenceQualification",
+        "type": "object"
+      },
+      "EvidenceUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "fact_count": {
+            "default": 0,
+            "title": "Fact Count",
+            "type": "integer"
+          },
+          "input_token_bound": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Token Bound"
+          },
+          "memory_count": {
+            "default": 0,
+            "title": "Memory Count",
+            "type": "integer"
+          },
+          "provenance_source_count": {
+            "default": 0,
+            "title": "Provenance Source Count",
+            "type": "integer"
+          },
+          "reserved_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserved Output Tokens"
+          },
+          "source_char_count": {
+            "default": 0,
+            "title": "Source Char Count",
+            "type": "integer"
+          },
+          "version_count": {
+            "default": 0,
+            "title": "Version Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fact_count",
+          "memory_count",
+          "provenance_source_count",
+          "source_char_count",
+          "version_count",
+          "input_token_bound",
+          "reserved_output_tokens"
+        ],
+        "title": "EvidenceUsage",
+        "type": "object"
+      },
+      "GraphEdge": {
+        "additionalProperties": false,
+        "properties": {
+          "edge_id": {
+            "title": "Edge Id",
+            "type": "string"
+          },
+          "memory_id": {
+            "title": "Memory Id",
+            "type": "string"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "role": {
+            "default": "fact",
+            "enum": [
+              "fact",
+              "browse_context"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge_id",
+          "source",
+          "target",
+          "relation",
+          "memory_id",
+          "version_id",
+          "source_ids",
+          "role"
+        ],
+        "title": "GraphEdge",
+        "type": "object"
+      },
+      "GraphNode": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "default": "entity",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "label",
+          "kind"
+        ],
+        "title": "GraphNode",
+        "type": "object"
+      },
+      "GraphResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/GraphView"
+          },
+          "known_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known As Of"
+          },
+          "qualifications": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceQualification"
+            },
+            "title": "Qualifications",
+            "type": "array"
+          },
+          "read_protocol": {
+            "const": "next-read-view-v4",
+            "default": "next-read-view-v4",
+            "title": "Read Protocol",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "valid_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid On"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "session_id",
+          "read_protocol",
+          "known_as_of",
+          "valid_on",
+          "graph",
+          "qualifications"
+        ],
+        "title": "GraphResponse",
+        "type": "object"
+      },
+      "GraphView": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GraphEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GraphNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "GraphView",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "backend": {
+            "const": "temporal_memory_next",
+            "default": "temporal_memory_next",
+            "title": "Backend",
+            "type": "string"
+          },
+          "database": {
+            "title": "Database",
+            "type": "string"
+          },
+          "observation_enabled": {
+            "title": "Observation Enabled",
+            "type": "boolean"
+          },
+          "semantic_mode": {
+            "title": "Semantic Mode",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "default": "0.2.0a1",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "version",
+          "status",
+          "backend",
+          "database",
+          "observation_enabled",
+          "semantic_mode"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "LegacyRunResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/RunEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "write",
+              "query"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_protocol": {
+            "const": "next-runs-v1",
+            "default": "next-runs-v1",
+            "title": "Run Protocol",
+            "type": "string"
+          },
+          "run_state": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "interrupted"
+            ],
+            "title": "Run State",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "run_id",
+          "session_id",
+          "run_state",
+          "created_at",
+          "updated_at",
+          "events",
+          "run_protocol",
+          "kind",
+          "result",
+          "error"
+        ],
+        "title": "LegacyRunResponse",
+        "type": "object"
+      },
+      "MemoryChange": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version Id"
+          },
+          "kind": {
+            "enum": [
+              "add",
+              "merge",
+              "correction",
+              "state_change",
+              "withdraw"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/MemoryProposal"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "target_memory_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Memory Id"
+          },
+          "target_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Version Id"
+          }
+        },
+        "required": [
+          "kind",
+          "session_id",
+          "proposal",
+          "target_memory_id",
+          "target_version_id",
+          "expected_version_id",
+          "reason",
+          "recorded_at"
+        ],
+        "title": "MemoryChange",
+        "type": "object"
+      },
+      "MemoryChangeSet": {
+        "additionalProperties": false,
+        "description": "One source and session, committed as one indivisible unit.",
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/MemoryChange"
+            },
+            "minItems": 1,
+            "title": "Changes",
+            "type": "array"
+          },
+          "decision_source_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Source Id"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "changes",
+          "source_id",
+          "session_id",
+          "decision_source_id"
+        ],
+        "title": "MemoryChangeSet",
+        "type": "object"
+      },
+      "MemoryContent": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "conditional": "#/components/schemas/Conditional",
+                    "unconditional": "#/components/schemas/Unconditional"
+                  },
+                  "propertyName": "state"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Unconditional"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Conditional"
+                  }
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "context": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "modality": {
+            "default": "fact",
+            "enum": [
+              "fact",
+              "preference",
+              "plan",
+              "hypothesis"
+            ],
+            "title": "Modality",
+            "type": "string"
+          },
+          "object": {
+            "minLength": 1,
+            "title": "Object",
+            "type": "string"
+          },
+          "object_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Type"
+          },
+          "polarity": {
+            "default": "affirmed",
+            "enum": [
+              "affirmed",
+              "negated",
+              "unknown"
+            ],
+            "title": "Polarity",
+            "type": "string"
+          },
+          "relation": {
+            "minLength": 1,
+            "title": "Relation",
+            "type": "string"
+          },
+          "subject": {
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          },
+          "target_time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time": {
+            "$ref": "#/components/schemas/TimeAnnotation"
+          }
+        },
+        "required": [
+          "subject",
+          "relation",
+          "object",
+          "object_type",
+          "context",
+          "condition",
+          "modality",
+          "polarity",
+          "time",
+          "target_time"
+        ],
+        "title": "MemoryContent",
+        "type": "object"
+      },
+      "MemoryProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/MemoryContent"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/SourceQuote"
+          },
+          "explicit_intent": {
+            "anyOf": [
+              {
+                "enum": [
+                  "add",
+                  "correct",
+                  "change",
+                  "withdraw"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explicit Intent"
+          },
+          "proposal_id": {
+            "minLength": 1,
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "raw_text": {
+            "minLength": 1,
+            "title": "Raw Text",
+            "type": "string"
+          },
+          "session_id": {
+            "minLength": 1,
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source_id": {
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "target_memory_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Memory Id"
+          },
+          "target_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Version Id"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "session_id",
+          "content",
+          "source_id",
+          "evidence",
+          "explicit_intent",
+          "target_memory_id",
+          "target_version_id",
+          "raw_text"
+        ],
+        "title": "MemoryProposal",
+        "type": "object"
+      },
+      "MemoryVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/MemoryContent"
+          },
+          "kind": {
+            "enum": [
+              "add",
+              "merge",
+              "correction",
+              "state_change",
+              "withdraw"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "memory_id": {
+            "title": "Memory Id",
+            "type": "string"
+          },
+          "previous_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Version Id"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "source_observation": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Observation"
+          },
+          "source_quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceQuote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Version Id"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "memory_id",
+          "revision",
+          "content",
+          "kind",
+          "recorded_at",
+          "source_ids",
+          "previous_version_id",
+          "target_version_id",
+          "source_quote",
+          "source_observation"
+        ],
+        "title": "MemoryVersion",
+        "type": "object"
+      },
+      "MemoryView": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/MemoryContent"
+          },
+          "current_version_id": {
+            "title": "Current Version Id",
+            "type": "string"
+          },
+          "direct_support": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SourceSupport"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direct Support"
+          },
+          "memory_id": {
+            "title": "Memory Id",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "source_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "status": {
+            "default": "active",
+            "enum": [
+              "active",
+              "withdrawn",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "memory_id",
+          "content",
+          "status",
+          "source_ids",
+          "version_ids",
+          "current_version_id",
+          "recorded_at",
+          "direct_support"
+        ],
+        "title": "MemoryView",
+        "type": "object"
+      },
+      "MessageCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "known_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known At"
+          },
+          "message_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message At"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "^[^/\\\\?#%\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "MessageCreate",
+        "type": "object"
+      },
+      "ObservationSpan": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "implementation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Implementation"
+          },
+          "input_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Ref"
+          },
+          "model_call": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Call"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "output_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Ref"
+          },
+          "parent_span_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Span Id"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "span_id": {
+            "title": "Span Id",
+            "type": "string"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "completed",
+              "failed",
+              "incomplete"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "span_id",
+          "parent_span_id",
+          "trace_id",
+          "name",
+          "status",
+          "started_at",
+          "ended_at",
+          "duration_ms",
+          "input_ref",
+          "output_ref",
+          "error",
+          "implementation",
+          "model_call"
+        ],
+        "title": "ObservationSpan",
+        "type": "object"
+      },
+      "ObservationsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "export_enabled": {
+            "default": false,
+            "title": "Export Enabled",
+            "type": "boolean"
+          },
+          "phoenix_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phoenix Url"
+          },
+          "protocol": {
+            "const": "next-observation-v1",
+            "default": "next-observation-v1",
+            "title": "Protocol",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_state": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "interrupted"
+            ],
+            "title": "Run State",
+            "type": "string"
+          },
+          "semantic_mode": {
+            "title": "Semantic Mode",
+            "type": "string"
+          },
+          "spans": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ObservationSpan"
+            },
+            "title": "Spans",
+            "type": "array"
+          }
+        },
+        "required": [
+          "protocol",
+          "run_id",
+          "run_state",
+          "spans",
+          "export_enabled",
+          "phoenix_url",
+          "semantic_mode"
+        ],
+        "title": "ObservationsResponse",
+        "type": "object"
+      },
+      "OperationError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "stage",
+          "message",
+          "proposal_id"
+        ],
+        "title": "OperationError",
+        "type": "object"
+      },
+      "PathQualification": {
+        "additionalProperties": false,
+        "properties": {
+          "edge_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edge Ids",
+            "type": "array"
+          },
+          "memory_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Memory Ids",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "version_ids",
+          "edge_ids",
+          "memory_ids",
+          "status",
+          "reason",
+          "source_ids"
+        ],
+        "title": "PathQualification",
+        "type": "object"
+      },
+      "ProposalProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "proposal_id": {
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "committed",
+              "failed",
+              "pending",
+              "needs_clarification",
+              "already_supported"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "status"
+        ],
+        "title": "ProposalProgress",
+        "type": "object"
+      },
+      "QueryBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "direct_version_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Direct Version Ids",
+            "type": "array"
+          },
+          "gaps": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "paths": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BoundPath"
+            },
+            "title": "Paths",
+            "type": "array"
+          }
+        },
+        "required": [
+          "direct_version_ids",
+          "paths",
+          "gaps"
+        ],
+        "title": "QueryBinding",
+        "type": "object"
+      },
+      "QueryCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceBudget-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "known_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known As Of"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "reference_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference At"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "QueryCreate",
+        "type": "object"
+      },
+      "QueryNeed": {
+        "additionalProperties": false,
+        "properties": {
+          "as_stated": {
+            "default": false,
+            "title": "As Stated",
+            "type": "boolean"
+          },
+          "clarification_gaps": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Clarification Gaps",
+            "type": "array"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "conditional": "#/components/schemas/Conditional",
+                    "unconditional": "#/components/schemas/Unconditional"
+                  },
+                  "propertyName": "state"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Unconditional"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Conditional"
+                  }
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "context": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "known_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known As Of"
+          },
+          "modality": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fact",
+                  "preference",
+                  "plan",
+                  "hypothesis"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modality"
+          },
+          "mode": {
+            "default": "latest_known",
+            "enum": [
+              "latest_known",
+              "strict_history"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "object": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object"
+          },
+          "object_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Type"
+          },
+          "polarity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "affirmed",
+                  "negated",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Polarity"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relation"
+          },
+          "subject": {
+            "default": "我",
+            "title": "Subject",
+            "type": "string"
+          },
+          "valid_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid On"
+          },
+          "wants_association": {
+            "default": false,
+            "title": "Wants Association",
+            "type": "boolean"
+          },
+          "wants_list": {
+            "default": false,
+            "title": "Wants List",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subject",
+          "relation",
+          "object",
+          "object_type",
+          "context",
+          "modality",
+          "polarity",
+          "condition",
+          "as_stated",
+          "mode",
+          "valid_on",
+          "known_as_of",
+          "clarification_gaps",
+          "wants_list",
+          "wants_association"
+        ],
+        "title": "QueryNeed",
+        "type": "object"
+      },
+      "QueryRunResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperationError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/RunEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "kind": {
+            "const": "query",
+            "default": "query",
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_protocol": {
+            "const": "next-runs-v2",
+            "default": "next-runs-v2",
+            "title": "Run Protocol",
+            "type": "string"
+          },
+          "run_state": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "interrupted"
+            ],
+            "title": "Run State",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "run_id",
+          "session_id",
+          "run_state",
+          "created_at",
+          "updated_at",
+          "events",
+          "run_protocol",
+          "kind",
+          "result",
+          "error"
+        ],
+        "title": "QueryRunResponse",
+        "type": "object"
+      },
+      "RequestIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "location": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location",
+          "code",
+          "message"
+        ],
+        "title": "RequestIssue",
+        "type": "object"
+      },
+      "Resolution-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "confirm",
+              "ignore"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "expected_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "target_memory_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Memory Id"
+          },
+          "target_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Version Id"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "Resolution",
+        "type": "object"
+      },
+      "Resolution-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "confirm",
+              "ignore"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "expected_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "target_memory_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Memory Id"
+          },
+          "target_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Version Id"
+          }
+        },
+        "required": [
+          "action",
+          "target_memory_id",
+          "target_version_id",
+          "expected_version_id",
+          "reason"
+        ],
+        "title": "Resolution",
+        "type": "object"
+      },
+      "ResolveRunResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperationError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/RunEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "kind": {
+            "const": "resolve",
+            "default": "resolve",
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Clarification"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_protocol": {
+            "const": "next-runs-v3",
+            "default": "next-runs-v3",
+            "title": "Run Protocol",
+            "type": "string"
+          },
+          "run_state": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "interrupted"
+            ],
+            "title": "Run State",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "run_id",
+          "session_id",
+          "run_state",
+          "created_at",
+          "updated_at",
+          "events",
+          "run_protocol",
+          "kind",
+          "result",
+          "error"
+        ],
+        "title": "ResolveRunResponse",
+        "type": "object"
+      },
+      "RunEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Artifact Ids",
+            "type": "array"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperationError"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "event_protocol": {
+            "default": "next-events-v2",
+            "enum": [
+              "next-events-v1",
+              "next-events-v2"
+            ],
+            "title": "Event Protocol",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "sequence": {
+            "minimum": 1.0,
+            "title": "Sequence",
+            "type": "integer"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "started",
+              "completed",
+              "failed",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          }
+        },
+        "required": [
+          "event_protocol",
+          "run_id",
+          "sequence",
+          "step_id",
+          "proposal_id",
+          "stage",
+          "status",
+          "occurred_at",
+          "artifact_ids",
+          "error"
+        ],
+        "title": "RunEvent",
+        "type": "object"
+      },
+      "SessionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "^[^/\\\\?#%\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "title": "SessionCreate",
+        "type": "object"
+      },
+      "SessionListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/SessionResponse"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "sessions"
+        ],
+        "title": "SessionListResponse",
+        "type": "object"
+      },
+      "SessionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "backend": {
+            "const": "temporal_memory_next",
+            "default": "temporal_memory_next",
+            "title": "Backend",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "session_id",
+          "backend"
+        ],
+        "title": "SessionResponse",
+        "type": "object"
+      },
+      "SourceMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "known_at": {
+            "format": "date-time",
+            "title": "Known At",
+            "type": "string"
+          },
+          "message_at": {
+            "format": "date-time",
+            "title": "Message At",
+            "type": "string"
+          },
+          "session_id": {
+            "minLength": 1,
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source_id": {
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "session_id",
+          "text",
+          "message_at",
+          "known_at"
+        ],
+        "title": "SourceMessage",
+        "type": "object"
+      },
+      "SourceQuote": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "start": {
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "SourceQuote",
+        "type": "object"
+      },
+      "SourceResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "known_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known As Of"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceMessage"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "session_id",
+          "source",
+          "known_as_of"
+        ],
+        "title": "SourceResponse",
+        "type": "object"
+      },
+      "SourceSupport": {
+        "additionalProperties": false,
+        "description": "A source that supports the adopted value. Older data may lack the span.",
+        "properties": {
+          "observation": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceQuote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_id": {
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "quote",
+          "observation"
+        ],
+        "title": "SourceSupport",
+        "type": "object"
+      },
+      "TargetTime": {
+        "additionalProperties": false,
+        "description": "When an intended event is scheduled, not validity of its assertion.",
+        "properties": {
+          "earliest": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest"
+          },
+          "expression": {
+            "title": "Expression",
+            "type": "string"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest"
+          }
+        },
+        "required": [
+          "expression",
+          "earliest",
+          "latest"
+        ],
+        "title": "TargetTime",
+        "type": "object"
+      },
+      "TimeAnnotation": {
+        "additionalProperties": false,
+        "properties": {
+          "claims": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TimeClaim"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "expression": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expression"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "observed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed On"
+          },
+          "uncertainty": {
+            "default": "none",
+            "enum": [
+              "none",
+              "unknown_boundary",
+              "uncertain_interval"
+            ],
+            "title": "Uncertainty",
+            "type": "string"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "observed_at",
+          "observed_on",
+          "valid_from",
+          "valid_to",
+          "expression",
+          "uncertainty",
+          "claims",
+          "warnings"
+        ],
+        "title": "TimeAnnotation",
+        "type": "object"
+      },
+      "TimeClaim": {
+        "additionalProperties": false,
+        "description": "A proposed time value with its original precision and supporting text.",
+        "properties": {
+          "basis": {
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "precision": {
+            "enum": [
+              "day",
+              "instant",
+              "month",
+              "unknown"
+            ],
+            "title": "Precision",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "observed",
+              "valid_from",
+              "valid_to"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "role_basis": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Basis"
+          },
+          "value": {
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "value",
+          "precision",
+          "basis",
+          "role_basis"
+        ],
+        "title": "TimeClaim",
+        "type": "object"
+      },
+      "Unconditional": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "minLength": 1,
+            "title": "Basis",
+            "type": "string"
+          },
+          "state": {
+            "const": "unconditional",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "basis"
+        ],
+        "title": "Unconditional",
+        "type": "object"
+      },
+      "VersionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "known_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known As Of"
+          },
+          "memory_id": {
+            "title": "Memory Id",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/MemoryVersion"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "session_id",
+          "memory_id",
+          "known_as_of",
+          "versions"
+        ],
+        "title": "VersionsResponse",
+        "type": "object"
+      },
+      "WriteResult": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MemoryChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "commits": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CommitResult"
+            },
+            "title": "Commits",
+            "type": "array"
+          },
+          "comparisons": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ComparisonResult"
+            },
+            "title": "Comparisons",
+            "type": "array"
+          },
+          "deferred": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DeferredProposal"
+            },
+            "title": "Deferred",
+            "type": "array"
+          },
+          "pending_proposal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Pending Proposal Ids",
+            "type": "array"
+          },
+          "proposal_progress": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ProposalProgress"
+            },
+            "title": "Proposal Progress",
+            "type": "array"
+          },
+          "proposals": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MemoryProposal"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceMessage"
+          },
+          "source_saved": {
+            "default": true,
+            "title": "Source Saved",
+            "type": "boolean"
+          },
+          "status": {
+            "default": "completed",
+            "enum": [
+              "completed",
+              "partial",
+              "needs_clarification",
+              "incomplete"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "write_protocol": {
+            "default": "next-write-v4",
+            "enum": [
+              "next-write-v3",
+              "next-write-v4"
+            ],
+            "title": "Write Protocol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "write_protocol",
+          "status",
+          "source",
+          "source_saved",
+          "changes",
+          "commits",
+          "warnings",
+          "deferred",
+          "proposals",
+          "comparisons",
+          "pending_proposal_ids",
+          "proposal_progress"
+        ],
+        "title": "WriteResult",
+        "type": "object"
+      },
+      "WriteRunResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_protocol": {
+            "const": "next-api-v1",
+            "default": "next-api-v1",
+            "title": "Api Protocol",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperationError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/RunEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "kind": {
+            "const": "write",
+            "default": "write",
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WriteResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_protocol": {
+            "const": "next-runs-v2",
+            "default": "next-runs-v2",
+            "title": "Run Protocol",
+            "type": "string"
+          },
+          "run_state": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "interrupted"
+            ],
+            "title": "Run State",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_protocol",
+          "run_id",
+          "session_id",
+          "run_state",
+          "created_at",
+          "updated_at",
+          "events",
+          "run_protocol",
+          "kind",
+          "result",
+          "error"
+        ],
+        "title": "WriteRunResponse",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "TemporalMemory Rebuild API",
+    "version": "0.2.0a1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/rebuild/diagnostics/architecture": {
+      "get": {
+        "operationId": "get_architecture_api_rebuild_diagnostics_architecture_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchitectureResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Get Architecture"
+      }
+    },
+    "/api/rebuild/diagnostics/kedro": {
+      "get": {
+        "operationId": "get_kedro_api_rebuild_diagnostics_kedro_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Kedro Api Rebuild Diagnostics Kedro Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Get Kedro"
+      }
+    },
+    "/api/rebuild/health": {
+      "get": {
+        "operationId": "health_api_rebuild_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/rebuild/runs/{run_id}": {
+      "get": {
+        "operationId": "get_run_api_rebuild_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WriteRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QueryRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ResolveRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LegacyRunResponse"
+                    }
+                  ],
+                  "title": "Response Get Run Api Rebuild Runs  Run Id  Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Get Run"
+      }
+    },
+    "/api/rebuild/runs/{run_id}/artifacts/{artifact_id}": {
+      "get": {
+        "description": "Opaque captured JSON, not a domain or answer contract. No schema upgrading.",
+        "operationId": "get_artifact_api_rebuild_runs__run_id__artifacts__artifact_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Get Artifact Api Rebuild Runs  Run Id  Artifacts  Artifact Id  Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Get Artifact"
+      }
+    },
+    "/api/rebuild/runs/{run_id}/events": {
+      "get": {
+        "operationId": "events_api_rebuild_runs__run_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "After",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "last-event-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Default message events; id equals sequence. Resume strictly after cursor; terminal streams close."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Events"
+      }
+    },
+    "/api/rebuild/runs/{run_id}/observations": {
+      "get": {
+        "operationId": "get_observations_api_rebuild_runs__run_id__observations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Get Observations"
+      }
+    },
+    "/api/rebuild/sessions": {
+      "get": {
+        "operationId": "sessions_api_rebuild_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Sessions"
+      },
+      "post": {
+        "operationId": "create_session_api_rebuild_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Create Session"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}": {
+      "get": {
+        "operationId": "session_api_rebuild_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Session"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}/clarifications": {
+      "get": {
+        "operationId": "list_clarifications_api_rebuild_sessions__session_id__clarifications_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClarificationListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "List Clarifications"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}/clarifications/{proposal_id}/resolve": {
+      "post": {
+        "operationId": "resolve_clarification_api_rebuild_sessions__session_id__clarifications__proposal_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "wait",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Wait",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Resolution-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WriteRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QueryRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ResolveRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LegacyRunResponse"
+                    }
+                  ],
+                  "title": "Response Resolve Clarification Api Rebuild Sessions  Session Id  Clarifications  Proposal Id  Resolve Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WriteRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QueryRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ResolveRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LegacyRunResponse"
+                    }
+                  ],
+                  "title": "Response 202 Resolve Clarification Api Rebuild Sessions  Session Id  Clarifications  Proposal Id  Resolve Post"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Resolve Clarification"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}/evidence-pages/{cursor}": {
+      "get": {
+        "operationId": "evidence_page_api_rebuild_sessions__session_id__evidence_pages__cursor__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "cursor",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Cursor",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidencePackage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Evidence Page"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}/graph": {
+      "get": {
+        "operationId": "graph_api_rebuild_sessions__session_id__graph_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "known_as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Known As Of"
+            }
+          },
+          {
+            "in": "query",
+            "name": "valid_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Valid On"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Graph"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}/memories": {
+      "get": {
+        "operationId": "memories_api_rebuild_sessions__session_id__memories_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "known_as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Known As Of"
+            }
+          },
+          {
+            "in": "query",
+            "name": "valid_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Valid On"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Memories"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}/memories/{memory_id}/versions": {
+      "get": {
+        "operationId": "versions_api_rebuild_sessions__session_id__memories__memory_id__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "memory_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Memory Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "known_as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Known As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Versions"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}/messages": {
+      "post": {
+        "operationId": "write_message_api_rebuild_sessions__session_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "wait",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Wait",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WriteRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QueryRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ResolveRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LegacyRunResponse"
+                    }
+                  ],
+                  "title": "Response Write Message Api Rebuild Sessions  Session Id  Messages Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WriteRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QueryRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ResolveRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LegacyRunResponse"
+                    }
+                  ],
+                  "title": "Response 202 Write Message Api Rebuild Sessions  Session Id  Messages Post"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Write Message"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}/queries": {
+      "post": {
+        "operationId": "query_session_api_rebuild_sessions__session_id__queries_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "wait",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Wait",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WriteRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QueryRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ResolveRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LegacyRunResponse"
+                    }
+                  ],
+                  "title": "Response Query Session Api Rebuild Sessions  Session Id  Queries Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WriteRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QueryRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ResolveRunResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LegacyRunResponse"
+                    }
+                  ],
+                  "title": "Response 202 Query Session Api Rebuild Sessions  Session Id  Queries Post"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Query Session"
+      }
+    },
+    "/api/rebuild/sessions/{session_id}/sources/{source_id}": {
+      "get": {
+        "operationId": "source_api_rebuild_sessions__session_id__sources__source_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "pattern": "^[^/\\\\?#%\\s]+$",
+              "title": "Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "known_as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Known As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Source"
+      }
+    }
+  }
+}

@@ -15,14 +15,17 @@ export class NextApiError extends Error {
 const object = (value: unknown): Record<string, unknown> | null =>
   value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
 
-export const currentRun = (run: SavedRun): run is CurrentRunResponse => run.run_protocol === 'next-runs-v2';
-export const terminalRun = (state: string) => ['completed', 'failed', 'interrupted'].includes(state);
+export const currentRun = (run: SavedRun): run is CurrentRunResponse => run.run_protocol !== 'next-runs-v1';
+export const terminalRun = (state: string) => ['completed', 'failed', 'interrupted', 'cancelled'].includes(state);
 
 export function decodeRun(value: unknown): SavedRun {
   const data = object(value);
-  if (!data || typeof data.run_id !== 'string' ||
-      !['next-runs-v1', 'next-runs-v2'].includes(String(data.run_protocol)) ||
-      (data.run_protocol === 'next-runs-v2' && data.api_protocol !== 'next-api-v1')) {
+  const knownKind = data?.kind === 'query' || data?.kind === 'write';
+  const archived = data?.run_protocol === 'next-runs-v1' && knownKind;
+  const current = data?.api_protocol === 'next-api-v1' &&
+    ((data.run_protocol === 'next-runs-v2' && knownKind) ||
+     (data.run_protocol === 'next-runs-v3' && data.kind === 'resolve'));
+  if (!data || typeof data.run_id !== 'string' || (!archived && !current)) {
     throw new NextApiError('unsupported_run_protocol', 0, '运行协议不兼容，请核对前后端版本。', value);
   }
   return value as SavedRun;
@@ -66,6 +69,10 @@ export async function apiNext<T>(path: string, body?: unknown, signal?: AbortSig
 
 export async function readRun(runId: string, signal?: AbortSignal): Promise<SavedRun> {
   return decodeRun(await apiNext<unknown>(`/runs/${encodeURIComponent(runId)}`, undefined, signal));
+}
+
+export async function cancelQueuedRun(runId: string): Promise<SavedRun> {
+  return decodeRun(await apiNext<unknown>(`/runs/${encodeURIComponent(runId)}/cancel`, {}));
 }
 
 export async function submitRun(sessionId: string, kind: 'write' | 'query',

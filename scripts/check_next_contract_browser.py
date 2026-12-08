@@ -3,19 +3,21 @@
 Run after frontend build with a Python environment containing playwright.
 Uses the installed Edge browser; it never starts or stops the user's services.
 """
+import argparse
 from copy import deepcopy
+from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import threading
 from urllib.parse import urlparse
+from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "runs/contract-alignment-20261123/browser"
 STAMP = "2026-11-23T09:00:00+08:00"
 SOURCE = {"source_id": "source-one", "session_id": "workbench-next", "text": "我喜欢 Python",
           "message_at": STAMP, "known_at": STAMP}
@@ -73,6 +75,8 @@ class FixtureAPI:
         self.posts, self.executions, self.reads, self.streams = [], 0, 0, []
         self.run, self.records = None, []
         self.observations = 0
+        self.page_reads = []
+        self.cancel_posts = 0
 
     def route(self, route):
         request = route.request
@@ -99,6 +103,25 @@ class FixtureAPI:
         if path.endswith("/versions"):
             assert "known_as_of=" in request.url
             reply({"versions": [{"version_id": "version-one", "recorded_at": STAMP}]}); return
+        if "/evidence-pages/" in path:
+            self.page_reads.append((request.method, path))
+            assert path == "/api/rebuild/sessions/workbench-next/evidence-pages/list-snapshot-2"
+            page = deepcopy(self.run["result"]["evidence"])
+            row = page["records"][0]
+            row.update(memory_id="memory-two", current_version_id="version-two", version_ids=["version-two"],
+                       source_ids=["source-two"])
+            row["content"]["object"] = "Go"
+            page["provenance_sources"][0].update(source_id="source-two", text="我也喜欢 Go。")
+            page["qualifications"][0].update(version_id="version-two", memory_id="memory-two", source_ids=["source-two"])
+            page["page"].update(number=2, next_cursor=None)
+            reply(page); return
+        if path.endswith("/cancel") and self.scenario == "queue_cancel":
+            assert request.method == "POST" and self.run["run_state"] == "queued"
+            self.cancel_posts += 1
+            decision = event(1, "cancel")
+            decision["run_id"] = self.run["run_id"]
+            self.run.update(run_state="cancelled", events=[decision])
+            reply(self.run); return
         if path.endswith(("/messages", "/queries")):
             key = request.headers.get("idempotency-key")
             assert key, "submission did not send an idempotency key"
@@ -118,6 +141,8 @@ class FixtureAPI:
                         "proposal_id": "proposal-two"})
                 if self.scenario == "reconnect":
                     self.run.update(run_state="running", result=None, events=[event(1, "source")])
+                if self.scenario == "queue_cancel":
+                    self.run.update(run_state="queued", result=None, events=[])
                 if self.scenario == "query_clarification":
                     answer = self.run["result"]
                     answer.update(status="needs_clarification", answer_mode="clarification",
@@ -133,7 +158,7 @@ class FixtureAPI:
                 for item in self.run["events"]:
                     item["run_id"] = self.run["run_id"]
                 if kind == "write":
-                    self.records = [] if status == "needs_clarification" else [deepcopy(MEMORY)]
+                    self.records = [] if status == "needs_clarification" or self.scenario == "queue_cancel" else [deepcopy(MEMORY)]
             if self.scenario == "lost_receipt" and len(self.posts) == 1:
                 route.abort("connectionfailed"); return
             reply(self.run, 202 if self.run["run_state"] == "running" else 200); return
@@ -149,6 +174,9 @@ class FixtureAPI:
             reply({"modules": [{"id": "S", "name": "语义理解", "description": "真实语义调用"}], "connections": []}); return
         if path.endswith("/observations"):
             self.observations += 1
+            if self.scenario == "queue_cancel":
+                reply({"run_id": self.run["run_id"], "run_state": self.run["run_state"], "spans": [],
+                       "export_enabled": False}); return
             incomplete = self.scenario == "incomplete_diagnostic"
             pending = self.scenario == "live_span" and self.observations == 1
             span = {"run_id": self.run["run_id"], "span_id": "span-one", "trace_id": "trace-one", "parent_span_id": None,
@@ -163,6 +191,8 @@ class FixtureAPI:
 
     def stream(self, last_event_id):
         self.streams.append(last_event_id)
+        if self.scenario == "queue_cancel":
+            return ": waiting\n\n" if self.run["run_state"] == "queued" else ""
         if len(self.streams) == 1:
             batch = [event(2, "semantic")]
         else:
@@ -195,18 +225,31 @@ class QuietFiles(SimpleHTTPRequestHandler):
 
 
 def main():
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="New directory for screenshots and the JSON report")
+    args = parser.parse_args()
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    output = args.output or ROOT / "runs" / f"next-contract-browser-{stamp}-{uuid4().hex[:8]}"
+    output.mkdir(parents=True, exist_ok=False)
+    print(f"Browser evidence: {output.resolve()}", flush=True)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietFiles, directory=str(ROOT / "frontend/dist")))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/?backend=next"
-    results, errors = [], []
+    results, errors, scroll_checks = [], [], []
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(channel="msedge", headless=True)
 
-            def opened(scenario="normal"):
-                context = browser.new_context(viewport={"width": 1440, "height": 1100}, reduced_motion="reduce")
+            def opened(scenario="normal", viewport=None):
+                context = browser.new_context(viewport=viewport or {"width": 1440, "height": 1100}, reduced_motion="reduce")
                 api = FixtureAPI(scenario)
+                if scenario == "long_scroll":
+                    for i in range(30):
+                        row = deepcopy(MEMORY)
+                        row.update(memory_id=f"memory-{i}", current_version_id=f"version-{i}",
+                                   version_ids=[f"version-{i}"])
+                        row["content"]["object"] = f"长列表记录第 {i + 1} 条，核对中文内容与来源"
+                        api.records.append(row)
                 server.fixture = api
                 context.route("**/api/rebuild/**", api.route)
                 context.add_init_script("""(() => {
@@ -231,6 +274,34 @@ def main():
                 results.append(name)
                 print(f"PASS {name}", flush=True)
 
+            for width, height in ((1440, 900), (390, 844)):
+                context, page, api = opened("long_scroll", viewport={"width": width, "height": height})
+                start = page.get_by_role("heading", name="写入", exact=True)
+                cards = page.locator("article.memory-card")
+                expect(cards).to_have_count(len(api.records))
+                end = cards.last.get_by_text(api.records[-1]["content"]["object"], exact=False)
+                expect(start).to_be_in_viewport()
+                expect(end).not_to_be_in_viewport()
+                distance = page.evaluate("document.scrollingElement.scrollHeight")
+                page.mouse.move(width // 2, height * 3 // 4)
+                page.mouse.wheel(0, distance)
+                expect(end).to_be_in_viewport(ratio=0.95)
+                page.wait_for_function("document.scrollingElement.scrollHeight - innerHeight - scrollY <= 2")
+                bottom = page.evaluate("scrollY")
+                assert bottom > height, (width, height, bottom)
+                cards.last.locator("summary").focus()
+                page.keyboard.press("PageUp")
+                page.wait_for_function("bottom => scrollY < bottom - 80", arg=bottom)
+                after_page_up = page.evaluate("scrollY")
+                page.mouse.wheel(0, -distance)
+                page.wait_for_function("scrollY <= 1")
+                expect(start).to_be_in_viewport()
+                expect(end).not_to_be_in_viewport()
+                scroll_checks.append({"viewport": [width, height], "wheel_bottom": bottom,
+                                      "page_up": after_page_up, "wheel_top": page.evaluate("scrollY")})
+                done(f"wheel_round_trip_and_keyboard_page_up_{width}x{height}")
+                context.close()
+
             context, page, api = opened()
             write(page)
             expect(page.get_by_role("heading", name="写入结果 · 已完成", exact=True)).to_be_visible()
@@ -243,7 +314,7 @@ def main():
             expect(page.get_by_text("信息缺口：第二条关联的时间边界尚不明确", exact=True)).to_be_visible()
             expect(page.locator("summary").filter(has_text="图谱路径")).to_have_count(1)
             assert len(set(api.posts)) == 2
-            page.screenshot(path=str(OUTPUT / "query.png"), full_page=True)
+            page.screenshot(path=str(output / "query.png"), full_page=True)
             done("write_query_citations_and_graph_path_events")
             posts_before = len(api.posts)
             page.reload()
@@ -256,6 +327,20 @@ def main():
             page.get_by_role("button", name="查看历史版本", exact=True).click()
             expect(page.get_by_text("记忆历史版本", exact=True)).to_be_visible()
             done("source_and_versions_use_visible_cutoff")
+            context.close()
+
+            context, page, api = opened("queue_cancel")
+            write(page)
+            page.get_by_role("button", name="取消排队", exact=True).click()
+            expect(page.get_by_role("heading", name="数据流 · 已取消", exact=True)).to_be_visible()
+            expect(page.get_by_role("button", name="取消排队", exact=True)).to_have_count(0)
+            expect(page.get_by_role("button", name="写入记忆", exact=True)).to_be_enabled()
+            expect(page.locator("summary").filter(has_text="取消排队 · 已完成")).to_have_count(1)
+            page.reload()
+            expect(page.get_by_role("heading", name="数据流 · 已取消", exact=True)).to_be_visible()
+            assert api.cancel_posts == len(api.posts) == 1 and not api.records
+            page.screenshot(path=str(output / "queue-cancelled.png"), full_page=True)
+            done("queue_cancel_and_reload_show_saved_terminal_receipt")
             context.close()
 
             context, page, api = opened("query_clarification")
@@ -277,11 +362,57 @@ def main():
                     expect(page.get_by_text("请补充 Go 所属的项目范围", exact=True)).to_be_visible()
                     expect(page.locator("summary").filter(has_text="提案 proposal-two")).to_have_count(1)
                 else:
-                    expect(page.get_by_text("尚未执行的提案：proposal-two", exact=True)).to_be_visible()
+                    expect(page.get_by_text("尚未提交的提案：proposal-two", exact=True)).to_be_visible()
+                    expect(page.get_by_role("list", name="逐项写入进度")).to_have_count(0)
                     cards = page.get_by_role("heading", name="当前记忆", exact=True).locator("..")
                     expect(cards.locator("article.memory-card > strong")).to_have_text("我 · likes · Python")
                 done(scenario)
                 context.close()
+
+            context, page, api = opened()
+            api.run = run_result(state="failed", status="partial")
+            api.run.update(run_id="run-browser-progress", error={"stage": "commit", "code": "commit_failed",
+                "proposal_id": "proposal-two", "message": "第二项引用不匹配"})
+            api.run["events"] = [event(1, "source"), event(2, "commit", proposal_id="proposal-one"),
+                                 event(3, "commit", "failed", "proposal-two"), event(4, "run", "failed")]
+            for saved_event in api.run["events"]:
+                saved_event["run_id"] = api.run["run_id"]
+                if saved_event["status"] == "failed":
+                    saved_event.update(error=api.run["error"], artifact_ids=[])
+            api.run["result"].update(write_protocol="next-write-v4", deferred=[],
+                pending_proposal_ids=["proposal-two", "proposal-three"],
+                proposal_progress=[{"proposal_id": pid, "status": state} for pid, state in (
+                    ("proposal-one", "committed"), ("proposal-two", "failed"), ("proposal-three", "pending"))])
+            page.goto(url + "&run=run-browser-progress")
+            progress = page.get_by_role("list", name="逐项写入进度")
+            expect(progress.get_by_role("listitem")).to_have_text([
+                "proposal-one · 已提交", "proposal-two · 执行失败", "proposal-three · 待处理"])
+            assert not api.posts
+            progress.screenshot(path=str(output / "write-progress.png"))
+            done("v4_recorded_proposal_progress")
+            context.close()
+
+            context, page, api = opened()
+            api.run = run_result("query")
+            api.run.update(run_id="run-browser-paged")
+            api.run["result"].update(status="partial", text="第一页记录了 Python。")
+            api.run["result"]["evidence"].update(evidence_protocol="next-evidence-v7", read_protocol="next-read-view-v4",
+                status="partial", gaps=["answer_budget_partial"], path_qualifications=[],
+                page={"snapshot_id": "list-snapshot", "number": 1, "total_pages": 2, "eligible_facts": 2,
+                      "omitted_versions": [], "next_cursor": "list-snapshot-2"})
+            page.goto(url + "&run=run-browser-paged")
+            expect(page.get_by_text("证据第 1 / 2 页 · 符合资格的事实共 2 条")).to_be_visible()
+            page.get_by_role("button", name="查看下一页证据").click()
+            second = page.get_by_role("region", name="第 2 页证据", exact=True)
+            expect(second.get_by_text("我 · likes · Go")).to_be_visible()
+            second.get_by_text("本页来源与完整证据", exact=True).click()
+            expect(second.get_by_text("source-two · 我也喜欢 Go。", exact=True)).to_be_visible()
+            expect(page.get_by_role("button", name="查看下一页证据")).to_have_count(0)
+            assert api.page_reads == [("GET", "/api/rebuild/sessions/workbench-next/evidence-pages/list-snapshot-2")]
+            assert not api.posts
+            second.screenshot(path=str(output / "evidence-page-two.png"))
+            done("v7_next_page_reads_saved_session_evidence")
+            context.close()
 
             context, page, api = opened("lost_receipt")
             write(page)
@@ -321,7 +452,7 @@ def main():
             node = page.locator(".diagnostic-map .react-flow__node")
             expect(node).to_contain_text("结束信息未记录")
             expect(node).not_to_contain_text("执行完成")
-            page.locator(".run-diagnostics").screenshot(path=str(OUTPUT / "incomplete-diagnostic.png"))
+            page.locator(".run-diagnostics").screenshot(path=str(output / "incomplete-diagnostic.png"))
             done("incomplete_span_is_not_completed")
             context.close()
 
@@ -350,7 +481,7 @@ def main():
     finally:
         server.shutdown()
         server.server_close()
-        (OUTPUT / "result.json").write_text(json.dumps({"checks": results, "page_errors": errors,
+        (output / "result.json").write_text(json.dumps({"checks": results, "page_errors": errors, "scroll": scroll_checks,
             "model_calls": 0, "user_services_changed": False}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Passed {len(results)} browser scenarios; models called: 0")
 

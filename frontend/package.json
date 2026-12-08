@@ -7,8 +7,8 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "contracts:generate": "openapi-typescript ../docs/contracts/v1.1.0/openapi.json -o src/canvas/next-contracts.generated.ts",
-    "contracts:check": "openapi-typescript ../docs/contracts/v1.1.0/openapi.json -o src/canvas/next-contracts.generated.ts --check"
+    "contracts:generate": "openapi-typescript ../docs/contracts/v1.5.0/openapi.json -o src/canvas/next-contracts.generated.ts",
+    "contracts:check": "openapi-typescript ../docs/contracts/v1.5.0/openapi.json -o src/canvas/next-contracts.generated.ts --check"
   },
   "dependencies": {
     "@xyflow/react": "12.12.0",

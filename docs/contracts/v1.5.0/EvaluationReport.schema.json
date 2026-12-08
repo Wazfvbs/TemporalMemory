@@ -1,0 +1,465 @@
+{
+  "$defs": {
+    "CaseScore": {
+      "additionalProperties": false,
+      "properties": {
+        "best_source_group": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Best Source Group"
+        },
+        "capability": {
+          "anyOf": [
+            {
+              "enum": [
+                "SUPPORTED",
+                "PARTIAL",
+                "NOT_SUPPORTED",
+                "INCOMPATIBLE_PROTOCOL"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Capability"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "checks": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Checks",
+          "type": "object"
+        },
+        "evidence_reference_scope": {
+          "enum": [
+            "complete",
+            "partial"
+          ],
+          "title": "Evidence Reference Scope",
+          "type": "string"
+        },
+        "execution": {
+          "enum": [
+            "COMPLETED",
+            "ERROR",
+            "NOT_RUN"
+          ],
+          "title": "Execution",
+          "type": "string"
+        },
+        "expected_status": {
+          "title": "Expected Status",
+          "type": "string"
+        },
+        "inadmissible_source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Inadmissible Source Ids",
+          "type": "array"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Metric"
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "missing_checks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Checks",
+          "type": "array"
+        },
+        "observed_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed Status"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "ERROR",
+                "NOT_RUN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Outcome"
+        },
+        "scoring_status": {
+          "enum": [
+            "SCORED",
+            "NOT_SCORED"
+          ],
+          "title": "Scoring Status",
+          "type": "string"
+        },
+        "time_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "current",
+                "strict_history",
+                "bitemporal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Time Mode"
+        }
+      },
+      "required": [
+        "case_id",
+        "capability",
+        "execution",
+        "outcome",
+        "scoring_status",
+        "expected_status",
+        "evidence_reference_scope",
+        "observed_status",
+        "time_mode",
+        "checks",
+        "missing_checks",
+        "metrics",
+        "best_source_group",
+        "inadmissible_source_ids"
+      ],
+      "title": "CaseScore",
+      "type": "object"
+    },
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "denominator": {
+          "minimum": 0,
+          "title": "Denominator",
+          "type": "integer"
+        },
+        "numerator": {
+          "minimum": 0,
+          "title": "Numerator",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "SCORED",
+            "NOT_SCORED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator",
+        "value",
+        "status"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "ResourceUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "call_latency_p50_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Call Latency P50 Ms"
+        },
+        "call_latency_p95_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Call Latency P95 Ms"
+        },
+        "call_latency_sample_count": {
+          "title": "Call Latency Sample Count",
+          "type": "integer"
+        },
+        "calls": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calls"
+        },
+        "case_latency_p50_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Case Latency P50 Ms"
+        },
+        "case_latency_p95_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Case Latency P95 Ms"
+        },
+        "case_latency_sample_count": {
+          "title": "Case Latency Sample Count",
+          "type": "integer"
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cost"
+        },
+        "cost_status": {
+          "enum": [
+            "known",
+            "unknown"
+          ],
+          "title": "Cost Status",
+          "type": "string"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "failed_calls": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Failed Calls"
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Input Tokens"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Output Tokens"
+        },
+        "total_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Tokens"
+        }
+      },
+      "required": [
+        "calls",
+        "input_tokens",
+        "output_tokens",
+        "total_tokens",
+        "failed_calls",
+        "cost",
+        "currency",
+        "cost_status",
+        "case_latency_sample_count",
+        "case_latency_p50_ms",
+        "case_latency_p95_ms",
+        "call_latency_sample_count",
+        "call_latency_p50_ms",
+        "call_latency_p95_ms"
+      ],
+      "title": "ResourceUsage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assigned": {
+      "title": "Assigned",
+      "type": "integer"
+    },
+    "capability_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "propertyNames": {
+        "enum": [
+          "SUPPORTED",
+          "PARTIAL",
+          "NOT_SUPPORTED",
+          "INCOMPATIBLE_PROTOCOL"
+        ]
+      },
+      "title": "Capability Counts",
+      "type": "object"
+    },
+    "execution_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Execution Counts",
+      "type": "object"
+    },
+    "metrics": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Metric"
+      },
+      "title": "Metrics",
+      "type": "object"
+    },
+    "outcome_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Outcome Counts",
+      "type": "object"
+    },
+    "protocol": {
+      "const": "next-independent-scoring-v1",
+      "title": "Protocol",
+      "type": "string"
+    },
+    "resources": {
+      "$ref": "#/$defs/ResourceUsage"
+    },
+    "rows": {
+      "items": {
+        "$ref": "#/$defs/CaseScore"
+      },
+      "title": "Rows",
+      "type": "array"
+    },
+    "status_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Status Counts",
+      "type": "object"
+    },
+    "system": {
+      "title": "System",
+      "type": "string"
+    },
+    "unlabelled_capabilities": {
+      "title": "Unlabelled Capabilities",
+      "type": "integer"
+    },
+    "unscored_completed": {
+      "title": "Unscored Completed",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "protocol",
+    "system",
+    "assigned",
+    "execution_counts",
+    "outcome_counts",
+    "capability_counts",
+    "unlabelled_capabilities",
+    "status_counts",
+    "unscored_completed",
+    "rows",
+    "metrics",
+    "resources"
+  ],
+  "title": "EvaluationReport",
+  "type": "object"
+}

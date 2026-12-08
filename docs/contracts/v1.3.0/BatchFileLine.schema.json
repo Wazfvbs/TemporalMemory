@@ -1,0 +1,771 @@
+{
+  "$defs": {
+    "BatchBrowseMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "next-source-batch-v1",
+          "title": "Format",
+          "type": "string"
+        },
+        "kind": {
+          "const": "browse_metadata",
+          "title": "Kind",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/BatchExportRequest"
+        },
+        "scope": {
+          "const": "adopted_view_and_referenced_sources",
+          "title": "Scope",
+          "type": "string"
+        },
+        "view": {
+          "$ref": "#/$defs/BrowseResult"
+        }
+      },
+      "required": [
+        "format",
+        "kind",
+        "request",
+        "scope",
+        "view"
+      ],
+      "title": "BatchBrowseMetadata",
+      "type": "object"
+    },
+    "BatchExportRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "known_as_of": {
+          "format": "date-time",
+          "title": "Known As Of",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "valid_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid On"
+        }
+      },
+      "required": [
+        "session_id",
+        "known_as_of"
+      ],
+      "title": "BatchExportRequest",
+      "type": "object"
+    },
+    "BrowseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "qualifications": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceQualification"
+          },
+          "title": "Qualifications",
+          "type": "array"
+        },
+        "read_protocol": {
+          "const": "next-read-view-v4",
+          "default": "next-read-view-v4",
+          "title": "Read Protocol",
+          "type": "string"
+        },
+        "records": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MemoryView"
+          },
+          "title": "Records",
+          "type": "array"
+        }
+      },
+      "title": "BrowseResult",
+      "type": "object"
+    },
+    "ConditionProposition": {
+      "additionalProperties": false,
+      "properties": {
+        "object": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object"
+        },
+        "polarity": {
+          "enum": [
+            "affirmed",
+            "negated"
+          ],
+          "title": "Polarity",
+          "type": "string"
+        },
+        "predicate": {
+          "minLength": 1,
+          "title": "Predicate",
+          "type": "string"
+        },
+        "project_scope": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Scope"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "time_scope": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time Scope"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "polarity"
+      ],
+      "title": "ConditionProposition",
+      "type": "object"
+    },
+    "Conditional": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "proposition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConditionProposition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state": {
+          "const": "conditional",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "basis"
+      ],
+      "title": "Conditional",
+      "type": "object"
+    },
+    "EvidenceQualification": {
+      "additionalProperties": false,
+      "properties": {
+        "memory_id": {
+          "title": "Memory Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "source_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "version_id": {
+          "title": "Version Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version_id",
+        "memory_id",
+        "status",
+        "reason"
+      ],
+      "title": "EvidenceQualification",
+      "type": "object"
+    },
+    "MemoryContent": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "conditional": "#/$defs/Conditional",
+                  "unconditional": "#/$defs/Unconditional"
+                },
+                "propertyName": "state"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Unconditional"
+                },
+                {
+                  "$ref": "#/$defs/Conditional"
+                }
+              ]
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
+        },
+        "context": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Context",
+          "type": "array"
+        },
+        "modality": {
+          "default": "fact",
+          "enum": [
+            "fact",
+            "preference",
+            "plan",
+            "hypothesis"
+          ],
+          "title": "Modality",
+          "type": "string"
+        },
+        "object": {
+          "minLength": 1,
+          "title": "Object",
+          "type": "string"
+        },
+        "object_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object Type"
+        },
+        "polarity": {
+          "default": "affirmed",
+          "enum": [
+            "affirmed",
+            "negated",
+            "unknown"
+          ],
+          "title": "Polarity",
+          "type": "string"
+        },
+        "relation": {
+          "minLength": 1,
+          "title": "Relation",
+          "type": "string"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "target_time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetTime"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "time": {
+          "$ref": "#/$defs/TimeAnnotation"
+        }
+      },
+      "required": [
+        "subject",
+        "relation",
+        "object"
+      ],
+      "title": "MemoryContent",
+      "type": "object"
+    },
+    "MemoryView": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/MemoryContent"
+        },
+        "current_version_id": {
+          "title": "Current Version Id",
+          "type": "string"
+        },
+        "direct_support": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SourceSupport"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direct Support"
+        },
+        "memory_id": {
+          "title": "Memory Id",
+          "type": "string"
+        },
+        "recorded_at": {
+          "format": "date-time",
+          "title": "Recorded At",
+          "type": "string"
+        },
+        "source_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "status": {
+          "default": "active",
+          "enum": [
+            "active",
+            "withdrawn",
+            "superseded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "version_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Version Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "memory_id",
+        "content",
+        "current_version_id",
+        "recorded_at"
+      ],
+      "title": "MemoryView",
+      "type": "object"
+    },
+    "SourceMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "message_at": {
+          "format": "date-time",
+          "title": "Message At",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "session_id",
+        "text",
+        "message_at",
+        "known_at"
+      ],
+      "title": "SourceMessage",
+      "type": "object"
+    },
+    "SourceQuote": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "start",
+        "end",
+        "text"
+      ],
+      "title": "SourceQuote",
+      "type": "object"
+    },
+    "SourceSupport": {
+      "additionalProperties": false,
+      "description": "A source that supports the adopted value. Older data may lack the span.",
+      "properties": {
+        "observation": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceQuote"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id"
+      ],
+      "title": "SourceSupport",
+      "type": "object"
+    },
+    "TargetTime": {
+      "additionalProperties": false,
+      "description": "When an intended event is scheduled, not validity of its assertion.",
+      "properties": {
+        "earliest": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Earliest"
+        },
+        "expression": {
+          "title": "Expression",
+          "type": "string"
+        },
+        "latest": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest"
+        }
+      },
+      "required": [
+        "expression"
+      ],
+      "title": "TargetTime",
+      "type": "object"
+    },
+    "TimeAnnotation": {
+      "additionalProperties": false,
+      "properties": {
+        "claims": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TimeClaim"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "expression": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expression"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "observed_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed On"
+        },
+        "uncertainty": {
+          "default": "none",
+          "enum": [
+            "none",
+            "unknown_boundary",
+            "uncertain_interval"
+          ],
+          "title": "Uncertainty",
+          "type": "string"
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "TimeAnnotation",
+      "type": "object"
+    },
+    "TimeClaim": {
+      "additionalProperties": false,
+      "description": "A proposed time value with its original precision and supporting text.",
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "precision": {
+          "enum": [
+            "day",
+            "instant",
+            "month",
+            "unknown"
+          ],
+          "title": "Precision",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "observed",
+            "valid_from",
+            "valid_to"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "role_basis": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role Basis"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "value",
+        "precision",
+        "basis"
+      ],
+      "title": "TimeClaim",
+      "type": "object"
+    },
+    "Unconditional": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "state": {
+          "const": "unconditional",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "basis"
+      ],
+      "title": "Unconditional",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/SourceMessage"
+    },
+    {
+      "$ref": "#/$defs/BatchBrowseMetadata"
+    }
+  ],
+  "description": "An original source or a review-only snapshot explicitly tied to its cutoff.",
+  "title": "BatchFileLine"
+}

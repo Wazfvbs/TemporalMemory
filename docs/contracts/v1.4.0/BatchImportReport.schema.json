@@ -1,0 +1,1418 @@
+{
+  "$defs": {
+    "ClientError": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ClientError",
+      "type": "object"
+    },
+    "CommitResult": {
+      "additionalProperties": false,
+      "properties": {
+        "change_set": {
+          "$ref": "#/$defs/MemoryChangeSet"
+        },
+        "memory_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Memory Ids",
+          "type": "array"
+        },
+        "version_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Version Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "change_set",
+        "memory_ids",
+        "version_ids"
+      ],
+      "title": "CommitResult",
+      "type": "object"
+    },
+    "ComparisonResult": {
+      "additionalProperties": false,
+      "description": "Semantic proposal consumed by M; it is not an approved operation.",
+      "properties": {
+        "reason": {
+          "default": "model_or_local_comparison",
+          "title": "Reason",
+          "type": "string"
+        },
+        "relation": {
+          "default": "new",
+          "enum": [
+            "equivalent",
+            "compatible",
+            "contradictory",
+            "uncertain",
+            "new"
+          ],
+          "title": "Relation",
+          "type": "string"
+        },
+        "same_identity": {
+          "default": false,
+          "title": "Same Identity",
+          "type": "boolean"
+        },
+        "target_memory_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Memory Id"
+        },
+        "target_version_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Version Id"
+        }
+      },
+      "required": [
+        "relation",
+        "target_memory_id",
+        "target_version_id",
+        "same_identity",
+        "reason"
+      ],
+      "title": "ComparisonResult",
+      "type": "object"
+    },
+    "ConditionProposition": {
+      "additionalProperties": false,
+      "properties": {
+        "object": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object"
+        },
+        "polarity": {
+          "enum": [
+            "affirmed",
+            "negated"
+          ],
+          "title": "Polarity",
+          "type": "string"
+        },
+        "predicate": {
+          "minLength": 1,
+          "title": "Predicate",
+          "type": "string"
+        },
+        "project_scope": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Scope"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "time_scope": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time Scope"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "object",
+        "polarity",
+        "time_scope",
+        "project_scope"
+      ],
+      "title": "ConditionProposition",
+      "type": "object"
+    },
+    "Conditional": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "proposition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConditionProposition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state": {
+          "const": "conditional",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "basis",
+        "proposition"
+      ],
+      "title": "Conditional",
+      "type": "object"
+    },
+    "ConflictRow": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "const": "source_identity_conflict",
+          "title": "Error",
+          "type": "string"
+        },
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "message_at": {
+          "format": "date-time",
+          "title": "Message At",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "source_conflict",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "line",
+        "source_id",
+        "session_id",
+        "message_at",
+        "known_at",
+        "status",
+        "error"
+      ],
+      "title": "ConflictRow",
+      "type": "object"
+    },
+    "DeferredProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal": {
+          "$ref": "#/$defs/MemoryProposal"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal",
+        "reason"
+      ],
+      "title": "DeferredProposal",
+      "type": "object"
+    },
+    "ExecutedRow": {
+      "additionalProperties": false,
+      "properties": {
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "message_at": {
+          "format": "date-time",
+          "title": "Message At",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "executed",
+          "title": "Status",
+          "type": "string"
+        },
+        "write": {
+          "$ref": "#/$defs/WriteResult"
+        }
+      },
+      "required": [
+        "line",
+        "source_id",
+        "session_id",
+        "message_at",
+        "known_at",
+        "status",
+        "write"
+      ],
+      "title": "ExecutedRow",
+      "type": "object"
+    },
+    "FailedRow": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OperationError"
+            },
+            {
+              "$ref": "#/$defs/ClientError"
+            }
+          ],
+          "title": "Error"
+        },
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "message_at": {
+          "format": "date-time",
+          "title": "Message At",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "failed",
+          "title": "Status",
+          "type": "string"
+        },
+        "write": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WriteResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "line",
+        "source_id",
+        "session_id",
+        "message_at",
+        "known_at",
+        "status",
+        "error",
+        "write"
+      ],
+      "title": "FailedRow",
+      "type": "object"
+    },
+    "InvalidInputRow": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "title": "Error",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "status": {
+          "const": "invalid_input",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "line",
+        "status",
+        "error"
+      ],
+      "title": "InvalidInputRow",
+      "type": "object"
+    },
+    "MemoryChange": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Version Id"
+        },
+        "kind": {
+          "enum": [
+            "add",
+            "merge",
+            "correction",
+            "state_change",
+            "withdraw"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "proposal": {
+          "$ref": "#/$defs/MemoryProposal"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "recorded_at": {
+          "format": "date-time",
+          "title": "Recorded At",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "target_memory_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Memory Id"
+        },
+        "target_version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Version Id"
+        }
+      },
+      "required": [
+        "kind",
+        "session_id",
+        "proposal",
+        "target_memory_id",
+        "target_version_id",
+        "expected_version_id",
+        "reason",
+        "recorded_at"
+      ],
+      "title": "MemoryChange",
+      "type": "object"
+    },
+    "MemoryChangeSet": {
+      "additionalProperties": false,
+      "description": "One source and session, committed as one indivisible unit.",
+      "properties": {
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/MemoryChange"
+          },
+          "minItems": 1,
+          "title": "Changes",
+          "type": "array"
+        },
+        "decision_source_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision Source Id"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "changes",
+        "source_id",
+        "session_id",
+        "decision_source_id"
+      ],
+      "title": "MemoryChangeSet",
+      "type": "object"
+    },
+    "MemoryContent": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "conditional": "#/$defs/Conditional",
+                  "unconditional": "#/$defs/Unconditional"
+                },
+                "propertyName": "state"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Unconditional"
+                },
+                {
+                  "$ref": "#/$defs/Conditional"
+                }
+              ]
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
+        },
+        "context": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Context",
+          "type": "array"
+        },
+        "modality": {
+          "default": "fact",
+          "enum": [
+            "fact",
+            "preference",
+            "plan",
+            "hypothesis"
+          ],
+          "title": "Modality",
+          "type": "string"
+        },
+        "object": {
+          "minLength": 1,
+          "title": "Object",
+          "type": "string"
+        },
+        "object_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object Type"
+        },
+        "polarity": {
+          "default": "affirmed",
+          "enum": [
+            "affirmed",
+            "negated",
+            "unknown"
+          ],
+          "title": "Polarity",
+          "type": "string"
+        },
+        "relation": {
+          "minLength": 1,
+          "title": "Relation",
+          "type": "string"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "target_time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetTime"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "time": {
+          "$ref": "#/$defs/TimeAnnotation"
+        }
+      },
+      "required": [
+        "subject",
+        "relation",
+        "object",
+        "object_type",
+        "context",
+        "condition",
+        "modality",
+        "polarity",
+        "time",
+        "target_time"
+      ],
+      "title": "MemoryContent",
+      "type": "object"
+    },
+    "MemoryProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/MemoryContent"
+        },
+        "evidence": {
+          "$ref": "#/$defs/SourceQuote"
+        },
+        "explicit_intent": {
+          "anyOf": [
+            {
+              "enum": [
+                "add",
+                "correct",
+                "change",
+                "withdraw"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Explicit Intent"
+        },
+        "proposal_id": {
+          "minLength": 1,
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "raw_text": {
+          "minLength": 1,
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "target_memory_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Memory Id"
+        },
+        "target_version_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Version Id"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "session_id",
+        "content",
+        "source_id",
+        "evidence",
+        "explicit_intent",
+        "target_memory_id",
+        "target_version_id",
+        "raw_text"
+      ],
+      "title": "MemoryProposal",
+      "type": "object"
+    },
+    "MetadataRow": {
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "status": {
+          "const": "export_metadata",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "line",
+        "status"
+      ],
+      "title": "MetadataRow",
+      "type": "object"
+    },
+    "OperationError": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "proposal_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proposal Id"
+        },
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "stage",
+        "message",
+        "proposal_id"
+      ],
+      "title": "OperationError",
+      "type": "object"
+    },
+    "PresentRow": {
+      "additionalProperties": false,
+      "properties": {
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "message_at": {
+          "format": "date-time",
+          "title": "Message At",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "source_already_present",
+          "title": "Status",
+          "type": "string"
+        },
+        "write": {
+          "title": "Write",
+          "type": "null"
+        }
+      },
+      "required": [
+        "line",
+        "source_id",
+        "session_id",
+        "message_at",
+        "known_at",
+        "status",
+        "write"
+      ],
+      "title": "PresentRow",
+      "type": "object"
+    },
+    "ProposalProgress": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal_id": {
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "committed",
+            "failed",
+            "pending",
+            "needs_clarification",
+            "already_supported"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "status"
+      ],
+      "title": "ProposalProgress",
+      "type": "object"
+    },
+    "SourceMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "message_at": {
+          "format": "date-time",
+          "title": "Message At",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "session_id",
+        "text",
+        "message_at",
+        "known_at"
+      ],
+      "title": "SourceMessage",
+      "type": "object"
+    },
+    "SourceQuote": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "start",
+        "end",
+        "text"
+      ],
+      "title": "SourceQuote",
+      "type": "object"
+    },
+    "TargetTime": {
+      "additionalProperties": false,
+      "description": "When an intended event is scheduled, not validity of its assertion.",
+      "properties": {
+        "earliest": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Earliest"
+        },
+        "expression": {
+          "title": "Expression",
+          "type": "string"
+        },
+        "latest": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest"
+        }
+      },
+      "required": [
+        "expression",
+        "earliest",
+        "latest"
+      ],
+      "title": "TargetTime",
+      "type": "object"
+    },
+    "TimeAnnotation": {
+      "additionalProperties": false,
+      "properties": {
+        "claims": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TimeClaim"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "expression": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expression"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "observed_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed On"
+        },
+        "uncertainty": {
+          "default": "none",
+          "enum": [
+            "none",
+            "unknown_boundary",
+            "uncertain_interval"
+          ],
+          "title": "Uncertainty",
+          "type": "string"
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "observed_at",
+        "observed_on",
+        "valid_from",
+        "valid_to",
+        "expression",
+        "uncertainty",
+        "claims",
+        "warnings"
+      ],
+      "title": "TimeAnnotation",
+      "type": "object"
+    },
+    "TimeClaim": {
+      "additionalProperties": false,
+      "description": "A proposed time value with its original precision and supporting text.",
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "precision": {
+          "enum": [
+            "day",
+            "instant",
+            "month",
+            "unknown"
+          ],
+          "title": "Precision",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "observed",
+            "valid_from",
+            "valid_to"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "role_basis": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role Basis"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "value",
+        "precision",
+        "basis",
+        "role_basis"
+      ],
+      "title": "TimeClaim",
+      "type": "object"
+    },
+    "Unconditional": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "state": {
+          "const": "unconditional",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "basis"
+      ],
+      "title": "Unconditional",
+      "type": "object"
+    },
+    "WriteResult": {
+      "additionalProperties": false,
+      "properties": {
+        "changes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MemoryChange"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "commits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CommitResult"
+          },
+          "title": "Commits",
+          "type": "array"
+        },
+        "comparisons": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ComparisonResult"
+          },
+          "title": "Comparisons",
+          "type": "array"
+        },
+        "deferred": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DeferredProposal"
+          },
+          "title": "Deferred",
+          "type": "array"
+        },
+        "pending_proposal_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Pending Proposal Ids",
+          "type": "array"
+        },
+        "proposal_progress": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProposalProgress"
+          },
+          "title": "Proposal Progress",
+          "type": "array"
+        },
+        "proposals": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MemoryProposal"
+          },
+          "title": "Proposals",
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceMessage"
+        },
+        "source_saved": {
+          "default": true,
+          "title": "Source Saved",
+          "type": "boolean"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "completed",
+            "partial",
+            "needs_clarification",
+            "incomplete"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "write_protocol": {
+          "default": "next-write-v4",
+          "enum": [
+            "next-write-v3",
+            "next-write-v4"
+          ],
+          "title": "Write Protocol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "write_protocol",
+        "status",
+        "source",
+        "source_saved",
+        "changes",
+        "commits",
+        "warnings",
+        "deferred",
+        "proposals",
+        "comparisons",
+        "pending_proposal_ids",
+        "proposal_progress"
+      ],
+      "title": "WriteResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "counts": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "propertyNames": {
+        "enum": [
+          "export_metadata",
+          "invalid_input",
+          "executed",
+          "source_already_present",
+          "source_conflict",
+          "failed"
+        ]
+      },
+      "title": "Counts",
+      "type": "object"
+    },
+    "format": {
+      "const": "next-source-batch-v1",
+      "title": "Format",
+      "type": "string"
+    },
+    "imported_at": {
+      "format": "date-time",
+      "title": "Imported At",
+      "type": "string"
+    },
+    "rows": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "executed": "#/$defs/ExecutedRow",
+            "export_metadata": "#/$defs/MetadataRow",
+            "failed": "#/$defs/FailedRow",
+            "invalid_input": "#/$defs/InvalidInputRow",
+            "source_already_present": "#/$defs/PresentRow",
+            "source_conflict": "#/$defs/ConflictRow"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/MetadataRow"
+          },
+          {
+            "$ref": "#/$defs/InvalidInputRow"
+          },
+          {
+            "$ref": "#/$defs/ExecutedRow"
+          },
+          {
+            "$ref": "#/$defs/PresentRow"
+          },
+          {
+            "$ref": "#/$defs/ConflictRow"
+          },
+          {
+            "$ref": "#/$defs/FailedRow"
+          }
+        ]
+      },
+      "title": "Rows",
+      "type": "array"
+    },
+    "semantic_mode": {
+      "enum": [
+        "mock",
+        "unspecified"
+      ],
+      "title": "Semantic Mode",
+      "type": "string"
+    },
+    "write_status_counts": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "propertyNames": {
+        "enum": [
+          "completed",
+          "partial",
+          "needs_clarification",
+          "incomplete"
+        ]
+      },
+      "title": "Write Status Counts",
+      "type": "object"
+    }
+  },
+  "required": [
+    "format",
+    "imported_at",
+    "semantic_mode",
+    "rows",
+    "counts",
+    "write_status_counts"
+  ],
+  "title": "BatchImportReport",
+  "type": "object"
+}

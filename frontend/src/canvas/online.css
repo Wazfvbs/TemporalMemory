@@ -102,3 +102,22 @@
   .online-app .canvas-context .text-link {display: none}
   .online-history {top: 90px}
 }
+
+.memory-app.next-workbench {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.next-workbench-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+  padding: 24px clamp(16px, 4vw, 52px);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 680px) {
+  .next-workbench-panels { grid-template-columns: minmax(0, 1fr); }
+}
