@@ -1,5 +1,25 @@
 # 开发任务与验收标准
 
+## Wave 4 独立评分、对照与历史回放（2026-12-02）
+
+四方案的执行覆盖、独立评分分母、历史响应取证与缺件在同一报告登记。结构化任务状态由 [独立后端任务](docs/plan/NEXT_TASKS.md) 维护。[Wave 4 验收记录](docs/validation/next/WAVE4_ACCEPTANCE.md)
+
+## Wave 3 分层验收与运行治理（2026-12-02）
+
+48 组前缀与全量查询保留双轨证据。16 项故障、12 项边界及变形用例独立执行；真实模型质量与全量三画布验收继续由后续波次跟踪。[分层与故障验收](docs/validation/next/WAVE3_ACCEPTANCE.md)
+
+## Wave 2 检索与低耦合扩展（2026-12-02）
+
+向量传输、可替换排序与独立批量客户端分别通过公开场景复核。规模报告给出写查 p50/p95、截断与待澄清边界。服务真实用量与单价在实际调用批次单独登记。[Wave 2 验收](docs/validation/next/WAVE2_SCALE.md)
+
+## Wave 1 领域与接口（2026-12-02）
+
+七项任务的唯一定义位于[独立后端任务](docs/plan/NEXT_TASKS.md)，六项设计的批准范围及分波次验收见 [Gate 1 判定单](docs/validation/next/GATE1_DESIGN_REVIEW.md)和[领域与接口验收](docs/validation/next/WAVE1_ACCEPTANCE.md)。
+
+## Wave 0 文档与工程基线（2026-12-02）
+
+环境、契约漂移、构建及文档完整性列入同一开发基线。执行记录及验证范围见 [Wave 0 验收](docs/validation/next/WAVE0_BASELINE.md)，当前工作项见 [独立后端任务](docs/plan/NEXT_TASKS.md)。
+
 ## M3 来源与修订（2026-11-25）
 
 同来源重复归并与直接来源引用两项已完成。归档回放中，P-E3 保留三项偏好并减少一次重复修订，J-E2 的更正值只直接引用更正消息。契约包为 1.1.0。下一批先评审历史状态段如何定位，以及一条消息局部提交的处理方式。[M3 验收](docs/validation/next/SOURCE_REVISIONS_V1.md) · [M4 任务](docs/plan/NEXT_TASKS.md#m-开发计划)
@@ -47,7 +67,7 @@
 - [x] 207项离线测试、两个前端构建、Mock 浏览器交互与本机 Phoenix 收件验证。
 - [ ] 如后续需要，单独设计 T/G 内部精细追踪与可靠数据血缘；当前不把调用图当数据依赖图。
 
-启动与边界：[docs/OBSERVABILITY.md](docs/guides/OBSERVABILITY.md)。本次未执行付费模型测试。
+启动与边界：[docs/guides/OBSERVABILITY.md](docs/guides/OBSERVABILITY.md)。本次未执行付费模型测试。
 
 ## 四边界重构真实复测（2026-11-05）
 
@@ -57,7 +77,7 @@
 - [ ] 首个查询失败、其余7题未执行；服务稳定后在已保存空间单独验收bind、查询及引用回答。
 - [ ] 另行设计时间角色/精度与冗余原子断言处理；不把局部写入改善当整条链路通过。
 
-报告：[docs/NEXT_BOUNDARY_LIVE_20261105.md](docs/validation/next/NEXT_BOUNDARY_LIVE_20261105.md)。原始结果保留，不覆盖第五批或离线测试记录。
+报告：[docs/validation/next/NEXT_BOUNDARY_LIVE_20261105.md](docs/validation/next/NEXT_BOUNDARY_LIVE_20261105.md)。原始结果保留，不覆盖第五批或离线测试记录。
 
 ## 独立后端四边界重构（2026-11-05）
 
@@ -69,7 +89,7 @@
 - [ ] 冻结新协议配置，真实验证提案质量、bind准确性、调用量与费用。
 - [ ] 大候选集检索策略及前端待澄清交互另行验收，不宣称本轮已完成。
 
-报告：[docs/NEXT_BOUNDARY_REFACTOR.md](docs/architecture/NEXT_BOUNDARY_REFACTOR.md)。下方保留历史任务记录；本轮无付费调用或远程推送。
+报告：[docs/architecture/NEXT_BOUNDARY_REFACTOR.md](docs/architecture/NEXT_BOUNDARY_REFACTOR.md)。下方保留历史任务记录；本轮无付费调用或远程推送。
 
 ## 独立后端第五批真实诊断（2026-11-05）
 
@@ -81,7 +101,7 @@
 - [ ] 设计并验收S/R关系身份和语义候选边界；修复“居住/居住在”等共性失配，不堆单例同义词。
 - [ ] 真实重复/纠错/多跳/带引用回答及非空双时间对照仍未通过；BGE、浏览器与正式评分未执行。
 
-报告：[docs/NEXT_BATCH5_ACCEPTANCE.md](docs/validation/next/NEXT_BATCH5_ACCEPTANCE.md)。业务验收未通过，不切换主入口。
+报告：[docs/validation/next/NEXT_BATCH5_ACCEPTANCE.md](docs/validation/next/NEXT_BATCH5_ACCEPTANCE.md)。业务验收未通过，不切换主入口。
 
 ## 独立后端第四批验收（2026-11-05）
 
@@ -92,7 +112,7 @@
 - [ ] 前端稳定请求键、异步提交及终态订阅交互接入与浏览器验收。
 - [ ] 条件/模态、支持证据、预算契约及真实语义适配/评分仍待确认与实施。
 
-报告：[docs/NEXT_BATCH4_ACCEPTANCE.md](docs/validation/next/NEXT_BATCH4_ACCEPTANCE.md)。不自动执行付费批量实验或推送 Git。
+报告：[docs/validation/next/NEXT_BATCH4_ACCEPTANCE.md](docs/validation/next/NEXT_BATCH4_ACCEPTANCE.md)。不自动执行付费批量实验或推送 Git。
 
 ## 独立后端第三批验收（2026-11-05）
 
@@ -103,7 +123,7 @@
 - [ ] 确认预算、条件/模态及直接支持/修订依赖契约，再推进相应能力。
 - [ ] 真实语义适配、评分器、幂等与 SSE 恢复仍待完成；不执行正式付费批量回归。
 
-报告：[docs/NEXT_BATCH3_ACCEPTANCE.md](docs/validation/next/NEXT_BATCH3_ACCEPTANCE.md)。下方保留较早任务记录。
+报告：[docs/validation/next/NEXT_BATCH3_ACCEPTANCE.md](docs/validation/next/NEXT_BATCH3_ACCEPTANCE.md)。下方保留较早任务记录。
 
 需求依据：[docs/PROJECT.md](docs/PROJECT.md)。`Phase` 为开发顺序；需求文档中的 P0/P1/P2 为交付范围，两种编号不等价。每次仅执行一个 Phase，完成后等待确认。
 
@@ -284,11 +304,11 @@
 - [x] 环绕图谱轻度收紧：保持卡片大小和防重叠，80 节点宽高缩小约 6–7%，构建及浏览器检查通过。
 - [x] 回答证据预算：独立充分来源选择、联合证据保护、引用覆盖及未展示数量；106 项回归与真实语言偏好测试通过，预算/gold 不变。完整四题结果见 PHASE5 §40.15。
 - [ ] 后续查询诊断：用途短语被误作实体、候选检索范围截断及模型超时；本轮真实四题有两题失败，不能视为完整查询验收通过。
-- [x] 真实八题诊断：冻结代码和 cutoff，25 次请求，完整报告及原始响应保存；不将 3 次执行成功（含回退）当作答案通过率。见 QUERY_DIAGNOSTIC_20261030.md。
-- [x] 查询边界修复：唯一实体/原文空白归一、用途/实体分离、无匹配正常返回、当前事实/未来计划范围与引用覆盖协同；231 项相关离线及 23 项 API 测试通过。真实八题＋定向复测保留全部结果，见 QUERY_REPAIR_20261030.md。
+- [x] 真实八题诊断：冻结代码和 cutoff，25 次请求，完整报告及原始响应保存；不将 3 次执行成功（含回退）当作答案通过率。见 [真实八题诊断](docs/archive/legacy/QUERY_DIAGNOSTIC_20261030.md)。
+- [x] 查询边界修复：唯一实体/原文空白归一、用途/实体分离、无匹配正常返回、当前事实/未来计划范围与引用覆盖协同；231 项相关离线及 23 项 API 测试通过。真实八题＋定向复测保留全部结果，见 [定向复测](docs/archive/legacy/QUERY_REPAIR_20261030.md)。
 - [ ] 查询质量后续：截止日更正的最终状态裁定；区分完整单值状态输入与候选检索截断；在原证据预算内收紧关联目标范围；继续观察上游超时。UNKNOWN/partial 不视为完整答案通过。
 - [x] 项目范围展示归组：实际“在自然语言处理项目中，我使用python”归入项目簇；8 项分组检查与构建通过，不改数据库和图谱事实。
-- [x] 2026-11-03 发行前检查：全量 808 passed / 10 failed，前端构建通过；候选版本建议见 docs/RELEASE_READINESS.md，尚未发行。
+- [x] 2026-11-03 发行前检查：全量 808 passed / 10 failed，前端构建通过；候选版本建议见 [候选版本审查](docs/archive/legacy/RELEASE_READINESS.md)，尚未发行。
 - [ ] 修复全量验收的两类问题：记忆视图测试时钟注入、旧图谱快照使用匹配的归档引擎验证（不重写历史指纹/答案）。
 - [ ] Alpha 发行准备：全量回归通过、干净环境安装与模拟/样例启动验收、版本统一及发布说明；候选 v0.2.0-alpha.1。
 
@@ -326,28 +346,27 @@
 
 - [x] 完成真实服务预检、34 项模块探针及真实 HTTP 日期入口检查，保存完整报告与原始结果。
 - [ ] 64 消息/48 查询真实端到端验收：阻断于缺失真实语义适配；没有改用 Mock 计分。
-- [ ] 诊断发现的 22 项未通过检查等待后续修复授权，本轮不实施修复；详见 docs/REBUILD_DIAGNOSTIC_20261105.md。
+- [ ] 诊断发现的 22 项未通过检查等待后续修复授权，本轮不实施修复；详见 [诊断报告](docs/validation/next/REBUILD_DIAGNOSTIC_20261105.md)。
 
 
-### ??????????2026-11-05?
+### 第一批优化：数据与事务边界（2026-11-05）
 
-- [x] HTTP ?????????? ISO ????????????
-- [x] SQLite ??/???/???? JSON ??????????
-- [x] ?? ChangeCommitter ??? MemoryChangeSet ?????SQL ???????
-- [x] ???????????????????????????????????
-- [x] 53 ?????????? HTTP ?????????????????? docs/NEXT_BATCH1_ACCEPTANCE.md?
-- [ ] ????????????????????????????
-- [ ] ?????????????????????????????
-- [ ] ???????????????????????????????????
+- [x] HTTP 的四个时间字段接收带时区的 ISO 文本，拒绝无时区和非法时间值。
+- [x] SQLite 按严格 JSON 契约恢复日期、观察时间、范围、条件和模态，重开后可读。
+- [x] 通过 `ChangeCommitter` 将整个 `MemoryChangeSet` 交给 SQLite；集合内任一项失败则回滚全部记忆与版本变更。
+- [x] 核对来源不可变、原文引用与同会话目标，落库成功后才发出完成事件。
+- [x] 53 项测试通过，本机 HTTP 带时间写入和查询均返回 200，查询业务状态仍为 `unsupported`。[第一批验收](docs/validation/next/NEXT_BATCH1_ACCEPTANCE.md)
+- [ ] 重建获知截止时可见的版本，隔离未来证据，修复撤回后的读取。
+- [ ] 明确未知时间边界，统一直接查询和图路径的时间资格。
+- [ ] 继续验收候选覆盖、引用与回答约束、请求幂等与恢复、真实语义适配和独立评分。
 
+### 第二批优化：版本视图与共享时间资格（2026-11-05）
 
-### ??????????2026-11-05?
-
-- [x] I ??????/?????M ??????????????????
-- [x] T ?????????????/????/???????
-- [x] ?????????????????G ?????????
-- [x] ??/??????????????????????????????????? 92 ????
-- [x] ?? HTTP ?????? 254 ???????????? docs/NEXT_BATCH2_ACCEPTANCE.md?
-- [ ] ???????????/????????????????
-- [ ] ?????????????????????????????????????
-- [ ] ???????????/??????????????
+- [x] I 在同一快照读取版本和来源，M 据此恢复获知截止下的采用状态段。
+- [x] T 统一日级闭区间、未知边界和逐边时间相容性判定。
+- [x] 写入候选、查询和浏览共用 M 的可见视图，G 按具体版本投影并复用 T 的判定。
+- [x] 检查来源归并、纠错、状态变化和撤回的前缀回放与获知截止一致性，累计 92 项测试通过。
+- [x] 本机 HTTP 的同一带日期查询返回 `supported`、答案为 Python，254 个受保护文件的哈希一致。[第二批验收](docs/validation/next/NEXT_BATCH2_ACCEPTANCE.md)
+- [ ] 收敛检索完整性、条件与模态资格，以及证据预算和逐版本引用。
+- [ ] 评审针对更早状态段的修订目标，以及直接支持与累计来源之间的区别。
+- [ ] 继续验收请求幂等与恢复、真实语义适配及完整 64 条消息和 48 个查询。

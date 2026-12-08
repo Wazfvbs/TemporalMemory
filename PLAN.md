@@ -7,7 +7,7 @@ source: design | docs/plan/DESIGN.md
 source: evidence | docs/plan/HISTORY_EVIDENCE.md
 source: evidence | docs/plan/NEXT_EVIDENCE.md
 
-更新于 2026-11-25。M3 已完成同来源复述的修订控制、直接证据与累计版本来源的区分。M4 首先评审历史状态段的定点修订和消息局部提交，两项分别决策。[M3 验收](docs/validation/next/SOURCE_REVISIONS_V1.md) · [M 开发计划](docs/plan/NEXT_TASKS.md#m-开发计划)
+更新于 2026-12-02。Wave 0 通过 407 项独立后端及护栏测试。Gate 1 的六项设计已获批准，Wave 1 用双时间查询、写入故障、冻结分页与澄清确认核对其实现。[Wave 0 验收](docs/validation/next/WAVE0_BASELINE.md) · [Gate 1 判定单](docs/validation/next/GATE1_DESIGN_REVIEW.md) · [Wave 1 验收](docs/validation/next/WAVE1_ACCEPTANCE.md)
 
 ## 阅读与维护方式
 
@@ -33,7 +33,7 @@ ProjectStructureMap 从根 `PLAN.md` 读取上述七份来源，并按任务定�
 
 当前新核心是 `src/temporal_memory_next/`，数据库独立位于 `runs/temporal-memory-next/`；观察演示使用 `runs/observability/`。旧包及其实验保留，默认主入口的一次性切换尚未验收，不把旧 core/v2 的“新”误解为当前独立新包。
 
-当前接口契约包为 **1.1.0**。读取视图使用 `next-read-view-v3`，回答证据使用 `next-evidence-v6`。11 月 23 日契约包 1.0.0 的验收包含 242 项 Python 测试、14 项浏览器场景和 6 项 HTTP/SQLite Mock 联通检查。[完整契约](docs/INTERFACE_CONTRACTS.md) · [1.0.0 历史验收](docs/contracts/v1.0.0/RELEASE_NOTES.md)
+当前接口契约包为 **1.5.0**。独立评分器与四方案离线对照已运行，历史 Next 调用原始文件的补齐状态见 [Wave 4 验收记录](docs/validation/next/WAVE4_ACCEPTANCE.md)。读取视图 `next-read-view-v4`、回答证据 `next-evidence-v7` 与批量协议沿用，排队运行可显式取消。分层回放在 48 道题上逐项比较完整视图、候选、证据、引用与回答。[1.4.0 版本说明](docs/contracts/v1.4.0/RELEASE_NOTES.md) · [Wave 3 验收](docs/validation/next/WAVE3_ACCEPTANCE.md) · [Wave 2 规模对照](docs/validation/next/WAVE2_SCALE.md)
 
 11 月 24 日 S 的五项语义任务取得 38 份结构化结果，另有 2 次失败。11 月 25 日 M 的三个固定输入场景共 4 项测试通过，同批独立后端回归 319 项通过。真实链路尝试了前两条写入，均在 S 抽取时收到 HTTP 503，M 收到 0 条提案，其余 4 条写入和 2 条查询未执行。[S 验收](docs/validation/next/SEMANTIC_TASKS_V1.md) · [M 验收](docs/validation/next/MEMORY_IDENTITY_V1.md)
 

@@ -1,8 +1,8 @@
 # 独立后端架构实施与验收任务
 
-更新于 2026-11-25。本文件按模块维护独立后端的任务与验收标准。当前 M 的实施顺序、协作边界和最近一次真实复测状态见 [M 开发计划](#m-开发计划)。
+更新于 2026-12-02。本文件按模块维护独立后端的任务与验收标准。当前 M 的实施顺序、协作边界和最近一次真实复测状态见 [M 开发计划](#m-开发计划)。
 
-`[x]` 只表示标题所限定的交付已经完成，不表示整个模块、真实模型质量或正式实验通过。未执行的工作使用 `[ ]`；当前没有证据表明这些待办正在执行，故不虚报进行中。原先“真实语义适配缺失”“只有内存运行记录”等问题已被后续实现替代；当前仍未完成的是业务验收及下列明确缺口。
+`[x]` 表示任务标题限定的交付已验收。`[ ]` 表示待办，`[~]` 表示进行中，`[!]` 表示已有明确阻塞，原因见对应条目的 `blocked-by:`。真实模型质量与正式实验分别验收。
 
 阶段依据包括[架构设计](../architecture/BACKEND_MODULE_DESIGN.md)、[复杂场景方案](../validation/next/NEXT_ACCEPTANCE_PLAN.md)、[四边界实现](../architecture/NEXT_BOUNDARY_REFACTOR.md)、[11 月 5 日真实诊断](../validation/next/NEXT_BOUNDARY_LIVE_20261105.md)与[观察工具验收](../guides/OBSERVABILITY.md)。后续的 S 和 M 结果以各自运行记录为准。[验收索引](NEXT_EVIDENCE.md)
 
@@ -26,12 +26,12 @@ component: composition
   from: roadmap
   increment: 独立后端阶段6
   验收：新机器按声明依赖可安装，Mock、记录响应及配置的真实服务适配分别验证；不能以本机既有依赖代替。
-- [ ] 验收通过后一次性切换默认主入口并保留只读历史入口 {#next-main-cutover}
+- [!] 验收通过后一次性切换默认主入口并保留只读历史入口 {#next-main-cutover}
   from: roadmap
   increment: 独立后端阶段6
-  blocked-by: 完整业务验收、干净环境安装及用户确认尚未完成
+  blocked-by: 完整业务验收和独立 wheel 的干净安装尚未完成
   验收：默认在线主链只使用独立后端；旧数据库、P4、gold和历史实验仍用匹配归档实现复核，不长期维护两条主链。
-- [ ] 切换后核对失去调用者的旧职责和生产依赖退出清单 {#next-retire-legacy-responsibilities}
+- [!] 切换后核对失去调用者的旧职责和生产依赖退出清单 {#next-retire-legacy-responsibilities}
   from: roadmap
   increment: 独立后端阶段6
   blocked-by: 默认主入口切换尚未验收
@@ -40,15 +40,15 @@ component: composition
   from: roadmap
   increment: 独立后端阶段7
   验收范围：test_retrieval_and_semantic_adapters_are_replaceable 检查 RecordedResponseAdapter 与 StableObjectRanking；不是完整增量交付证明。
-- [ ] 用第二种真实 LLM 或 Embedding 验证只改适配器与装配 {#next-extension-adapter-proof}
+- [x] 用第二种真实 LLM 或 Embedding 验证只改适配器与装配 {#next-extension-adapter-proof}
   from: roadmap
   increment: 独立后端阶段7
   验收：固定场景下 M/T 不变；记录第二种适配实现及依赖变化，真实调用另按预算确认。
-- [ ] 用第二种召回或重排序策略验证 R 的独立扩展 {#next-extension-retrieval-proof}
+- [x] 用第二种召回或重排序策略验证 R 的独立扩展 {#next-extension-retrieval-proof}
   from: roadmap
   increment: 独立后端阶段7
   验收：只改 R 和装配，记忆修订与时间资格保持相同；比较完整范围与有界召回的覆盖声明。
-- [ ] 用导入格式或前端视图验证通过公开 A 用例增量接入 {#next-extension-client-proof}
+- [x] 用导入格式或前端视图验证通过公开 A 用例增量接入 {#next-extension-client-proof}
   from: roadmap
   increment: 独立后端阶段7
   验收：新增入口不复制 M/T/S/R 业务判断，不绕过来源、版本和请求时钟契约。
@@ -66,7 +66,7 @@ M1 的四项 SQLite 检查及同批 319 项独立后端回归通过。该批的�
 | M1 身份与撤回 | 工程结果已归档。原 6 条写入、2 条查询仍待独立复测 | 已有后续真实写入进入 M，按原案例及预算恢复复测 |
 | M2 项目范围 | [项目别名判定表](DESIGN.md#m2-项目别名判定表)四例获准并已实现。按获知时间使用声明，跨名回答分别引用事实与身份来源 | 已完成成对工程验收和有界真实诊断。复杂问法及全链路成本仍待更大样本验证 |
 | M3 来源与修订 | 同一来源已支持当前版本时跳过重复归并。按版本分别展示直接证据和修订历史 | 已完成固定真实提案的前后回放及独立来源成对验收 |
-| M4 历史修订 | 评审只更正指定历史状态段的目标和依据。另用局部提交案例决定是否需要调整消息级事务 | M3 已提供版本依据。先评审两项设计，分别决定实施范围 |
+| M4 历史修订 | 由版本定位可见历史段，追加更正并保留较新段。消息逐 ChangeSet 提交并分别记录进度 | 两项设计已批准。[领域与接口验收](../validation/next/WAVE1_ACCEPTANCE.md) |
 
 条件等价由 A 的既有 `next-condition-contract-review` 与 S/M 协同评审。M2 的项目身份规则只处理项目范围。
 
@@ -123,11 +123,11 @@ component: m-memory
   from: roadmap
   increment: M3 来源与修订
   J-E2 更正后的直接引用仅指向 J-E2 的原文片段，累计来源仍包含 J-E1。更正前的获知截止仍返回旧值与 J-E1。另以登记、更正、独立确认、恢复原值四个截止验证读取 v3 和证据 v6。[验收与复现](../validation/next/SOURCE_REVISIONS_V1.md)
-- [ ] 明确针对历史状态段的定点修订目标契约 {#next-historical-revision-target}
+- [x] 明确针对历史状态段的定点修订目标契约 {#next-historical-revision-target}
   from: now
   increment: M4 历史修订
   构造先住甲地、后住乙地、再纠正甲地记录的案例。分别列出更正前获知视图、更正后对过去的视图和最新视图，核对目标版本、旧来源和现行状态。目标有歧义时记录需要补充的依据。
-- [ ] 审核消息多提案的整体提交或局部成功政策 {#next-message-transaction-policy}
+- [x] 审核消息多提案的整体提交或局部成功政策 {#next-message-transaction-policy}
   from: now
   increment: M4 历史修订
   验收：现行为逐 ChangeSet 原子、消息可部分提交；用 F16 等代表场景确认是否需要变更，不声称现有整消息原子性。
@@ -147,7 +147,7 @@ component: t-temporal
   from: roadmap
   increment: 独立后端阶段4及优化第二批
   验收范围：不相容边使路径不成立，未知共时依据保持未知；未来来源不能进入候选、见证、计数、图路径及回答。
-- [ ] 完善时间值角色和原文依据以阻止消息日期成为无依据有效边界 {#next-time-role-evidence}
+- [x] 完善时间值角色和原文依据以阻止消息日期成为无依据有效边界 {#next-time-role-evidence}
   from: now
   increment: 最新真实诊断后续
   验收：J-E2 截止日纠错只表明新值，不从消息日期05-10推断 valid_from；分别检查目标日期、观察、事件及获知时间。
@@ -157,10 +157,10 @@ component: t-temporal
   increment: 最新真实诊断后续
   验收：T-E2 的 observed_at 纯日期得到明确日期精度表示或清楚的局部不适用说明；不通过补零点/时区伪造精度，也不全面放宽 Schema。
   2026-11-23：V3 使用带依据的时间提案，日级观察保存 observed_on，离线贯穿抽取/存储/历史查询验收通过；不自动把原始v2响应转换为新Schema，真实质量仍待复测。
-- [ ] 核对普通非时态关联和严格同时成立查询的不同需求 {#next-association-time-semantics}
+- [x] 核对普通非时态关联和严格同时成立查询的不同需求 {#next-association-time-semantics}
   from: roadmap
   increment: 共享时间语义研究
-  验收：当前 latest_known 多边仍检查可证明的共时区间；先审核是否需要区分关联存在与同日成立，不为单题放宽 T 或让 G 再判一次时间。
+  验收：latest_known 表达可见关联，strict_history 路径逐边支持指定日期，缺日期的共时查询记录待澄清。G 调用 T 的路径时间资格。
 
 ## 语义任务与真实模型边界
 
@@ -188,7 +188,7 @@ component: s-semantic
 - [x] 收敛语义模块内部 DTO 提示与任务执行职责 {#next-semantic-internal-seams}
   from: now
   increment: 2026-11-24 S模块内优化
-  验收范围：model_io、prompts、remote 分别负责模型 DTO 与领域转换、五任务提示、单次调用与来源绑定；compare 移除审计元数据，保留完整语义内容和 raw_text，候选数量与顺序不变。公共 bundle 1.0.0 与 next-semantic-v3 不变，当前提示为 next-semantic-prompts-v2，v1结果保留。
+  验收范围：model_io、prompts、remote 分别负责模型 DTO 与领域转换、五任务提示、单次调用与来源绑定。compare 移除审计元数据，保留完整语义内容、raw_text、候选数量与顺序。11 月 24 日使用契约包 1.0.0，v1 首轮和 v2 复测各自归档。当前契约包为 1.1.0，语义协议为 next-semantic-v3，提示为 next-semantic-prompts-v3。[M2 诊断](../validation/next/PROJECT_SCOPE_RECALL_V1.md)
 - [x] 规范同次模型响应内完全相同的重复提案 {#next-semantic-exact-output-normalization}
   from: now
   increment: 2026-11-24 S模块内优化
@@ -197,13 +197,13 @@ component: s-semantic
   from: now
   increment: 2026-11-24 S模块内优化
   验收范围：30 个手工参考响应案例、39 项参考测试覆盖 extract、compare、interpret、bind、answer 及边界；参考用例不代表真实质量，真实运行另见 S 报告，不据此完成原八问题端到端查询验收。
-- [ ] 补验原子事实事实意图及条件计划的真实语义质量 {#next-semantic-quality-regression}
+- [~] 补验原子事实事实意图及条件计划的真实语义质量 {#next-semantic-quality-regression}
   from: now
   increment: 最新真实诊断后续
   验收：处理冗余抽取/重复撤回，检查未来月份、否定、条件计划、纠错与变化；保留原始请求响应和冻结配置，不能查询 gold 或改评分。
   2026-11-24：完成独立S任务30+10次真实诊断，部分改进但撤回/时间角色/对象粒度仍有失败，保持未完成；全部结果见S报告，不以38个结构化返回当语义通过。
   2026-11-24：五任务提示与参考用例已独立整理；本项仍按真实语义问题及其验证范围单独验收。
-- [ ] 采用真实 bind 与 answer 完成新查询主线验收 {#next-bind-answer-live-validation}
+- [!] 采用真实 bind 与 answer 完成新查询主线验收 {#next-bind-answer-live-validation}
   from: now
   increment: 最新真实诊断后续
   blocked-by: 最新轮在首次 interpret 超时后停止，需先确认服务稳定性及新的受控调用安排
@@ -235,10 +235,10 @@ component: r-retrieval
   from: now
   increment: M2 项目范围
   验收范围：用相同主语和关系构造 0、50、100、1000 条异项目干扰，检查候选和范围内截断。通过独立预置事实和 Mock 原文写入两种 SQLite 入口核对普通回答、列表、获知截止及引用。写入继续向 M 提供跨范围比较候选。[验收](../validation/next/PROJECT_SCOPE_RECALL_V1.md)
-- [ ] 验证有界召回漏选与全量候选的规模和真实成本 {#next-recall-scale-cost}
+- [~] 验证有界召回漏选与全量候选的规模和真实成本 {#next-recall-scale-cost}
   from: roadmap
   increment: 规模验收
-  验收：长候选、无关干扰、完整列表及第51条等边界比较；当前字符排序不是 BGE，不能声明已验证 Embedding 质量。
+  16 种输入 × 3 策略共 336 对公开写查的离线规模与实际本机耗时已复核。付费服务的实际 Token、费用或缺单价时的费用未知，随真实服务批次登记。[规模对照](../validation/next/WAVE2_SCALE.md)
 
 ## 应用写入查询与证据结果
 
@@ -275,11 +275,11 @@ component: a-application
   from: roadmap
   increment: 优化第四批
   验收范围：RunCoordinator 单执行线程，queued/running/终态及业务status分离；图谱真实投影后才发完成，部分提交事件可复核。
-- [ ] 审核条件未知与明确无条件的表示及匹配协议 {#next-condition-contract-review}
+- [x] 审核条件未知与明确无条件的表示及匹配协议 {#next-condition-contract-review}
   from: roadmap
   increment: 复杂场景协议审核
-  验收：当前条件文字精确比较不能等同条件蕴含，显式条件查询不证明现实条件成立；NX05等场景逐项标明适用性。
-- [ ] 确认回答证据预算与完整列表分批呈现政策 {#next-evidence-budget-policy}
+  验收：条件缺失、明示无条件和带前提陈述分别表示。用 NX05 的计划与事实检查条件归一、现实前提和完成状态。
+- [x] 确认回答证据预算与完整列表分批呈现政策 {#next-evidence-budget-policy}
   from: roadmap
   increment: 复杂场景协议审核
   验收：事实/版本、来源依赖、文本量与Token分开；不直接继承旧实验三事实上限，不暗中截断，超预算明确覆盖与缺口。
@@ -331,11 +331,11 @@ component: i-adapters
   from: roadmap
   increment: 优化第四批
   验收范围：异常退出释放锁，重启将未完成运行记为 interrupted，不自动重跑；两个数据库之间不宣称 exactly-once。
-- [ ] 单独确认超时来源与模型服务稳定性 {#next-service-stability}
+- [~] 单独确认超时来源与模型服务稳定性 {#next-service-stability}
   from: now
   increment: 最新真实诊断后续
   验收：区分网络、上游排队和计算延迟，保留请求耗时及没有响应体的事实；不向M/T/G添加补偿规则。
-- [ ] 审核本地运行记录保留期与队列调用预算 {#next-run-retention-budget}
+- [x] 审核本地运行记录保留期与队列调用预算 {#next-run-retention-budget}
   from: roadmap
   increment: 本地运行完善
   验收：单执行者队列的排队/取消/保留政策明确；缺单价显示未知，不在未批准时执行全量付费测试。
@@ -355,10 +355,10 @@ component: api-interface
   from: roadmap
   increment: 可视化观察工具
   验收范围：架构声明与实际调用分开，产物哈希和可选Phoenix链接可读取；接口不改变事实与资格。
-- [ ] 设计待澄清提案的用户确认接口和后续写入闭环 {#next-clarification-api}
+- [x] 设计待澄清提案的用户确认接口和后续写入闭环 {#next-clarification-api}
   from: roadmap
   increment: 澄清交互完善
-  验收：现有deferred仅在原文/运行结果可复核；确认操作明确目标和来源，复用M产生变化，不另建旁路事实库。
+  验收：可查询原提案、候选、状态与来源。确认操作重验目标和版本，复用 M 产生变化，保留幂等运行及中断后可查的事件。
 
 component: ui-workbench
 - [x] 增加 backend-next 独立工作台入口并复用既有样式 {#next-workbench-entry}
@@ -380,7 +380,7 @@ component: ui-workbench
 - [ ] 把待澄清提案接入现有面板并验证确认前后状态 {#next-workbench-clarification}
   from: roadmap
   increment: 澄清交互完善
-  blocked-by: 需先确认澄清操作契约并完成公开应用及HTTP入口
+  澄清 HTTP 契约已在 1.2.0 验收，界面确认和三画布刷新随工作台迁移验证。
   验收：歧义未解决前不显示已采用事实，不因等待用户而丢弃原文，沿用现有视觉设计。
 
 ## 可选观察层与启动工具
@@ -434,11 +434,11 @@ component: acceptance-data
   from: now
   increment: 复杂场景协议审核
   验收：SUPPORTED/PARTIAL/NOT_SUPPORTED/INCOMPATIBLE_PROTOCOL 与 PASS/FAIL/ERROR/NOT_RUN 分开，标注升级另存版本，不按已有预测调题。
-- [ ] 制作覆盖复杂场景的独立语义提案夹具并执行分层回放 {#next-acceptance-layered-replay}
+- [x] 制作覆盖复杂场景的独立语义提案夹具并执行分层回放 {#next-acceptance-layered-replay}
   from: roadmap
   increment: 复杂场景验收
   验收：固定输入、前缀回放与全量导入旧cutoff比较，Mock不按题号读gold；区分原文理解、领域执行和最终答案。
-- [ ] 执行规模与成对组合测试并保留全部边界结果 {#next-acceptance-metamorphic}
+- [x] 执行规模与成对组合测试并保留全部边界结果 {#next-acceptance-metamorphic}
   from: roadmap
   increment: 复杂场景验收
   验收：优先迟到加纠错、重复加条件、同名加项目、多值加预算、路径加获知截止；0/100/1000干扰等原定规模尚未全量验证。
@@ -468,24 +468,25 @@ component: e-evaluation
   from: roadmap
   increment: 最新真实诊断
   验收范围：18次Qwen、已知22249Token、费用未知；9写入7执行完成含1partial，首查询超时，7题NOT_RUN；bind/answer均0次。
-- [ ] 实现状态证据历史完整性覆盖与错误分层的独立评分器 {#next-independent-scorer}
+- [x] 实现状态证据历史完整性覆盖与错误分层的独立评分器 {#next-independent-scorer}
   from: roadmap
   increment: 复杂场景评价
   验收：用人工正确/错误/缺失预测验证，分别统计事实、实际存储、最终状态、答案、来源充分性和执行错误；全UNKNOWN不能取得虚高分。
-- [ ] 完成原响应和固定版本的离线解释重放 {#next-recorded-response-acceptance}
+- [!] 完成原响应和固定版本的离线解释重放 {#next-recorded-response-acceptance}
   from: roadmap
   increment: 复杂场景评价
+  blocked-by: 11 月 Next 的九批外置原始调用记录在当前工作区缺失，需取回对应原件后复核。
   验收：旧协议不靠改写JSON自动兼容，报告协议不兼容与真实模型失败，原始请求/响应、gold和旧结果保持不变。
 - [ ] 审核完整真实回归范围及请求 Token 费用预算 {#next-full-live-budget}
   from: roadmap
   increment: 真实验收准备
   验收：小批预跑估算，明确未知usage与单价；未批准前不执行64消息48查询或正式validation/test的付费批量调用。
-- [ ] 在服务稳定与协议审核后完成复杂场景真实端到端验收 {#next-full-live-acceptance}
+- [!] 在服务稳定与协议审核后完成复杂场景真实端到端验收 {#next-full-live-acceptance}
   from: roadmap
   increment: 独立后端阶段6验收
   blocked-by: 预期和评分协议待审核，完整真实调用预算尚未确认
   验收：完整分母、所有失败与NOT_RUN、分模块归因、非空修订/多跳/双时间对照和实际成本；不以少数成功输入宣称能力等效。
-- [ ] 为新后端执行同模型同可见范围同证据预算的 Graphiti 对照 {#next-graphiti-comparison}
+- [!] 为新后端执行同模型同可见范围同证据预算的 Graphiti 对照 {#next-graphiti-comparison}
   from: roadmap
   increment: 独立后端真实对标
   blocked-by: 需固定Graphiti版本及适配范围，确认共同任务和真实调用预算
@@ -540,3 +541,11 @@ component: e-evaluation
   from: now
   increment: 接口契约1.0.0
   验收：独立后端242项通过；浏览器与生成工件结果见版本说明，不作为模型准确性或正式实验分数。
+
+## Wave 0 仓库基线
+
+component: launcher-tooling
+- [x] 修复活跃文档并复验独立后端、契约和前端工具链 {#next-wave0-baseline}
+  from: now
+  increment: Wave 0
+  验收范围包括文档与任务引用、历史资产保护、独立包导入边界、可选 HTTP 依赖、启动器、401 项既有回归、新增护栏用例、契约漂移和前端构建。[验收记录](../validation/next/WAVE0_BASELINE.md)

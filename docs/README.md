@@ -1,6 +1,6 @@
 # TemporalMemory 文档导航
 
-先从这里选择阅读路径。当前开发核心是独立后端 `temporal_memory_next`，实现版本 **0.2.0a1**、接口契约包 **1.1.0**；正式主入口切换与发行尚未完成。旧 `temporal_memory` 及其数据、实验继续保留。
+先从这里选择阅读路径。当前开发核心是独立后端 `temporal_memory_next`，实现版本 **0.2.0a1**、接口契约包 **1.5.0**。正式主入口切换与发行尚待验收。旧 `temporal_memory` 及其数据、实验继续保留。
 
 ## 我想做什么
 
@@ -10,7 +10,10 @@
 | 理解项目要解决什么问题 | [项目需求](PROJECT.md) |
 | 理解模块、内部功能和调用边界 | [架构阅读入口](architecture/README.md) |
 | 对接 API、前端、模型或 SSE | [完整接口契约](INTERFACE_CONTRACTS.md) |
-| 查看当前版本、验收结果及已知限制 | [契约 1.1.0 版本说明](contracts/v1.1.0/RELEASE_NOTES.md) |
+| 查看独立评分、四方案对照与历史回放 | [1.5.0 版本说明](contracts/v1.5.0/RELEASE_NOTES.md) · [Wave 4 验收记录](validation/next/WAVE4_ACCEPTANCE.md) |
+| 查看传输诊断和排队取消 | [契约 1.4.0 版本说明](contracts/v1.4.0/RELEASE_NOTES.md) · [Wave 3 验收](validation/next/WAVE3_ACCEPTANCE.md) · [传输与运行治理](validation/next/WAVE3_STABILITY.md) |
+| 查看检索规模、向量与客户端替换证据 | [契约 1.3.0 版本说明](contracts/v1.3.0/RELEASE_NOTES.md) · [Wave 2 验收](validation/next/WAVE2_SCALE.md) |
+| 查看 1.2.0 的领域及 HTTP 验收 | [契约 1.2.0 版本说明](contracts/v1.2.0/RELEASE_NOTES.md) · [Wave 1 验收](validation/next/WAVE1_ACCEPTANCE.md) |
 | 决定下一步开发什么 | [结构化项目计划](../PLAN.md) → [独立后端任务](plan/NEXT_TASKS.md) |
 | 查某轮测试失败的原因 | [验收与诊断索引](validation/README.md) |
 | 使用 Phoenix、React Flow 和 Kedro-Viz | [可视化观察指南](guides/OBSERVABILITY.md) |

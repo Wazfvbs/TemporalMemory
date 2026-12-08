@@ -4,7 +4,13 @@
 applies-to: [next-api-public-contract, next-run-progress-contract, next-answer-context-contract, next-intent-contract, next-ui-contract-client, next-contract-artifacts, next-contract-offline-acceptance, next-observation-precision]
 统一公开字段与版本，业务主责仍在原模块；运行结束、业务结果与图刷新分开，不通过新增中间业务层对齐接口。
 
-契约包 1.0.0 定义时间提案、回答输入、归档运行读取和生成前端类型。1.1.0 更新直接来源的读视图与回答证据，详见下文 M3。[当前完整契约](../INTERFACE_CONTRACTS.md) · [1.0.0 版本说明](../contracts/v1.0.0/RELEASE_NOTES.md)
+契约包 1.0.0 定义时间提案、回答输入、归档运行读取和生成前端类型。1.1.0 更新直接来源的读视图与回答证据，详见下文 M3。1.2.0 的历史段定位、澄清确认、条件、时间和预算以 Gate 1 决议为依据。[Wave 1 验收](../validation/next/WAVE1_ACCEPTANCE.md) · [当前完整契约](../INTERFACE_CONTRACTS.md) · [1.0.0 版本说明](../contracts/v1.0.0/RELEASE_NOTES.md)
+
+1.5.0 增加离线评分报告，能力标签、执行结果、观察到的存储损害与缺失标注各自登记。[评分协议](../validation/next/WAVE4_SCORER.md)
+
+1.4.0 增加排队取消。单执行者只有成功将 queued 改为 running 才会启动实际用例。取消状态与取消事件在同一事务保存。HTTP 模型客户端把尝试总数与各阶段耗时写入审计。[运行稳定性和保留边界](../validation/next/WAVE3_STABILITY.md)
+
+1.3.0 增加独立批量来源协议。检索在 M 提供的可见视图上开展；词面和可选向量只参与 R 的排序。固定场景和规模实验使用独立数据库与离线语义适配器。[Wave 2 验收](../validation/next/WAVE2_SCALE.md)
 
 本文件只关联设计，不定义任务状态。已确认规则、实现现状和尚未实施的研究方向分别标明；原文中的候选技术或旧目录建议不自动视为当前代码。详细原记录见各节链接。
 
@@ -86,7 +92,7 @@ applies-to: [m-memory, next-project-scope-protocol, next-project-scope-identity,
 
 M 按原名保存项目范围，另行保存有直接来源的项目身份声明。R 和 A 在对应的获知截止使用同一归属判定；用途等结构化字段沿用原有比较规则。[范围比较](../../src/temporal_memory_next/memory/identity.py) · [项目声明](../../src/temporal_memory_next/memory/project_aliases.py)
 
-M3 已核对同来源的集合复述、独立消息的重新确认及纠错前后的直接来源。M4 将分别评审定点更正历史状态段和消息部分提交的行为。[M 开发计划](NEXT_TASKS.md#m-开发计划)
+M3 已核对同来源的集合复述、独立消息的重新确认及纠错前后的直接来源。M4 用目标版本定位历史段，追加更正并保留当前住所。多提案消息仍逐 ChangeSet 原子提交，原文、成功版本与其余项的处理状态可跨重启核对。[M 开发计划](NEXT_TASKS.md#m-开发计划)
 
 ### M2 项目别名判定表
 
@@ -105,15 +111,15 @@ M3 已核对同来源的集合复述、独立消息的重新确认及纠错前�
 
 M 先确定哪个版本是这次归并的目标。该来源已经直接支持目标且没有新增的明确观察日期或时刻时，保留提案和判断记录，跳过重复提交。同条消息的不同观察可以分别查证，来源 ID 计一次。另一条消息重新确认可独立追加来源。纠错生成包含新证据的版本，旧版本和前驱链仍可审查。
 
-读取视图 `next-read-view-v3` 的 `direct_support` 给出支持所选内容的来源及可用原文片段，`source_ids` 保留累计修订来源。证据协议 `next-evidence-v6` 将引用版本的直接来源交给回答。片段缺失时保留来源 ID，原文位置留空。按获知时间先选版本，再读取当时的直接依据。[M3 归档及边界](../validation/next/SOURCE_REVISIONS_V1.md)
+M3 的读取视图 `next-read-view-v3` 中，`direct_support` 给出支持所选内容的来源及可用原文片段，`source_ids` 保留累计修订来源。证据协议 `next-evidence-v6` 将引用版本的直接来源交给回答。片段缺失时保留来源 ID，原文位置留空。按获知时间先选版本，再读取当时的直接依据。[M3 归档及边界](../validation/next/SOURCE_REVISIONS_V1.md)
 
 ## 时间角色和双时间读取
 applies-to: [t-temporal, m-memory, s-semantic, a-application, g-graph]
 有效时间、观察时间、获知时间、目标日期分别表达；观察到新状态可以影响当前采用，但不能凭观察日期确定真实历史边界。
 
-已确认日期闭区间，简单相对日期按 recorded_at 解析且保留原文；未知结束日不等于持续有效。strict_history 需要有效时间证据，latest_known 可回答无日期普通记忆。迟到证据改变现在对过去的理解，但 known_as_of 仍恢复过去实际知道的版本。
+已确认日期闭区间，简单相对日期按原文所属消息或提问的参考时间解析且保留原文；未知结束日不等于持续有效。strict_history 需要有效时间证据，latest_known 可回答无日期普通记忆。迟到证据改变现在对过去的理解，但 known_as_of 仍恢复过去实际知道的版本。
 
-剩余真实问题：更正把消息日期误填 valid_from；observed_at 返回纯日期但接口要求 datetime。不能自动拼零点与时区来假造精度，不能用“所有日期都忽略”规避严格历史。可疑时间先保留角色与依据，再讨论最小契约调整。
+剩余真实问题：更正把消息日期误填 valid_from；observed_at 返回纯日期但接口要求 datetime。不能自动拼零点与时区来假造精度，不能用“所有日期都忽略”规避严格历史。在 1.2.0 中，T 检查起止角色的原文依据，误用消息日期的起点留空并保留告警。
 
 来源：[PHASE5 §22–24](../PHASE5.md#shared-temporal-stage1)、[NEXT_BATCH2](../validation/next/NEXT_BATCH2_ACCEPTANCE.md)、[NEXT_BOUNDARY_LIVE](../validation/next/NEXT_BOUNDARY_LIVE_20261105.md)。
 
@@ -123,7 +129,7 @@ applies-to: [a-application, r-retrieval, s-semantic, t-temporal, g-graph, ui-wor
 
 新链 interpret→select_view→recall→bind→build_evidence→answer；图谱只为关联需求扩展。A.evidence 统一检查模态、条件、极性、对象类型与 context，时间委托 T；S 不决定最终数据库状态。引用按版本定位，旧引用不能偷偷改名为当前版本。
 
-完整枚举与 Top-K 截断分开；候选覆盖、选中事实数、依赖/来源链和文本量分别报告。旧实验“3事实/3断言/8000字符”是对应版本的冻结预算，不能不经设计就当成新链硬上限；新链当前使用量记录不等于已实现全部预算策略。语义相关、引用合法、证据充分和答案正确是不同评价维度。
+完整枚举与 Top-K 截断分开；候选覆盖、选中事实数、依赖/来源链和文本量分别报告。旧实验“3事实/3断言/8000字符”是对应版本的冻结预算，不能不经设计就当成新链硬上限；1.2.0 按四个独立上限选择完整证据组。版本、唯一来源、来源字符、包含输出预留的模型 Token 分别计量。续页按会话与同一快照读取。语义相关、引用合法、证据充分和答案正确是不同评价维度。
 
 来源：[旧查询设计与修复](../PHASE5.md#query-service-refactor)、[NEXT_BATCH3](../validation/next/NEXT_BATCH3_ACCEPTANCE.md)、[四边界重构](../architecture/NEXT_BOUNDARY_REFACTOR.md)。新 bind/answer 本轮真实未执行，Mock 与受控参考绑定不作为其准确率。
 
@@ -133,7 +139,7 @@ applies-to: [g-graph, t-temporal, m-memory, a-application, legacy-graph]
 
 互斥单值的最新采用依据 M；多值共存不新增互斥规则；计划、假设和否定保留标签。两条分别最新的观察不证明同时成立。图边的原始方向和查询遍历方向分开，中间事实同样计入证据。
 
-目前有限路径不等于 S7 推导依赖失效维护。旧状态演化/替代审计不是普通可遍历事实；后续“关联存在”与“同日同时成立”的查询意图需通过案例确定，不能为缺失时间追加无依据连续性。
+目前有限路径不等于 S7 推导依赖失效维护。旧状态演化/替代审计不是普通可遍历事实；普通关联采用截止前的路径，严格同日共时由 T 逐边核验指定日期，缺日期时要求澄清。
 
 来源：[PHASE4_GRAPH](../archive/legacy/PHASE4_GRAPH.md)、[PHASE5 §24](../PHASE5.md#shared-temporal-stage3)、[NEXT_BATCH3](../validation/next/NEXT_BATCH3_ACCEPTANCE.md)。
 
@@ -143,7 +149,7 @@ applies-to: [ui-workbench, api-interface, a-application, i-adapters, launcher-to
 
 历史展示包含可展开数据流、暂停/单步/倍速、原文详情、审批与笔记、记忆簇、环绕及分层布局、实体外环、弱化无关卡片和过期卡片。UI 不从原文重新猜项目范围、时间或纠错。原模拟补充数据、S1–S7、真实模型三模式清楚区分。
 
-新 API 运行持久化使用 next-runs-v1；重复请求键按会话/操作隔离，同键不同内容 409，重连按序号读事件，重启残留标 interrupted 不自动重放。当前单执行者、单线程，不承诺跨事实库/日志库的恰好一次。新旧页面不自动迁移会话。
+新 API 将写入与查询记为 `next-runs-v2`，将解答待处理写入提案的 resolve 记为 `next-runs-v3`。两者新事件均使用 `next-events-v2`。请求键按会话和操作隔离，同键不同内容返回 409，重连按序号读取事件。单执行者重启时将未完成的当前协议运行标为 interrupted。v1 归档按原记录只读。事实库与运行日志分别提交，新旧页面独立管理会话。
 
 来源：[前端设计](../../frontend/前端设计.md)、[PHASE5 §25–40](../PHASE5.md#workbench-replay)、[NEXT_BATCH4](../validation/next/NEXT_BATCH4_ACCEPTANCE.md)。
 
@@ -173,7 +179,7 @@ applies-to: [acceptance-data, e-evaluation, t-temporal, m-memory, g-graph]
 
 NX01 偏好/水果/品牌，NX02 跨项目工具，NX03 居住与迟到，NX04 更正/延期/撤回，NX05 条件计划，NX06 同名实体，NX07 时间不相容多跳，NX08 冲突来源。离线正反例、结构化输入、保存响应回放、真实端到端分别验收。
 
-S3 需要完整历史纠错协议，已有 correction 不等于覆盖全部数据标签；S5 要区分可能迁移窗口和真实有效期，“上中下旬”约定仍待明确；S7 需新增显式证据依赖和失效维护，会影响 M/G 与查询契约，不能仅通过图边删除实现。保持 P4 资产和旧协议独立。
+S3 可按 M4 协议修订明确的历史状态段；冻结数据标签的逐项适用性仍需核验；S5 要区分可能迁移窗口和真实有效期，“上中下旬”约定仍待明确；S7 需新增显式证据依赖和失效维护，会影响 M/G 与查询契约，不能仅通过图边删除实现。保持 P4 资产和旧协议独立。
 
 来源：[NEXT_ACCEPTANCE_PLAN](../validation/next/NEXT_ACCEPTANCE_PLAN.md)、[PHASE5 §4](../PHASE5.md#extensions)。
 

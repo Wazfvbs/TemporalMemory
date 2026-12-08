@@ -2,6 +2,8 @@
 
 本文件是根 PLAN 的唯一模块定义。前八个模块为独立后端核心；后续节点用于外围、冻结资产及工程活动归属，不是新增核心层。连线表示职责级协作/调用，非实际执行次数或 Python 全量 import 图；装配依赖与运行调用分别注明。内部功能随各模块正文列出，共享结构不复制成额外万能模块。
 
+`tests/**` 是跨模块验收代码，按用例从证据索引链接，排除在运行模块的 `files:` 归属之外。项目配置、启动模板与前端说明的文件归属见下方对应模块。
+
 ## 编排完整的写入 查询和浏览用例 {#a-application}
 module: A 应用用例
 layer: 独立后端应用层
@@ -14,7 +16,7 @@ connects: g-graph | 按需投影及连接一至两跳证据
 connects: i-adapters | 留存来源 读取快照和运行事件
 links: [diagnostics]
 
-内部功能：`write.py` 保存原文并编排提案/比较/变化；`query.py` 先选获知视图再召回/绑定；`evidence.py` 组织属性适用性、路径与覆盖；`answer.py` 处理回答引用和回退；`browse.py` 输出记忆与图；`runs.py` 处理单执行者生命周期；`contracts.py/events.py` 定义命令、结果和实际阶段事件。
+内部功能：`write.py` 保存原文并编排提案/比较/变化；`query.py` 先选获知视图再召回/绑定；`evidence.py` 组织属性适用性、路径与覆盖；`answer.py` 处理回答引用和回退；`browse.py` 输出记忆与图；`runs.py` 处理单执行者生命周期；`contracts.py/events.py` 定义命令、结果和实际阶段事件。`clarifications.py` 编排待处理提案的显式决议；`budget.py` 按完整路径、冲突和身份见证分配回答页。
 
 入口是 `remember/ask/browse`；根运行完成、业务 partial/deferred、模型失败、语义 UNKNOWN 分别留存。用例保存已提交进度，并按 step_id/proposal_id 记录真实阶段；图谱刷新是独立读取。A 不再自行生成记忆修订，不把动画作为提交证据。当前实现使用显式用例和装配；依赖倒置的剩余范围以代码为准，不宣称所有具体类依赖都已消除。
 
@@ -29,7 +31,9 @@ connects: i-adapters | 通过 ChangeCommitter 提交已裁定变化集合
 
 同条件多值兼容，来自独立消息的重复确认追加来源。M 裁定同来源是否已直接支持目标版本并记录跳过原因，保留原始提案。跨名归属依据由同会话的显式身份陈述提供。上下文表示作用范围，条件表示成立前提。
 
-M 的读视图从版本链还原指定获知截止的直接支持与累计修订来源。I 保存写入版本时绑定的原文片段，A 为回答提供可见版本的直接证据。历史状态段定点纠错的目标契约仍待 M4 评审。[M2 归属验收](../validation/next/PROJECT_SCOPE_RECALL_V1.md) · [M3 来源验收](../validation/next/SOURCE_REVISIONS_V1.md)
+`project_aliases.py` 核对原文中的直接身份声明，从截止可见的已采用记录构造已确认和有争议的别名集合。`project_scope.py` 读取记录的项目范围，为查找生成请求名称下的临时内容视图。数据库保存原名与声明来源。
+
+M 的读视图从版本链还原指定获知截止的直接支持与累计修订来源。I 保存写入版本时绑定的原文片段，A 为回答提供可见版本的直接证据。M4 按可见的 `target_version_id` 选中状态段，依照全记忆最新追加版本保护并发。`conditions.py` 表示条件的原文依据与规范命题；`clarifications.py` 对用户选定的候选重新执行 M 裁定。[Wave 1 验收](../validation/next/WAVE1_ACCEPTANCE.md) · [M2 归属验收](../validation/next/PROJECT_SCOPE_RECALL_V1.md) · [M3 来源验收](../validation/next/SOURCE_REVISIONS_V1.md)
 
 ## 共享时间表达和资格判断 {#t-temporal}
 module: T 时间规则
@@ -49,7 +53,7 @@ links: [m-memory, t-temporal, r-retrieval]
 
 内部功能：`tasks.py` 定义 extract/compare/interpret/bind/answer；`contracts.py` 声明任务输入输出；`model_io.py` 保存模型 DTO 并调用 T 将时间提案转为领域对象；`prompts.py` 集中五任务提示及请求构造；`remote.py` 负责单次任务调用、解码、来源绑定与输入选择；`mock.py` 提供 Mock 与记录响应适配。计划中的独立 `semantic/replay.py` 当前合在适配器内，不虚列已实现文件。
 
-2026-11-24 内部职责收敛：compare 输入移除来源、版本链和记录时间等审计字段，保留完整 content、raw_text、quote、explicit_intent、目标及候选 memory_id，不缩减候选集合。extract 仅规范同一次模型回复中 quote、完整 content 和 explicit_intent 全部相同的项，保留首项原索引并记录警告；原响应不改写，跨消息来源归并仍归 M。公共契约包 `1.0.0` 与 `next-semantic-v3` 不变，当前提示为 `next-semantic-prompts-v2`；v1首轮及v2复测均归档，真实质量未整体通过。
+2026-11-24 的 compare 输入移除来源、版本链和记录时间等审计字段，保留完整 content、raw_text、quote、explicit_intent、目标及候选 memory_id。extract 仅规范同一次模型回复中 quote、完整 content 和 explicit_intent 全部相同的项，保留首项原索引并记录警告。跨消息来源归并归 M。该批使用公共契约包 1.0.0，v1 首轮与 v2 复测分别归档。当前契约包为 `1.5.0`，语义数据协议为 `next-semantic-v4`，默认提示为 `next-semantic-prompts-v4.2`。历史提示 v3 在一项带固定输入的别名诊断中取得了实际响应。[S 五任务诊断](../validation/next/SEMANTIC_TASKS_V1.md) · [M2 诊断](../validation/next/PROJECT_SCOPE_RECALL_V1.md)
 
 模型负责提案和回答语言，不能直接更新库。开放关系不推定对象类型；问题理解不从 gold 建查询。语义绑定只能引用当前可见版本。抽取 explicit_intent 是唯一更新意图入口，比较不重复意图；回答只输出文本与版本引用。记录适配缺任务时明确失败，不回退 Mock。五任务的手工参考响应仅验证契约与边界，不证明真实语义质量；时间角色、原子断言与完整查询链仍需各自验收，真实运行另见 S 报告。
 
@@ -57,11 +61,14 @@ links: [m-memory, t-temporal, r-retrieval]
 module: R 检索
 layer: 独立后端读取能力
 files: [src/temporal_memory_next/retrieval/**]
+connects: i-adapters | 在混合排序时调用所注入的向量适配器
 links: [m-memory, s-semantic]
 
 内部功能：`contracts.py` 定义 QueryNeed/QueryBinding/CandidateSet/Coverage；`search.py` 分开写入候选、查询召回和完整范围读取；`ranking.py` 给候选排序；`binding.py` 检查模型绑定版本属于候选集。R 不负责最终事实有效性，也不生成修订。
 
-当前为小规模开放候选和文本相似度提示；S 绑定现存版本。Embedding 真实检索尚未接入本轮新链，不将旧 BGE 验证算作新链验收。后续换索引/排序需保持 ID、可见范围与截断信息。
+写入在可见版本中优先保留显式目标、有关的项目身份声明及相同内容，超过默认 50 条时按范围过滤并限制交给 S 的候选数。点查也有独立上限。列表请求仍枚举范围内全部候选。可选向量策略对确定的词面短名单重排，词面扫描与 SQLite 可见视图读取仍随输入规模增长。`find_for_query` 提供已知结构字段的有界精确读取，`read_full_scope` 枚举对应范围，自然语言查询通过 `recall` 进入 S 绑定。[Wave 2 规模与替换验收](../validation/next/WAVE2_SCALE.md)
+
+`project_query.py` 针对显式项目查询构造检索用视图，使用 M 提供的可见别名、争议声明与范围规则。绑定和回答继续引用存储版本，跨名所需的身份见证单独传给 A。
 
 ## 投影已提交记忆并查找有限路径 {#g-graph}
 module: G 图谱关联
@@ -77,22 +84,26 @@ links: [m-memory]
 ## 连接存储 模型传输和运行日志 {#i-adapters}
 module: I 外部适配
 layer: 独立后端基础设施
-files: [src/temporal_memory_next/adapters/__init__.py, src/temporal_memory_next/adapters/sqlite.py, src/temporal_memory_next/adapters/model.py, src/temporal_memory_next/adapters/embedding.py, src/temporal_memory_next/adapters/events.py, src/temporal_memory_next/adapters/runs.py]
+files: [src/temporal_memory_next/adapters/__init__.py, src/temporal_memory_next/adapters/sqlite.py, src/temporal_memory_next/adapters/clarifications.py, src/temporal_memory_next/adapters/model.py, src/temporal_memory_next/adapters/embedding.py, src/temporal_memory_next/adapters/batch.py, src/temporal_memory_next/adapters/batch_contracts.py, src/temporal_memory_next/adapters/events.py, src/temporal_memory_next/adapters/runs.py]
 links: [m-memory, s-semantic, diagnostics]
 
 内部功能：SQLite 事实/来源/版本事务；模型 HTTP 与实际调用量、Token、耗时/错误；Embedding 端口；运行 SQLite 日志、请求身份和 SSE 事件持久化。密钥由后端环境读取，费用缺单价则未知。
 
+运行取消与开始通过同一 SQLite 日志竞争排队状态，唯一胜出的一方可推进运行。模型传输适配器记录可测的连接、收发和解码耗时，远端未给出的排队与计算耗时为空。显式本地清理仅选择纳入管理且无幂等键的终态运行。[Wave 3 运行治理](../validation/next/WAVE3_STABILITY.md)
+
 适配器落实格式、事务和并发版本约束，不注入状态策略。事实库和运行日志为不同库，不承诺跨库恰好一次。真实诊断配置无自动重试，与早期“最多重试一次”的候选方案分开记录。
+
+`embedding.py` 实现 BGE-M3 兼容 HTTP 接口和离线确定性字符向量。HTTP 每次请求占用一个预算名额，错误和耗时写入本地审计。`batch.py` 经公开 A 读写 UTF-8 JSONL 来源，`batch_contracts.py` 定义逐行格式与导入回执。导入时刻只计入回执，导出视图由 A 按获知截止选择。[批量与向量装配指南](../guides/GETTING_STARTED.md#批量来源文件)
 
 ## 独立运行案例与评分回放 {#e-evaluation}
 module: E 独立后端实验评估
 layer: 离线评估
-files: [src/temporal_memory_next/evaluation/**, scripts/run_next_live_batch5.py, scripts/run_next_semantic_acceptance.py]
+files: [src/temporal_memory_next/evaluation/**, scripts/run_next_live_batch5.py, scripts/run_next_semantic_acceptance.py, scripts/benchmark_next_recall.py, scripts/run_next_layered_replay.py, scripts/check_next_fault_matrix.py, scripts/check_next_metamorphic.py, scripts/check_next_scored_storage.py, scripts/replay_next_recorded.py, scripts/run_next_comparison.py]
 connects: a-application | 通过公开用例运行案例并读取结果
 connects: acceptance-data | 读取分离的输入和经审核的评价标注
 links: [legacy-evaluation]
 
-内部功能：`runner.py` 包装用例，`scorer.py` 提供基础结果统计，`replay.py` 复核记录；真实诊断脚本保存配置、调用和失败/未执行项。当前骨架不等于完整研究评分器，旧评分协议不能未经兼容审核直接用于新链。
+`runner.py` 通过公开用例运行 B0、B2、Ours 和路径时间消融。`scorer.py` 在预测落盘后计算独立指标，`scorer_metrics.py` 处理各指标的分母，`scorer_contracts.py` 定义评分输出。`replay_next_recorded.py` 检查原始响应的身份、协议兼容性和可回放边界。旧协议的判定和当前协议的判定分别保留。[Wave 4 验收记录](../validation/next/WAVE4_ACCEPTANCE.md)
 
 E 不进入在线依赖图。结果必须区分模型理解、策略执行、状态、答案与证据质量；不能用 UNKNOWN 或 HTTP 200 代替业务通过。
 
@@ -107,7 +118,7 @@ connects: s-semantic | 选择 Mock 记录响应或真实语义适配
 connects: i-adapters | 创建独立 SQLite 和日志实现
 connects: diagnostics | 按需组合观察包装
 
-`build_backend/build_runtime` 是组合点；新包不导入旧包，不读取旧库。模块边界测试与新增适配器/检索的替换实验共同检验低耦合，不以目录个数作为架构质量证明。
+`build_backend/build_runtime` 通过 `retriever` 接纳完整检索器，或根据 `embedding/candidate_limit/write_limit` 构造 R。两入口向 write/query 提供同一个检索器实例。默认使用词面排序。测试分别以确定性向量和本机模拟 HTTP 服务替换适配器，按字节比较固定场景的 M/T 输出。[Wave 2 替换证据](../validation/next/WAVE2_SCALE.md)
 
 ## 将 HTTP 请求映射到应用用例 {#api-interface}
 module: 独立后端 API
@@ -117,12 +128,12 @@ connects: composition | 获取已装配的后端运行对象
 connects: a-application | 创建会话 提交写入查询和读取运行
 connects: diagnostics | 挂载只读追踪与结构查看接口
 
-`/api/rebuild` 提供会话、消息、查询、运行、SSE、记忆、来源、版本和图谱；schemas 处理 HTTP 输入，response 定义 write/query/legacy 输出分支。next-api-v1 明确 HTTP 错误与运行失败、业务结果的区别。路由不自行判定记忆更新；SSE 按运行序号续读，重新连接不重交模型请求。旧运行及旧事件只读，不自动升级或恢复执行。
+`/api/rebuild` 提供会话、消息、查询、运行、SSE、记忆、来源、版本、图谱、澄清决议和证据续页。schemas 处理 HTTP 输入，response 定义 write/query/resolve/legacy 输出分支。next-api-v1 明确 HTTP 错误与运行失败、业务结果的区别。路由不自行判定记忆更新；SSE 按运行序号续读，重新连接不重交模型请求。旧运行及旧事件只读，不自动升级或恢复执行。
 
 ## 展示记忆 时间线 图谱与执行过程 {#ui-workbench}
 module: React 研究工作台
 layer: 前端展示
-files: [frontend/src/**, frontend/index.html, frontend/replay.html, frontend/vite.config.ts, frontend/tsconfig*.json, frontend/package.json, frontend/package-lock.json, frontend/前端设计.md, scripts/check_canvas.mjs, scripts/check_online_canvas.mjs, scripts/check_workbench.mjs, scripts/check_diagnostics_browser.py, scripts/check_next_contract_browser.py, scripts/check_next_mock_e2e.py]
+files: [frontend/src/**, frontend/index.html, frontend/replay.html, frontend/vite.config.ts, frontend/tsconfig*.json, frontend/package.json, frontend/package-lock.json, frontend/README.md, frontend/前端设计.md, scripts/check_canvas.mjs, scripts/check_online_canvas.mjs, scripts/check_workbench.mjs, scripts/check_diagnostics_browser.py, scripts/check_next_contract_browser.py, scripts/check_next_mock_e2e.py]
 connects: api-interface | 独立 next 页面读取会话 运行和证据
 connects: legacy-online | 冻结旧页面读取原在线服务或归档
 connects: diagnostics | 查看模块调用 产物和 Phoenix 链接
@@ -177,13 +188,15 @@ connects: legacy-evaluation | 只读原实验和审批结果
 ## 保留原始 P5 基线 协议与结果 {#legacy-evaluation}
 module: 冻结原实验资产
 layer: 历史评估
-files: [src/temporal_memory/evaluation/**, experiments/**, scripts/run_phase5.py, scripts/score_phase5_run.py, scripts/run_phase5_regression.py, scripts/report_phase5_regression.py, scripts/run_protocol_regression.py, scripts/run_graphiti_comparison.py, scripts/run_assertion_validation.py, scripts/report_assertion_validation.py, scripts/evaluate_phase5.py, scripts/audit_phase5.py, scripts/prepare_protocol_v3.py, scripts/ratify_phase5_review.py, scripts/verify_refactor_baseline.py, scripts/verify_minimal_repairs.py, scripts/verify_layered_repairs.py, scripts/verify_assertion_repairs.py]
+files: [src/temporal_memory/evaluation/**, experiments/**, configs/**, scripts/run_phase5.py, scripts/score_phase5_run.py, scripts/run_phase5_regression.py, scripts/report_phase5_regression.py, scripts/run_protocol_regression.py, scripts/run_graphiti_comparison.py, scripts/run_assertion_validation.py, scripts/report_assertion_validation.py, scripts/evaluate_phase5.py, scripts/audit_phase5.py, scripts/prepare_protocol_v3.py, scripts/ratify_phase5_review.py, scripts/verify_refactor_baseline.py, scripts/verify_minimal_repairs.py, scripts/verify_layered_repairs.py, scripts/verify_assertion_repairs.py]
 connects: legacy-core | 运行冻结版本化写入与状态读取
 connects: legacy-models | 使用冻结配置的抽取和 Embedding
 connects: legacy-graph | 比较路径能力和关闭路径时间检查的消融
 links: [acceptance-data]
 
 原数据 ZIP/哈希、S1–S7、V2/V3旁路、19题批准范围、B0/B2/Ours/消融、真实失败记录均保留。Graphiti 共同任务/评分骨架与已运行对照区分，不能生成不存在的胜负结论。
+
+`configs/**` 收录旧 Phase 3/4 示例、断言运行配置及 Phase 5 评估配置，归入历史实验的复现资料。
 
 ## 管理复杂场景与审核独立标注 {#acceptance-data}
 module: 数据与验收设计
@@ -196,8 +209,9 @@ links: [e-evaluation, legacy-evaluation]
 ## 启动 构建和管理本地服务 {#launcher-tooling}
 module: 启动与工程工具
 layer: 本机运行支撑
-files: [Start-TemporalMemory.ps1, Start-TemporalMemory-Next.ps1, Start-TemporalMemory-Diagnostics.ps1, scripts/run_next_api.py, scripts/run_next_observed.py, .gitignore, .gitattributes]
+files: [Start-TemporalMemory.ps1, Start-TemporalMemory-Next.ps1, Start-TemporalMemory-Next-Live.ps1, Start-TemporalMemory-Diagnostics.ps1, scripts/run_next_api.py, scripts/run_next_observed.py, scripts/next_batch.py, scripts/prune_next_runs.py, .env.example, .gitignore, .gitattributes]
 connects: api-interface | 启动隔离的独立后端和静态工作台
+connects: a-application | 批量文件客户端经装配调用公开写入和浏览
 connects: legacy-online | 按旧模式启动原服务
 connects: diagnostics | 按需启动 Phoenix 和架构展示
 
@@ -206,7 +220,7 @@ connects: diagnostics | 按需启动 Phoenix 和架构展示
 ## 维护研究依据和可交付文档 {#delivery-docs}
 module: 项目文档与交付
 layer: 研究与工程管理
-files: [PLAN.md, TASKS.md, README.md, docs/**, scripts/export_next_contracts.py]
+files: [PLAN.md, TASKS.md, README.md, docs/**, scripts/export_next_contracts.py, scripts/check_next_integrity.py, scripts/check_next_wave.py]
 links: [composition, acceptance-data, e-evaluation, legacy-evaluation]
 
 PROJECT 是需求入口；PHASE5 保留协议和阶段记录；DECISIONS/DEVLOG/TASKS 留存决定与进度；本目录提供结构化计划视图。课程报告、审批包、演示和发行说明分别记录完成范围。研究结论必须以相同配置和独立审核后的实验为依据。

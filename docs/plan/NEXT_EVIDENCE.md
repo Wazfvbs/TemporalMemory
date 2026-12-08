@@ -1,5 +1,30 @@
 # 独立后端任务证据索引
 
+## 2026-12-02 Wave 4 独立评分与历史记录核对
+applies-to: [next-independent-scorer, next-recorded-response-acceptance, next-graphiti-comparison]
+
+四种离线方案的输入、预测、评分相互分开，实际库另有跨截止的存储与来源核对。按原 S 写入器补验单例文件和汇总副本的恢复，用回环 HTTP 生成一次格式对照并测了三种文件组合。历史九批原件的缺口继续按次记录。[Wave 4 验收记录](../validation/next/WAVE4_ACCEPTANCE.md) · [归档恢复核验](../validation/next/WAVE4_RECORDED.md)
+
+## 2026-12-02 Wave 3 离线分层验收
+applies-to: [next-acceptance-layered-replay, next-acceptance-metamorphic, next-service-stability, next-run-retention-budget, next-semantic-quality-regression]
+
+固定提案与独立时钟的双轨回放在全部 48 题保持一致。归因报告单独列出草案状态、候选证据组与内容偏差。16 项故障与 12 项边界均有机器记录；B12 已测后端投影和浏览器契约，完整三画布联动由 Wave 6 验收。模型传输分类和五任务参考经本地模拟验证。[Wave 3 验收](../validation/next/WAVE3_ACCEPTANCE.md)
+
+## 2026-12-02 Wave 2 检索和三个独立扩展示例
+applies-to: [next-extension-adapter-proof, next-extension-retrieval-proof, next-extension-client-proof, next-recall-scale-cost]
+
+三种检索配置共享相同的 M/T，固定写查场景在传输替换后仍逐字节相同。三档重复来源和最长 120 项的列表经 public A 写入、查询。1000 条干扰下实际比较输入由 1001 降至 50，截断与待澄清分别留痕。批量文件客户端和两份新 Schema 另有 CLI 子进程回归。[扩展与规模报告](../validation/next/WAVE2_SCALE.md)
+
+## 2026-12-02 Wave 1 领域和接口
+applies-to: [next-historical-revision-target, next-message-transaction-policy, next-time-role-evidence, next-association-time-semantics, next-condition-contract-review, next-evidence-budget-policy, next-clarification-api]
+
+454 项独立后端及护栏测试通过。三版契约的 24 份机器定义各自匹配原清单。历史运行 HTTP 回读复用了实际保留的 v5 回答和单独标识的 v6 构造样本。冲突事实及其路径在预算限制下仍需成组呈现。[Wave 1 验收](../validation/next/WAVE1_ACCEPTANCE.md)
+
+## 2026-12-02 Wave 0 开发基线
+applies-to: [next-wave0-baseline, next-preservation-checks, next-launchers, next-docs-organization]
+
+401 项既有回归和 6 项新增护栏均通过；启动器 3 种情形在隔离环境实测，1.1.0 契约、前端生成类型与构建均已复核。启动器使用 Mock，新增模型调用为 0。完整命令、字节指纹、历史例外及本机工件见 [Wave 0 验收](../validation/next/WAVE0_BASELINE.md)。
+
 ## 2026-11-25 M3 的来源、修订与直接引用
 applies-to: [m-memory, next-atomic-proposal-cleanup, next-support-provenance-contract]
 
@@ -168,6 +193,6 @@ applies-to: [next-original-diagnostics, next-four-batch-regression]
 ## 评分器真实预算和公平对标
 applies-to: [e-evaluation, next-independent-scorer, next-recorded-response-acceptance, next-full-live-budget, next-graphiti-comparison]
 
-独立评分器仍是骨架，复杂场景预期未批准；完整付费回归预算与Graphiti固定版本/共同任务尚未落实。旧基线成绩不能直接移植为新后端成绩，真实失败和未执行均须保留。
+11 月该项记录时，独立评分器只提供引用摘要。12 月 2 日多维评分器已通过对抗验收，四方案离线运行已封存。复杂场景预期仍为草案，Graphiti 本机未安装。完整真实实验和成本观测保留待执行状态。[Wave 4 验收记录](../validation/next/WAVE4_ACCEPTANCE.md)
 
 依据：[scorer.py](../../src/temporal_memory_next/evaluation/scorer.py)、[NEXT_ACCEPTANCE_PLAN §7—9](../validation/next/NEXT_ACCEPTANCE_PLAN.md)、[PROJECT 研究评价要求](../PROJECT.md)、[最新真实报告§6—7](../validation/next/NEXT_BOUNDARY_LIVE_20261105.md)。需要先以人工正确/错误/缺失预测验收分母、状态、证据组和拒答，再重放旧响应；共同任务统一模型、输入可见截止和回答证据预算，内部调用数量与时间语义不兼容单列。
