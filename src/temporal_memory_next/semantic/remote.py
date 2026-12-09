@@ -150,21 +150,23 @@ class RemoteSemanticAdapter:
     def bind(self, question: str, need: QueryNeed, candidates: tuple[MemoryView, ...], *,
              sources: tuple[SourceMessage, ...] = (), subject_aliases=()) -> QueryBinding:
         rows = []
-        referenced = set()
         for record in candidates:
             row = {"version_id": record.current_version_id, "content": record.content.model_dump(mode="json")}
             if sources:
                 row["source_ids"] = list(record.supporting_source_ids)
-                referenced.update(row["source_ids"])
             rows.append(row)
         inputs = {"question": question, "need": need.model_dump(mode="json"), "candidates": rows}
         if subject_aliases:
             inputs["subject_aliases"] = {"我": list(subject_aliases)}
         if sources:
             remaining = _BIND_SOURCE_TEXT_CHARS
-            source_map = {s.source_id: s for s in sources if s.source_id in referenced}
+            source_map = {s.source_id: s for s in sources}
+            ordered_sids = dict.fromkeys(
+                sid for record in candidates for sid in record.supporting_source_ids if sid in source_map
+            )
             source_rows = []
-            for sid, source in sorted(source_map.items()):
+            for sid in ordered_sids:
+                source = source_map[sid]
                 entry = {"source_id": sid, "message_at": source.message_at.isoformat()}
                 if len(source.text) <= remaining:
                     entry["text"] = source.text

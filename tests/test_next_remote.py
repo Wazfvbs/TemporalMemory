@@ -354,6 +354,23 @@ def test_bind_source_body_limit_keeps_timestamps_and_filters_unreferenced_source
     ]
 
 
+def test_bind_allocates_source_text_in_candidate_relevance_order():
+    note = source().model_copy(update={"source_id": "note-9", "text": "记" * 20_000})
+    calendar = source().model_copy(update={"source_id": "calendar-0", "text": "历" * 20_000})
+    records = tuple(
+        MemoryView(memory_id=s.source_id, current_version_id="v-" + s.source_id, recorded_at=s.message_at,
+                   content=MemoryContent(subject="我", relation="记录", object=s.source_id), source_ids=(s.source_id,))
+        for s in (note, calendar)
+    )
+    transport = ResponseTransport({"direct_version_ids": [records[0].current_version_id]})
+    RemoteSemanticAdapter(transport).bind("记录了什么？", QueryNeed(), records, sources=(calendar, note))
+    inputs = json.loads(transport.requests[0]["payload"]["messages"][1]["content"])
+    assert inputs["sources"] == [
+        {"source_id": "note-9", "message_at": note.message_at.isoformat(), "text": note.text},
+        {"source_id": "calendar-0", "message_at": calendar.message_at.isoformat()},
+    ]
+
+
 def test_old_quote_still_rejected_when_present_in_recent_context():
     current = source()
     previous = current.model_copy(update={"source_id": "earlier", "text": "我喜欢香蕉。"})
