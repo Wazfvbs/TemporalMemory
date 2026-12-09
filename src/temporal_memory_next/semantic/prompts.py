@@ -3,7 +3,7 @@
 import json
 
 
-PROMPT_VERSION = "next-semantic-prompts-v4.8"
+PROMPT_VERSION = "next-semantic-prompts-v4.9"
 
 
 def _interpret_instructions(object_type_rule: str) -> str:
@@ -126,9 +126,15 @@ V47_TASK_INSTRUCTIONS["compare"] += """
 V47_TASK_INSTRUCTIONS["bind"] += """
 当 need.modality="fact" 且询问某计划、训练或任务是否已实际启动或执行时，优先核查候选及其 sources 原文中已发生的执行事实（modality="fact"，如已完成的距离、时长、配速或具体行动记录），不要只绑定带计划关键词的 plan 记录而遗漏同主题的已执行 fact。"""
 
-TASK_INSTRUCTIONS = dict(V47_TASK_INSTRUCTIONS)
-TASK_INSTRUCTIONS["answer"] += """
+V48_TASK_INSTRUCTIONS = dict(V47_TASK_INSTRUCTIONS)
+V48_TASK_INSTRUCTIONS["answer"] += """
 当证据原文或 direct_support 中使用“今天”“今晨”“昨天”“明天”“本周”等相对时间词时，若对应 sources[].message_at 足以确定具体日期，回答中须明确换算并写出具体公历日期（如“2025年1月4日”），不要只照搬相对词；无法确定具体日期时仍须如实保留模糊表达，绝不凭空编造日期。"""
+
+TASK_INSTRUCTIONS = dict(V48_TASK_INSTRUCTIONS)
+TASK_INSTRUCTIONS["extract"] += """
+多行结构化记录（如日程、通话、账单）若填写 valid_from 或 valid_to，quote 必须连续覆盖包含对应日期或起止时间行的原文片段，不可只截取后面的描述行。valid_from 与 valid_to 永远只用 precision="day" 且 value 为标准日日期（YYYY-MM-DD），不得使用 instant；事件的具体起止钟点（如 13:30:00 至 13:33:15）保留在 context、object 或原文中。"""
+TASK_INSTRUCTIONS["compare"] += """
+不同日期的每日时序记录或周期性测量（例如不同日期的起床时间、入睡时间、体重、步数、运动距离或消耗、心率、睡眠时长或评分）属于各自日期的独立观察，即使同一指标数值每天不同，也应判为 compatible 或 new，不得因数值变化而判为 contradictory。只有持续性状态槽位（如长期居住地、当前职务、同一事项的截止日）在同一时间范围发生实质互斥时才判为 contradictory。"""
 
 _VERSIONS = {
     "next-semantic-prompts-v3": ("next-semantic-v3", V3_TASK_INSTRUCTIONS),
@@ -141,6 +147,7 @@ _VERSIONS = {
     "next-semantic-prompts-v4.5": ("next-semantic-v4", V45_TASK_INSTRUCTIONS),
     "next-semantic-prompts-v4.6": ("next-semantic-v4", V46_TASK_INSTRUCTIONS),
     "next-semantic-prompts-v4.7": ("next-semantic-v4", V47_TASK_INSTRUCTIONS),
+    "next-semantic-prompts-v4.8": ("next-semantic-v4", V48_TASK_INSTRUCTIONS),
     PROMPT_VERSION: ("next-semantic-v4", TASK_INSTRUCTIONS),
 }
 
