@@ -146,7 +146,8 @@ def build_lifebench_plan(person_dir: str | Path, start_date: str | date, end_dat
         cutoff = _end_of_day(day).isoformat()
         asks.append({"op": "ask", "question_id": qid, "question": row["question"],
                      "reference_at": cutoff, "known_as_of": cutoff})
-        references.append({"question_id": qid, **{k: row[k] for k in
+        references.append({"question_id": qid, "question_type": list(row.get("question_type") or ()),
+                           **{k: row[k] for k in
                           ("question", "ask_time", "answer", "score_points", "required_events_id")}})
     # merge is stable: the left input's writes win every tie at a cutoff.
     operations = list(merge(writes, asks, key=lambda op: op.get("known_at") or op["known_as_of"]))

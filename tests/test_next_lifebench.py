@@ -26,7 +26,7 @@ def person(tmp_path):
     put(path, "QA_all/QA.json", [
         question("2025-01-04", "窗口外"),
         question("2025-01-02", "第二天的原题"),
-        question("2025-01-01 08:00:00", "第一天的原题"),
+        {**question("2025-01-01 08:00:00", "第一天的原题"), "question_type": ["Single_hop", "Temporal"]},
         question("2025-01-02", "第二天的另一道题"),
     ])
     return path
@@ -62,8 +62,10 @@ def test_overviews_have_stable_ids_closed_window_and_ground_truth_is_detached(pe
     assert refs[0]["answer"] == "仅离线参考"
     assert refs[0]["score_points"] == [{"description": "仅离线打分项", "score": 2.5}]
     assert refs[0]["required_events_id"] == ["仅离线事件"]
+    assert [ref["question_type"] for ref in refs] == [["Single_hop", "Temporal"], [], []]
     wire = json.dumps(plan, ensure_ascii=False)
-    for forbidden in ("仅离线", "不可写入", '"answer"', "score_points", "required_events_id", "窗口之前", "越界"):
+    for forbidden in ("仅离线", "不可写入", '"answer"', "score_points", "required_events_id",
+                      "question_type", "Single_hop", "Temporal", "窗口之前", "越界"):
         assert forbidden not in wire
 
     narrow, narrow_refs = build_lifebench_plan(person, "2025-01-02", "2025-01-02", include_persona_alias=False)
