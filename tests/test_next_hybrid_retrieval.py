@@ -1,6 +1,7 @@
 """Offline retrieval extension and bounded write safety checks."""
 
 from datetime import datetime, timezone
+from math import hypot
 
 import pytest
 
@@ -97,11 +98,32 @@ def test_semantic_match_outranks_subject_only_match():
     assert [score for _, score in result.scores] == pytest.approx([0.8, 0.6])
 
 
-def test_full_pool_can_exceed_resident_vector_cache():
+@pytest.mark.parametrize(("options", "resident"), [({}, 8192), ({"vector_cache_size": 10000}, 8194)])
+def test_full_pool_can_exceed_resident_vector_cache(options, resident):
     records = tuple(row(i, "移动工作站" if i == 8192 else None) for i in range(8193))
-    retriever = MemoryRetriever(candidate_limit=1, embedding=FixtureVectors())
+    retriever = MemoryRetriever(candidate_limit=1, embedding=FixtureVectors(), **options)
     assert retriever.recall(QueryNeed(object="电脑"), records).candidates == (records[-1],)
-    assert len(retriever._vectors) == 8192
+    assert len(retriever._vectors) == resident
+
+
+def test_small_cache_updates_recency_and_evicts_only_after_all_cosines_are_scored():
+    contents = tuple(value(str(i)) for i in range(7))
+    texts = tuple(map(embedding_text, contents))
+    raw = {text: (1.25, i - 2.5, 0.75) for i, text in enumerate(texts)}
+
+    class Vectors:
+        def embed(self, batch):
+            return tuple(raw[text] for text in batch)
+
+    retriever = MemoryRetriever(embedding=Vectors(), vector_cache_size=4)
+    retriever.warm_embeddings(contents[:4])
+    retriever.warm_embeddings((contents[0], contents[4]))
+    assert tuple(retriever._vectors) == (texts[2], texts[3], texts[0], texts[4])
+    scores = retriever.embedding_similarities(contents[0], contents[1:])
+    expected = [sum(a * b for a, b in zip(raw[texts[0]], raw[text])) / (hypot(*raw[texts[0]]) * hypot(*raw[text]))
+                for text in texts[1:]]
+    assert scores == pytest.approx(expected, abs=1e-14, rel=1e-14)
+    assert tuple(retriever._vectors) == texts[-4:]
 
 
 def test_warm_embeddings_deduplicates_texts_and_evicts_oldest_after_large_batch():
@@ -126,7 +148,7 @@ def test_list_budget_applies_after_context_filtering():
     assert capped.coverage.matched_count is None and not capped.coverage.enumeration_complete
 
 
-@pytest.mark.parametrize("setting", ["shortlist_width", "write_compare_limit", "list_candidate_limit"])
+@pytest.mark.parametrize("setting", ["shortlist_width", "write_compare_limit", "list_candidate_limit", "vector_cache_size"])
 @pytest.mark.parametrize("invalid", [True, 0, -1, 1.5])
 def test_budget_and_shortlist_parameters_validate_positive_integers(setting, invalid):
     with pytest.raises(ValueError, match=f"{setting}_must_be_positive"):

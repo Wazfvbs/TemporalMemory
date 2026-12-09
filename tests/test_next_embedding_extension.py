@@ -440,7 +440,8 @@ def test_composition_has_one_owner_for_the_retrieval_strategy(tmp_path, factory)
     custom = MemoryRetriever()
     with pytest.raises(ValueError, match="custom_retriever_owns_embedding_and_limits"):
         factory(db, retriever=custom, embedding=DeterministicEmbeddingAdapter())
-    for name in ("candidate_limit", "write_limit", "write_compare_limit", "list_candidate_limit", "shortlist_width"):
+    for name in ("candidate_limit", "write_limit", "write_compare_limit", "list_candidate_limit", "shortlist_width",
+                 "vector_cache_size"):
         with pytest.raises(ValueError, match="custom_retriever_owns_embedding_and_limits"):
             factory(db, retriever=custom, **{name: 1})
     assert not db.exists()

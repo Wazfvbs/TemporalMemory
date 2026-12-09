@@ -11,6 +11,12 @@ from temporal_memory_next.memory.models import MemoryView
 from temporal_memory_next.memory.project_aliases import PROJECT_ALIAS
 from .contracts import CandidateSet, Coverage, QueryNeed
 
+try:
+    from math import sumprod as _dot_product
+except ImportError:  # Python 3.11
+    def _dot_product(left, right):
+        return sum(a * b for a, b in zip(left, right))
+
 
 @dataclass
 class _Candidate:
@@ -90,7 +96,7 @@ def _bounded_write(proposal, ranked, limit):
 class MemoryRetriever:
     def __init__(self, *, candidate_limit: int = 50, write_limit: int = 50, embedding=None,
                  shortlist_width: int | None = None, write_compare_limit: int | None = None,
-                 list_candidate_limit: int = 200):
+                 list_candidate_limit: int = 200, vector_cache_size: int = 8192):
         if type(candidate_limit) is not int or candidate_limit < 1:
             raise ValueError("candidate_limit_must_be_positive")
         if type(write_limit) is not int or write_limit < 1:
@@ -101,11 +107,14 @@ class MemoryRetriever:
             raise ValueError("write_compare_limit_must_be_positive")
         if type(list_candidate_limit) is not int or list_candidate_limit < 1:
             raise ValueError("list_candidate_limit_must_be_positive")
+        if type(vector_cache_size) is not int or vector_cache_size < 1:
+            raise ValueError("vector_cache_size_must_be_positive")
         self.candidate_limit = candidate_limit
         self.write_limit = write_limit
         self.shortlist_width = shortlist_width
         self.write_compare_limit = write_compare_limit
         self.list_candidate_limit = list_candidate_limit
+        self.vector_cache_size = vector_cache_size
         self.embedding = embedding
         self._vectors = OrderedDict()
         self._vector_lock = Lock()
@@ -223,7 +232,7 @@ class MemoryRetriever:
         texts = dict.fromkeys(embedding_text(content) for content in contents)
         with self._vector_lock:
             self._embed_missing_locked(texts)
-            while len(self._vectors) > 8192:
+            while len(self._vectors) > self.vector_cache_size:
                 self._vectors.popitem(last=False)
 
     def embedding_similarities(self, need, contents) -> tuple[float, ...]:
@@ -236,9 +245,9 @@ class MemoryRetriever:
         with self._vector_lock:
             self._embed_missing_locked(requested)
             query_vector = self._vectors[query]
-            scores = tuple(sum(a * b for a, b in zip(query_vector, self._vectors[text])) for text in texts)
+            scores = tuple(_dot_product(query_vector, self._vectors[text]) for text in texts)
             # One request may score more distinct texts than fit in the LRU.
-            while len(self._vectors) > 8192:
+            while len(self._vectors) > self.vector_cache_size:
                 self._vectors.popitem(last=False)
             return scores
 

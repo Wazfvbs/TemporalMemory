@@ -16,18 +16,19 @@ def build_backend(db_path: str | Path = "runs/temporal-memory-next/memory.sqlite
                   semantic=None, observer=None, retriever=None, embedding=None,
                   candidate_limit: int = 50, write_limit: int = 50, write_compare_limit: int | None = None,
                   list_candidate_limit: int = 200, shortlist_width: int | None = None,
-                  use_graph: bool = True, write_clock=None):
+                  vector_cache_size: int = 8192, use_graph: bool = True, write_clock=None):
     from .memory.service import MemoryService
     from .retrieval.search import MemoryRetriever
     from .application.evidence import build_evidence
 
     if retriever is not None and (embedding is not None or candidate_limit != 50 or write_limit != 50
                                   or write_compare_limit is not None or list_candidate_limit != 200
-                                  or shortlist_width is not None):
+                                  or shortlist_width is not None or vector_cache_size != 8192):
         raise ValueError("custom_retriever_owns_embedding_and_limits")
     retrieval = retriever if retriever is not None else MemoryRetriever(
         candidate_limit=candidate_limit, write_limit=write_limit, write_compare_limit=write_compare_limit,
-        list_candidate_limit=list_candidate_limit, shortlist_width=shortlist_width, embedding=embedding)
+        list_candidate_limit=list_candidate_limit, shortlist_width=shortlist_width,
+        vector_cache_size=vector_cache_size, embedding=embedding)
     store = SQLiteStore(db_path)
     adapter = semantic or MockSemanticAdapter()
     memory = MemoryService()
@@ -54,7 +55,7 @@ def build_backend(db_path: str | Path = "runs/temporal-memory-next/memory.sqlite
 def build_runtime(db_path: str | Path, *, semantic=None, observer=None, retriever=None,
                   embedding=None, candidate_limit: int = 50, write_limit: int = 50,
                   write_compare_limit: int | None = None, list_candidate_limit: int = 200,
-                  shortlist_width: int | None = None, use_graph: bool = True):
+                  shortlist_width: int | None = None, vector_cache_size: int = 8192, use_graph: bool = True):
     """Compose the local durable runner around the same Python use cases."""
     from .adapters.runs import SQLiteRunStore
     from .application.runs import RunCoordinator
@@ -62,7 +63,7 @@ def build_runtime(db_path: str | Path, *, semantic=None, observer=None, retrieve
     backend = build_backend(db_path, semantic=semantic, observer=observer, retriever=retriever,
                             embedding=embedding, candidate_limit=candidate_limit, write_limit=write_limit,
                             write_compare_limit=write_compare_limit, list_candidate_limit=list_candidate_limit,
-                            shortlist_width=shortlist_width, use_graph=use_graph)
+                            shortlist_width=shortlist_width, vector_cache_size=vector_cache_size, use_graph=use_graph)
     path = Path(db_path)
     journal = SQLiteRunStore(path.with_name(path.stem + ".runs.sqlite3"))
     backend["journal"] = journal

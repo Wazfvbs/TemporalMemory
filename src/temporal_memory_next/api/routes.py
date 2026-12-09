@@ -32,7 +32,8 @@ ERROR_RESPONSES = {code: {"model": ErrorResponse} for code in (404, 409, 422, 50
 def create_app(db_path: str | Path = "runs/temporal-memory-next/memory.sqlite3", *, semantic=None,
                observer=None, observe: bool = False, retriever=None, embedding=None,
                candidate_limit: int = 50, write_limit: int = 50, write_compare_limit: int | None = None,
-               list_candidate_limit: int = 200, shortlist_width: int | None = None, use_graph: bool = True) -> FastAPI:
+               list_candidate_limit: int = 200, shortlist_width: int | None = None,
+               vector_cache_size: int = 8192, use_graph: bool = True) -> FastAPI:
     from temporal_memory_next.bootstrap import build_runtime
     from temporal_memory_next.adapters.observation import ObservationRecorder
     from .diagnostics import mount_diagnostics
@@ -44,7 +45,7 @@ def create_app(db_path: str | Path = "runs/temporal-memory-next/memory.sqlite3",
     backend = build_runtime(db_path, semantic=semantic, observer=observer, retriever=retriever,
                             embedding=embedding, candidate_limit=candidate_limit, write_limit=write_limit,
                             write_compare_limit=write_compare_limit, list_candidate_limit=list_candidate_limit,
-                            shortlist_width=shortlist_width, use_graph=use_graph)
+                            shortlist_width=shortlist_width, vector_cache_size=vector_cache_size, use_graph=use_graph)
     runner = backend["runs"]
 
     @asynccontextmanager
