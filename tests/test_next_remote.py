@@ -1,7 +1,9 @@
 import json
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
+from threading import Barrier
 
 import httpx
 import pytest
@@ -484,6 +486,85 @@ def test_transport_audits_usage_without_secret_and_enforces_budget(tmp_path):
     rows = [json.loads(line) for line in (tmp_path / "calls/calls.jsonl").read_text().splitlines()]
     assert len(rows) == 1 and rows[0]["usage"]["prompt_tokens"] == 10
     assert all("secret-fixture" not in p.read_text() for p in (tmp_path / "calls").iterdir())
+
+
+@pytest.mark.parametrize("mode", ["jsonl", "none"])
+def test_compact_payload_audit_preserves_attempt_metrics_and_redacts_payloads(tmp_path, mode):
+    payload = {"messages": ({"role": "user", "content": "消息\nsecret-fixture"},)}
+    reply = completion(content='{"echo":"secret-fixture"}') | {"model": "fixture"}
+    ledger = tmp_path / "calls/payloads.jsonl"
+
+    def handler(request):
+        assert json.loads(request.content)["messages"] == list(payload["messages"])
+        if mode == "jsonl":
+            reserved = json.loads(ledger.read_text(encoding="utf-8"))
+            assert reserved == {"sequence": 1, "kind": "request", "task": "bind", "body":
+                                json.loads(request.content.replace(b"secret-fixture", b"[REDACTED]"))}
+        else:
+            assert not ledger.exists()
+        return httpx.Response(200, json=reply)
+
+    adapter = transport(tmp_path, handler, audit_payloads=mode)
+    assert adapter.complete(task="bind", payload=payload) == {"echo": "secret-fixture"}
+    expected_files = {"calls.jsonl", "payloads.jsonl"} if mode == "jsonl" else {"calls.jsonl"}
+    assert {p.name for p in adapter.audit_dir.iterdir()} == expected_files
+    receipt, = model_audit(adapter)
+    assert receipt["usage"] == reply["usage"] and receipt["latency_seconds"] >= 0
+    assert (receipt["sequence"], receipt["retry_count"], receipt["http_status"], receipt["served_model"],
+            receipt["model_mismatch"], receipt["error_category"]) == (1, 0, 200, "fixture", False, None)
+    if mode == "jsonl":
+        request_row, response_row = map(json.loads, ledger.read_text(encoding="utf-8").splitlines())
+        assert request_row["kind"] == "request"
+        safe_reply = httpx.Response(200, json=reply).text.replace("secret-fixture", "[REDACTED]")
+        assert response_row == {"sequence": 1, "task": "bind", "kind": "response", "http_status": 200,
+                                "body": safe_reply}
+    assert all(b"secret-fixture" not in p.read_bytes() for p in adapter.audit_dir.iterdir())
+
+
+def test_jsonl_logs_only_received_responses_across_retries(tmp_path):
+    def handler(request):
+        if adapter.calls == 1:
+            raise httpx.ConnectError("offline", request=request)
+        return httpx.Response(400, content=b"secret-fixture\xff")
+
+    adapter = transport(tmp_path, handler, audit_payloads="jsonl", max_requests=2, max_retries=1, sleep=lambda _: None)
+    with pytest.raises(ModelResponseError, match="model_http_400"):
+        adapter.complete(task="bind", payload=PAYLOAD)
+    rows = list(map(json.loads, (adapter.audit_dir / "payloads.jsonl").read_text(encoding="utf-8").splitlines()))
+    assert [(r["sequence"], r["kind"]) for r in rows] == [(1, "request"), (2, "request"), (2, "response")]
+    assert rows[-1]["body"] == "[REDACTED]\ufffd" and rows[-1]["http_status"] == 400
+    assert [r["http_status"] for r in model_audit(adapter)] == [None, 400]
+
+
+def test_concurrent_jsonl_payloads_pair_each_request_with_its_own_response(tmp_path):
+    count = 4
+    ready = Barrier(count)
+
+    def handler(request):
+        ready.wait(timeout=5)
+        label = json.loads(request.content)["messages"][0]["content"]
+        return httpx.Response(200, json=completion(content=json.dumps({"label": label})))
+
+    adapter = transport(tmp_path, handler, audit_payloads="jsonl", max_requests=count)
+    labels = ["extract", "bind", "compare", "answer"]
+    with ThreadPoolExecutor(count) as workers:
+        calls = [workers.submit(adapter.complete, task=label, payload={"messages": [{"role": "user", "content": label}]})
+                 for label in labels]
+        assert [call.result()["label"] for call in calls] == labels
+    rows = list(map(json.loads, (adapter.audit_dir / "payloads.jsonl").read_text(encoding="utf-8").splitlines()))
+    assert len(rows) == 2 * count
+    for receipt in model_audit(adapter):
+        req, res = [row for row in rows if row["sequence"] == receipt["sequence"]]
+        assert (req["kind"], res["kind"]) == ("request", "response")
+        assert req["task"] == res["task"] == receipt["task"]
+        reply = json.loads(res["body"])["choices"][0]["message"]["content"]
+        assert json.loads(reply)["label"] == req["body"]["messages"][0]["content"] == req["task"]
+
+
+def test_invalid_payload_audit_mode_rejected_before_directory_creation(tmp_path):
+    with pytest.raises(ValueError, match="^invalid_audit_payloads_mode$"):
+        transport(tmp_path, None, audit_payloads="invalid")
+    assert not (tmp_path / "calls").exists()
 
 
 def test_served_model_drift_audited_per_call_and_warned_once_per_transport(tmp_path, capsys):

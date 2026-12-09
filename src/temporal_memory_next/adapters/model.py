@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import nullcontext
-from typing import Protocol
+from typing import Literal, Protocol
 import json
 import math
 import re
@@ -57,14 +57,17 @@ def _server_timings(header):
 class HttpModelTransport(BoundedRetries):
     """Explicitly configured JSON chat transport with per-attempt local audit.
 
-    Each attempt reserves an instance-wide slot. Audit keeps received body bytes,
-    redacting configured credentials. No authorization headers are persisted.
+    Each attempt reserves an instance-wide slot. Optional payload audits redact
+    configured credentials. No authorization headers are persisted.
     """
 
     def __init__(self, *, base_url: str, model: str, api_key: str, audit_dir: Path,
                  max_requests: int, max_tokens: int, timeout: float = 60,
                  temperature: float = 0, enable_thinking: bool | None = None,
-                 client=None, max_retries: int = 0, retry_backoff_seconds: float = 1.0, sleep=time.sleep):
+                 client=None, max_retries: int = 0, retry_backoff_seconds: float = 1.0, sleep=time.sleep,
+                 audit_payloads: Literal["files", "jsonl", "none"] = "files"):
+        if audit_payloads not in ("files", "jsonl", "none"):
+            raise ValueError("invalid_audit_payloads_mode")
         if (type(max_requests) is not int or max_requests < 1 or type(max_tokens) is not int or max_tokens < 1
                 or type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0):
             raise ValueError("invalid_request_limits")
@@ -78,6 +81,7 @@ class HttpModelTransport(BoundedRetries):
         self.url = base_url.rstrip("/") + "/chat/completions"
         self._trust_env = url.hostname not in ("127.0.0.1", "::1", "localhost")
         self.model, self.api_key = model, api_key
+        self.audit_payloads = audit_payloads
         self.audit_dir = Path(audit_dir)
         self.audit_dir.mkdir(parents=True, exist_ok=False)
         self.max_tokens, self.timeout = max_tokens, timeout
@@ -94,16 +98,22 @@ class HttpModelTransport(BoundedRetries):
                 raw = raw.replace(escaped, b"[REDACTED]")
         return raw
 
-    def _audit_value(self, value):
+    def _audit_value(self, value, *, redact_keys=False):
         if not self.api_key:
             return value
         if isinstance(value, str):
             return value.replace(self.api_key, "[REDACTED]")
-        if isinstance(value, list):
-            return [self._audit_value(item) for item in value]
+        if isinstance(value, (list, tuple)):
+            return [self._audit_value(item, redact_keys=redact_keys) for item in value]
         if isinstance(value, dict):
-            return {key: self._audit_value(item) for key, item in value.items()}
+            return {(self._audit_value(key) if redact_keys else key): self._audit_value(item, redact_keys=redact_keys)
+                    for key, item in value.items()}
         return value
+
+    def _append_payload_locked(self, sequence, task, kind, body, **metadata):
+        record = {"sequence": sequence, "task": self._audit_value(task), "kind": kind, "body": body, **metadata}
+        with (self.audit_dir / "payloads.jsonl").open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     def complete(self, *, task: str, payload: dict) -> dict:
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", task):
@@ -113,15 +123,20 @@ class HttpModelTransport(BoundedRetries):
                 "response_format": {"type": "json_object"}}
         if self.enable_thinking is not None:
             body["enable_thinking"] = self.enable_thinking
-        request_bytes = json.dumps(self._audit_value(body), ensure_ascii=False, indent=2).encode()
+        if self.audit_payloads == "files":
+            request_bytes = json.dumps(self._audit_value(body), ensure_ascii=False, indent=2).encode()
+        elif self.audit_payloads == "jsonl":
+            redacted_body = self._audit_value(body, redact_keys=True)
 
         def reserve():
             with self._lock:
                 if self.calls >= self.max_requests:
                     return None
                 sequence = self.calls + 1
-                stem = self.audit_dir / f"{sequence:03d}-{task}"
-                stem.with_suffix(".request.json").write_bytes(request_bytes)
+                if self.audit_payloads == "files":
+                    (self.audit_dir / f"{sequence:03d}-{task}.request.json").write_bytes(request_bytes)
+                elif self.audit_payloads == "jsonl":
+                    self._append_payload_locked(sequence, task, "request", redacted_body)
                 self.calls = sequence
                 return sequence
 
@@ -131,7 +146,6 @@ class HttpModelTransport(BoundedRetries):
         return self._request_with_retries(reserve, send, RequestBudgetExceeded("request_budget_exhausted"))
 
     def _complete_once(self, task, body, sequence, attempt):
-        stem = self.audit_dir / f"{sequence:03d}-{task}"
         timings = dict.fromkeys(("connect_tcp", "start_tls", "send_request_headers", "send_request_body",
                                  "receive_response_headers", "receive_response_body", "decode"))
         row = {"sequence": sequence, "task": task, "model": self.model, "cost": None,
@@ -204,8 +218,14 @@ class HttpModelTransport(BoundedRetries):
             if decode_started is not None:
                 timings["decode"] = round((time.perf_counter() - decode_started) * 1000, 3)
             row["response_bytes"] = len(raw)
-            if row["http_status"] is not None:
-                stem.with_suffix(".response.txt").write_bytes(self._redact(bytes(raw)))
+            if row["http_status"] is not None and self.audit_payloads != "none":
+                redacted = self._redact(bytes(raw))
+                if self.audit_payloads == "files":
+                    (self.audit_dir / f"{sequence:03d}-{task}.response.txt").write_bytes(redacted)
+                else:
+                    with self._lock:
+                        self._append_payload_locked(sequence, task, "response", redacted.decode("utf-8", errors="replace"),
+                                                    http_status=row["http_status"])
             row["latency_seconds"] = round(time.perf_counter() - started, 4)
             row = self._audit_value(row)
             from .observation import record_model_call
