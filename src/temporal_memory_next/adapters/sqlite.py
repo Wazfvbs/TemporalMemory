@@ -9,11 +9,15 @@ from __future__ import annotations
 import json
 import sqlite3
 from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from hashlib import sha256
 from pathlib import Path
+from threading import Lock
+from typing import NamedTuple
 
 from .clarifications import ClarificationStorage
+from .sqlite_wal import enable_wal
 
 from temporal_memory_next.memory.models import (
     CommitResult, MemoryChange, MemoryChangeSet, MemoryContent, MemorySnapshot, MemoryVersion, MemoryView, SourceMessage,
@@ -26,60 +30,94 @@ def stable_id(prefix: str, *parts: str) -> str:
     return f"{prefix}_{sha256(value.encode('utf-8')).hexdigest()[:24]}"
 
 
+class _SnapshotSignature(NamedTuple):
+    sources_total: int
+    sources_max_rowid: int
+    versions_total: int
+    versions_max_rowid: int
+
+
+@dataclass(frozen=True)
+class _SnapshotCacheEntry:
+    signature: _SnapshotSignature
+    versions_by_memory: dict[str, tuple[MemoryVersion, ...]]
+    snapshot: MemorySnapshot
+
+
 class SQLiteStore(ClarificationStorage):
     def __init__(self, path: str | Path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._cache_lock = Lock()
+        self._snapshot_cache: dict[str, _SnapshotCacheEntry] = {}
         self._initialize()
 
     def _connect(self):
         connection = sqlite3.connect(self.path)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA busy_timeout = 5000")
         return connection
 
     def _initialize(self):
-        with closing(self._connect()) as connection:
-            connection.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS sources (
-                    source_id TEXT PRIMARY KEY,
-                    session_id TEXT NOT NULL,
-                    text TEXT NOT NULL,
-                    message_at TEXT NOT NULL,
-                    known_at TEXT NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS memories (
-                    memory_id TEXT PRIMARY KEY,
-                    session_id TEXT NOT NULL,
-                    content_json TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    source_ids_json TEXT NOT NULL,
-                    current_version_id TEXT NOT NULL,
-                    recorded_at TEXT NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS versions (
-                    version_id TEXT PRIMARY KEY,
-                    memory_id TEXT NOT NULL REFERENCES memories(memory_id),
-                    revision INTEGER NOT NULL,
-                    content_json TEXT NOT NULL,
-                    kind TEXT NOT NULL,
-                    recorded_at TEXT NOT NULL,
-                    source_ids_json TEXT NOT NULL,
-                    previous_version_id TEXT,
-                    source_quote_json TEXT,
-                    source_observation TEXT,
-                    target_version_id TEXT
-                );
-                CREATE INDEX IF NOT EXISTS idx_memories_session ON memories(session_id);
-                CREATE INDEX IF NOT EXISTS idx_sources_session ON sources(session_id);
-                """
-            )
+        is_new = not self.path.exists() or self.path.stat().st_size == 0
+        schema = {
+            "sources": """CREATE TABLE IF NOT EXISTS sources (
+                source_id TEXT PRIMARY KEY,
+                session_id TEXT NOT NULL,
+                text TEXT NOT NULL,
+                message_at TEXT NOT NULL,
+                known_at TEXT NOT NULL
+            )""",
+            "memories": """CREATE TABLE IF NOT EXISTS memories (
+                memory_id TEXT PRIMARY KEY,
+                session_id TEXT NOT NULL,
+                content_json TEXT NOT NULL,
+                status TEXT NOT NULL,
+                source_ids_json TEXT NOT NULL,
+                current_version_id TEXT NOT NULL,
+                recorded_at TEXT NOT NULL
+            )""",
+            "versions": """CREATE TABLE IF NOT EXISTS versions (
+                version_id TEXT PRIMARY KEY,
+                memory_id TEXT NOT NULL REFERENCES memories(memory_id),
+                revision INTEGER NOT NULL,
+                content_json TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                recorded_at TEXT NOT NULL,
+                source_ids_json TEXT NOT NULL,
+                previous_version_id TEXT,
+                source_quote_json TEXT,
+                source_observation TEXT,
+                target_version_id TEXT
+            )""",
+            "idx_memories_session": "CREATE INDEX IF NOT EXISTS idx_memories_session ON memories(session_id)",
+            "idx_sources_session": "CREATE INDEX IF NOT EXISTS idx_sources_session ON sources(session_id)",
+        }
+        with closing(self._connect()) as connection, connection:
+            if is_new:
+                self._wal = enable_wal(connection)
+                connection.execute("PRAGMA synchronous = NORMAL")
+                schema["idx_versions_memory_revision"] = (
+                    "CREATE INDEX IF NOT EXISTS idx_versions_memory_revision ON versions(memory_id, revision)")
+            else:
+                self._wal = connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+            existing = {row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type IN ('table', 'index')")}
+            if schema.keys() <= existing:
+                return
+            connection.execute("BEGIN IMMEDIATE")
+            for name, statement in schema.items():
+                if name not in existing:
+                    connection.execute(statement)
 
     @contextmanager
     def _transaction(self):
         connection = self._connect()
         try:
+            # Unlike journal_mode, synchronous is local to each write connection.
+            if self._wal:
+                connection.execute("PRAGMA synchronous = NORMAL")
             connection.execute("BEGIN IMMEDIATE")
             yield connection
             connection.commit()
@@ -170,17 +208,61 @@ class SQLiteStore(ClarificationStorage):
 
     def read_snapshot(self, session_id: str) -> MemorySnapshot:
         """Read versions and sources consistently; M owns visibility/adoption."""
+        with self._cache_lock:
+            cached = self._snapshot_cache.get(session_id)
         with closing(self._connect()) as connection:
             connection.execute("BEGIN")
-            rows = connection.execute(
-                "SELECT v.* FROM versions v JOIN memories m ON m.memory_id=v.memory_id "
-                "WHERE m.session_id=? ORDER BY v.memory_id, v.revision", (session_id,),
-            ).fetchall()
-            sources = connection.execute("SELECT * FROM sources WHERE session_id=?", (session_id,)).fetchall()
-        return MemorySnapshot(
-            versions=tuple(self._version(row) for row in rows),
-            sources=tuple(SourceMessage.model_validate_json(json.dumps(dict(row))) for row in sources),
-        )
+            # Separate aggregates let SQLite count and seek the last rowid without scanning every row.
+            signature = _SnapshotSignature(
+                *connection.execute("SELECT (SELECT COUNT(*) FROM sources), "
+                                    "COALESCE((SELECT MAX(rowid) FROM sources), 0)").fetchone(),
+                *connection.execute("SELECT (SELECT COUNT(*) FROM versions), "
+                                    "COALESCE((SELECT MAX(rowid) FROM versions), 0)").fetchone(),
+            )
+            if cached is not None and signature == cached.signature:
+                return cached.snapshot
+            if cached is None or any(new < old for new, old in zip(signature, cached.signature)):
+                source_rows = connection.execute(
+                    "SELECT * FROM sources WHERE session_id=? ORDER BY rowid", (session_id,))
+                version_rows = connection.execute(
+                    "SELECT v.* FROM versions v JOIN memories m ON m.memory_id=v.memory_id "
+                    "WHERE m.session_id=? ORDER BY v.memory_id, v.revision", (session_id,))
+                base = None
+            else:
+                source_rows = version_rows = ()
+                if signature.sources_max_rowid > cached.signature.sources_max_rowid:
+                    source_rows = connection.execute(
+                        "SELECT * FROM sources WHERE session_id=? AND rowid>? ORDER BY rowid",
+                        (session_id, cached.signature.sources_max_rowid))
+                if signature.versions_max_rowid > cached.signature.versions_max_rowid:
+                    version_rows = connection.execute(
+                        "SELECT v.* FROM versions v CROSS JOIN memories m ON m.memory_id=v.memory_id "
+                        "WHERE v.rowid>? AND m.session_id=? ORDER BY v.rowid",
+                        (cached.signature.versions_max_rowid, session_id))
+                base = cached
+            sources = tuple(SourceMessage.model_validate_json(json.dumps(dict(row))) for row in source_rows)
+            added: dict[str, list[MemoryVersion]] = {}
+            for row in version_rows:
+                version = self._version(row)
+                added.setdefault(version.memory_id, []).append(version)
+
+        buckets = base.versions_by_memory if base else {}
+        snapshot = base.snapshot if base else MemorySnapshot()
+        if added:
+            buckets = buckets.copy()
+            for mid, additions in added.items():
+                versions = (*buckets.get(mid, ()), *additions)
+                buckets[mid] = tuple(sorted(versions, key=lambda v: v.revision))
+        if added or sources:
+            versions = (tuple(v for mid in sorted(buckets) for v in buckets[mid])
+                        if added else snapshot.versions)
+            snapshot = MemorySnapshot(versions=versions, sources=snapshot.sources + sources)
+        entry = _SnapshotCacheEntry(signature, buckets, snapshot)
+        with self._cache_lock:
+            # A slower transaction must not replace a concurrent reader's snapshot.
+            if self._snapshot_cache.get(session_id) is cached:
+                self._snapshot_cache[session_id] = entry
+        return snapshot
 
     def commit(self, change_set: MemoryChangeSet) -> CommitResult:
         """Persist a complete change set on one connection and transaction."""

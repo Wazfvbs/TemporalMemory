@@ -5,7 +5,7 @@ from contextlib import closing
 from datetime import date, datetime, timezone
 from hashlib import sha256
 import sqlite3
-from threading import Barrier
+from threading import Barrier, Event
 
 import pytest
 
@@ -107,12 +107,22 @@ def test_reading_earlier_database_leaves_file_identical_and_span_unknown(tmp_pat
         with closing(sqlite3.connect(store.path)) as conn, conn:
             conn.execute("ALTER TABLE versions ADD COLUMN source_quote_json TEXT")
     before = sha256(store.path.read_bytes()).digest()
+    with closing(sqlite3.connect(store.path)) as conn:
+        schema = conn.execute("SELECT name, sql FROM sqlite_master ORDER BY name").fetchall()
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+        default_sync = conn.execute("PRAGMA synchronous").fetchone()[0]
+        assert "idx_versions_memory_revision" not in dict(schema)
     reopened = SQLiteStore(store.path)
     historical, = reopened.versions("old-m")
     assert historical == reopened.read_snapshot("s").versions[0]
     assert historical.source_ids == ("old",) and historical.source_quote is None
     assert historical.source_observation is None
     assert sha256(store.path.read_bytes()).digest() == before
+    with closing(sqlite3.connect(store.path)) as conn:
+        assert conn.execute("SELECT name, sql FROM sqlite_master ORDER BY name").fetchall() == schema
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+    with reopened._transaction() as conn:
+        assert conn.execute("PRAGMA synchronous").fetchone()[0] == default_sync
 
     correct = make_change(store, "new", f"更正到 {NEW}。", NEW, NEW, "correction", "old-m")
     commit(store, correct)
@@ -192,4 +202,133 @@ def test_stale_merge_rolls_back_other_changes_in_same_batch(tmp_path):
     before = store.read_snapshot("s")
     with pytest.raises(ValueError, match="target_version_changed"):
         commit(store, unrelated, stale)
-    assert store.read_snapshot("s") == before
+    assert store.read_snapshot("s") is before
+
+
+@pytest.mark.parametrize("empty_file", [False, True])
+def test_new_store_enables_wal_and_revision_index(tmp_path, empty_file):
+    path = tmp_path / "new.db"
+    if empty_file:
+        path.touch()
+    store = SQLiteStore(path)
+    with closing(store._connect()) as conn:
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+        assert conn.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
+        assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+        columns = conn.execute("PRAGMA index_info(idx_versions_memory_revision)").fetchall()
+        assert [column["name"] for column in columns] == ["memory_id", "revision"]
+    for writer in (store, SQLiteStore(path)):
+        with writer._transaction() as conn:
+            assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1
+
+
+def test_concurrent_first_opens_share_one_wal_database(tmp_path):
+    path = tmp_path / "concurrent-init.db"
+    barrier = Barrier(10)
+
+    def open_store(i):
+        barrier.wait(timeout=10)
+        store = SQLiteStore(path)
+        return commit(store, make_change(store, str(i), NEW, NEW, NEW)).memory_ids[0]
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        memory_ids = set(pool.map(open_store, range(10)))
+    store = SQLiteStore(path)
+    with closing(store._connect()) as conn:
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    assert len(memory_ids) == 10
+    assert {version.memory_id for version in store.read_snapshot("s").versions} == memory_ids
+
+
+def track_version_reads(store, monkeypatch):
+    decoded = []
+
+    def count_version(row):
+        decoded.append(row["version_id"])
+        return SQLiteStore._version(row)
+
+    monkeypatch.setattr(store, "_version", count_version)
+    return decoded
+
+
+def test_incremental_snapshot_reuses_rows_and_matches_cold_reads_across_writers(tmp_path, monkeypatch):
+    store = SQLiteStore(tmp_path / "snapshot.db")
+    other = SQLiteStore(store.path)
+    first = make_change(store, "z", OLD, OLD, OLD)
+    memory_id, = commit(store, first).memory_ids
+    another = make_change(other, "a", NEW, NEW, NEW)
+    commit(other, another)
+    decoded = track_version_reads(store, monkeypatch)
+
+    snapshot = store.read_snapshot("s")
+    assert len(decoded) == 2
+    assert [s.source_id for s in snapshot.sources] == ["z", "a"]
+    assert store.read_snapshot("s") is snapshot
+    assert len(decoded) == 2
+
+    for index, kind in enumerate(("merge", "correction", "state_change", "withdraw")):
+        decoded.clear()
+        writer = (store, other)[index % 2]
+        change = make_change(writer, kind, NEW, NEW, NEW, kind, memory_id)
+        source_only = store.read_snapshot("s")
+        assert source_only.versions == snapshot.versions
+        assert source_only.sources[-1].source_id == kind
+        assert source_only.sources[0] is snapshot.sources[0]
+        assert decoded == []
+        result = commit(writer, change)
+        snapshot = store.read_snapshot("s")
+        assert decoded == list(result.version_ids)
+        assert snapshot == SQLiteStore(store.path).read_snapshot("s")
+        order = [(v.memory_id, v.revision) for v in snapshot.versions]
+        assert order == sorted(order)
+        assert store.read_snapshot("s") is snapshot
+        assert decoded == list(result.version_ids)
+
+    other.save_source(snapshot.sources[0].model_copy(update={"source_id": "outside", "session_id": "another"}))
+    assert store.read_snapshot("s") == snapshot
+    assert [s.source_id for s in store.read_snapshot("another").sources] == ["outside"]
+    assert decoded == list(result.version_ids)
+
+
+@pytest.mark.parametrize("table", ["sources", "versions"])
+def test_snapshot_reloads_when_external_deletion_reduces_row_count(tmp_path, monkeypatch, table):
+    store = SQLiteStore(tmp_path / "delete.db")
+    for sid in ("a", "b", "c"):
+        commit(store, make_change(store, sid, NEW, NEW, NEW))
+    before = store.read_snapshot("s")
+    with closing(sqlite3.connect(store.path)) as conn, conn:
+        # Leave the maximum rowid unchanged. The count must invalidate the cache.
+        conn.execute(f"DELETE FROM {table} WHERE rowid=2")
+    decoded = track_version_reads(store, monkeypatch)
+    after = store.read_snapshot("s")
+    assert after != before and after == SQLiteStore(store.path).read_snapshot("s")
+    assert decoded == [v.version_id for v in after.versions]
+
+
+def test_slow_snapshot_reader_cannot_overwrite_a_newer_committed_view(tmp_path, monkeypatch):
+    store = SQLiteStore(tmp_path / "concurrent-reads.db")
+    other = SQLiteStore(store.path)
+    commit(store, make_change(store, "a", OLD, OLD, OLD))
+    store.read_snapshot("s")
+    commit(other, make_change(other, "b", NEW, NEW, NEW))
+    reading, release = Event(), Event()
+
+    def pause_first_read(row):
+        if not reading.is_set():
+            reading.set()
+            assert release.wait(timeout=10)
+        return SQLiteStore._version(row)
+
+    monkeypatch.setattr(store, "_version", pause_first_read)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        slow = pool.submit(store.read_snapshot, "s")
+        try:
+            assert reading.wait(timeout=10)
+            commit(other, make_change(other, "c", NEW, NEW, NEW))
+            newer = store.read_snapshot("s")
+        finally:
+            release.set()
+        older = slow.result()
+    assert len(older.sources) == len(older.versions) == 2
+    assert len(newer.sources) == len(newer.versions) == 3
+    assert store.read_snapshot("s") is newer
