@@ -3,7 +3,7 @@
 import json
 
 
-PROMPT_VERSION = "next-semantic-prompts-v4.7"
+PROMPT_VERSION = "next-semantic-prompts-v4.8"
 
 
 def _interpret_instructions(object_type_rule: str) -> str:
@@ -118,13 +118,17 @@ V46_TASK_INSTRUCTIONS["bind"] += """
 V46_TASK_INSTRUCTIONS["answer"] += """
 version_citations 必须完整包含 context.facts 中每一条记录的 current_version_id，不要只摘选部分事实版本而漏引其余已通过资格检查的 facts。"""
 
-TASK_INSTRUCTIONS = dict(V46_TASK_INSTRUCTIONS)
-TASK_INSTRUCTIONS["extract"] += """
+V47_TASK_INSTRUCTIONS = dict(V46_TASK_INSTRUCTIONS)
+V47_TASK_INSTRUCTIONS["extract"] += """
 explicit_intent 和 target_version_id 位于每条 assertion 顶层（与 content、quote 同级），不得写进 content 内。缩短 quote 时须完整覆盖该断言引用的 condition.basis、time.basis 和 target_time.expression；target_time.expression 必须逐字取自原文连续子串，不可跨词拼接。precision="instant" 仅用于原文明示带时区的完整 ISO 时刻，纯钟点（如“11:20”）不用 instant。"""
-TASK_INSTRUCTIONS["compare"] += """
+V47_TASK_INSTRUCTIONS["compare"] += """
 仅当 proposal 与候选的 modality、polarity、condition 和 context 键值完全一致且未补充新上下文细节时才用 equivalent。只要双方 modality 不同（例如候选为 plan、proposal 为已实际执行的 fact），或双方 context 不完全相同（例如一方 context 为空、另一方补充了同伴、地点、时间、用途等上下文键值），一律不得判为 equivalent，可并存或补充时判为 compatible 或 new。"""
-TASK_INSTRUCTIONS["bind"] += """
+V47_TASK_INSTRUCTIONS["bind"] += """
 当 need.modality="fact" 且询问某计划、训练或任务是否已实际启动或执行时，优先核查候选及其 sources 原文中已发生的执行事实（modality="fact"，如已完成的距离、时长、配速或具体行动记录），不要只绑定带计划关键词的 plan 记录而遗漏同主题的已执行 fact。"""
+
+TASK_INSTRUCTIONS = dict(V47_TASK_INSTRUCTIONS)
+TASK_INSTRUCTIONS["answer"] += """
+当证据原文或 direct_support 中使用“今天”“今晨”“昨天”“明天”“本周”等相对时间词时，若对应 sources[].message_at 足以确定具体日期，回答中须明确换算并写出具体公历日期（如“2025年1月4日”），不要只照搬相对词；无法确定具体日期时仍须如实保留模糊表达，绝不凭空编造日期。"""
 
 _VERSIONS = {
     "next-semantic-prompts-v3": ("next-semantic-v3", V3_TASK_INSTRUCTIONS),
@@ -136,6 +140,7 @@ _VERSIONS = {
     "next-semantic-prompts-v4.4": ("next-semantic-v4", V44_TASK_INSTRUCTIONS),
     "next-semantic-prompts-v4.5": ("next-semantic-v4", V45_TASK_INSTRUCTIONS),
     "next-semantic-prompts-v4.6": ("next-semantic-v4", V46_TASK_INSTRUCTIONS),
+    "next-semantic-prompts-v4.7": ("next-semantic-v4", V47_TASK_INSTRUCTIONS),
     PROMPT_VERSION: ("next-semantic-v4", TASK_INSTRUCTIONS),
 }
 
