@@ -91,6 +91,38 @@ def test_invalid_live_attempt_limit_fails_before_creating_transport(tmp_path, mo
     assert not (tmp_path / "invalid").exists()
 
 
+@pytest.mark.parametrize(("mode", "size", "expected_mode", "expected_size"), [
+    (None, None, "files", 65536), ("  JsOnL ", "32", "jsonl", 32), ("none", "1", "none", 1),
+])
+def test_live_cache_and_payload_settings(tmp_path, monkeypatch, live_config, mode, size, expected_mode, expected_size):
+    from temporal_memory_next.bootstrap import live_backend_options
+
+    if mode is not None:
+        monkeypatch.setenv("TEMPORAL_MEMORY_AUDIT_PAYLOADS", mode)
+        monkeypatch.setenv("TEMPORAL_MEMORY_VECTOR_CACHE_SIZE", size)
+    options = live_backend_options(tmp_path / "configured", 1, env_file=tmp_path / ".env")
+    assert options["vector_cache_size"] == expected_size
+    transport = options["semantic"].transport
+    assert transport.audit_payloads == expected_mode and transport.calls == 0
+
+
+@pytest.mark.parametrize(("name", "value", "message"), [
+    ("VECTOR_CACHE_SIZE", "0", "must be a positive integer."),
+    ("VECTOR_CACHE_SIZE", "-1", "must be a positive integer."),
+    ("VECTOR_CACHE_SIZE", "3.5", "must be a positive integer."),
+    ("VECTOR_CACHE_SIZE", "", "must be a positive integer."),
+    ("AUDIT_PAYLOADS", "off", "must be files, jsonl or none."),
+    ("AUDIT_PAYLOADS", "  ", "must be files, jsonl or none."),
+])
+def test_live_storage_config_validated_before_creating_directories(tmp_path, monkeypatch, live_config,
+                                                                   name, value, message):
+    monkeypatch.setenv("TEMPORAL_MEMORY_" + name, value)
+    with pytest.raises(ValueError) as exc:
+        live_config.live_app(tmp_path / "invalid", max_requests=1)
+    assert str(exc.value) == f"TEMPORAL_MEMORY_{name} {message}"
+    assert not (tmp_path / "invalid").exists()
+
+
 def test_live_workbench_uses_configured_model_on_manual_write_only(tmp_path, monkeypatch, capsys, live_config):
     from fastapi.testclient import TestClient
 

@@ -95,12 +95,20 @@ def live_backend_options(data_dir: Path, max_requests: int, *, env_file: Path,
     if thinking is not None and thinking.lower() not in ("true", "false"):
         raise ValueError("TEMPORAL_MEMORY_ENABLE_THINKING must be true, false or empty.")
 
-    try:
-        max_attempts = int(settings.get("TEMPORAL_MEMORY_MAX_ATTEMPTS", "2"))
-        if max_attempts < 1:
-            raise ValueError
-    except (TypeError, ValueError):
-        raise ValueError("TEMPORAL_MEMORY_MAX_ATTEMPTS must be a positive integer.") from None
+    def positive_integer(name, default):
+        try:
+            value = int(settings.get(name, default))
+            if value >= 1:
+                return value
+        except (TypeError, ValueError):
+            pass
+        raise ValueError(f"{name} must be a positive integer.")
+
+    max_attempts = positive_integer("TEMPORAL_MEMORY_MAX_ATTEMPTS", "2")
+    vector_cache_size = positive_integer("TEMPORAL_MEMORY_VECTOR_CACHE_SIZE", "65536")
+    audit_payloads = (settings.get("TEMPORAL_MEMORY_AUDIT_PAYLOADS", "files") or "").strip().lower()
+    if audit_payloads not in ("files", "jsonl", "none"):
+        raise ValueError("TEMPORAL_MEMORY_AUDIT_PAYLOADS must be files, jsonl or none.")
 
     write_compare_limit = int(setting("WRITE_COMPARE_LIMIT", "15"))
     if write_compare_limit < 1:
@@ -111,7 +119,7 @@ def live_backend_options(data_dir: Path, max_requests: int, *, env_file: Path,
     run_dir = data_dir / "calls" / uuid4().hex
     transport = HttpModelTransport(
         base_url=base_url, model=model, api_key=setting("QWEN_API_KEY", ""),
-        audit_dir=run_dir, max_requests=max_requests, max_retries=max_attempts - 1,
+        audit_dir=run_dir, audit_payloads=audit_payloads, max_requests=max_requests, max_retries=max_attempts - 1,
         max_tokens=int(setting("MAX_TOKENS", "4096")), temperature=float(setting("TEMPERATURE", "0")),
         timeout=float(setting("QWEN_TIMEOUT_SECONDS", setting("TIMEOUT_SECONDS", "60"))),
         enable_thinking=None if thinking is None else thinking.lower() == "true",
@@ -134,4 +142,4 @@ def live_backend_options(data_dir: Path, max_requests: int, *, env_file: Path,
           f"write_compare_limit: {write_compare_limit} | "
           f"request limit: {max_requests} | data: {data_dir}", flush=True)
     return {"semantic": RemoteSemanticAdapter(transport), "embedding": embedding,
-            "write_compare_limit": write_compare_limit}
+            "write_compare_limit": write_compare_limit, "vector_cache_size": vector_cache_size}
