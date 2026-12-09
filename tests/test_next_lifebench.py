@@ -130,3 +130,89 @@ def test_empty_qa_window_writes_all_sources_and_disabled_alias_needs_no_persona(
     assert [op["text"] for op in plan["operations"]] == ["新年"]
     with pytest.raises(ValueError, match="end date precedes"):
         build_lifebench_plan(tmp_path, "2025-01-02", "2025-01-01")
+
+
+@pytest.fixture
+def phone_data(person):
+    stamp = "2025-01-01 10:15:00"
+    rows = {
+        "note": {"datetime": stamp, "title": "清单", "content": "整理书架"},
+        "agent_chat": {"date": stamp, "conversation": [{"user": "如何分类？", "assistant": "按作者排列。"}]},
+        "calendar": {"datetime": stamp, "title": "参观", "start_time": "2025-01-09 08:00:00",
+                     "end_time": "2025-01-09 09:30:00", "description": "展览开幕"},
+        "call": {"datetime": stamp, "contactName": "小何", "phoneNumber": "010-001",
+                 "direction": 0, "datetime_end": "2025-01-01 10:26:20", "call_result": "接通"},
+        "sms": {"datetime": stamp, "message_type": "发送", "contactName": "小王",
+                "phoneNumber": "010-002", "message_content": "周五见面"},
+        "photo": {"datetime": stamp, "title": "展览入口", "location": {"province": "浙江省", "city": "杭州市",
+                  "district": "拱墅区", "streetName": "馆前路", "streetNumber": "1号", "poi": "市美术馆"},
+                  "caption": "入口合照", "ocrText": "美术馆开放时间", "imageTag": ["展览", "合影"]},
+        "push": {"datetime": stamp, "source": "天气", "title": "温度提醒", "content": "记得带外套",
+                 "push_status": "已读"},
+        "fitness_health": {"日期": "2025-01-02", "summarized_info": "快走半小时", "日常活动": "不应输出"},
+        "contact": {"name": "何晓", "relation": "同事", "gender": "女", "nickname": "小何",
+                    "phoneNumber": "010-001", "personalEmail": "he@example.com",
+                    "workEmail": "he@work.example", "idNumber": "不应输出"},
+    }
+    for kind, row in rows.items():
+        entry = {**row, "phone_id": 0, "event_id": "不应输出"}
+        entries = [entry]
+        if kind != "contact":
+            date_key = {"agent_chat": "date", "fitness_health": "日期"}.get(kind, "datetime")
+            entries.extend({**entry, "phone_id": i, date_key: day} for i, day in
+                           [(5, "2025-01-03"), (6, "2024-12-31")])
+        put(person, f"phone_data/{kind}.json", entries)
+    return person
+
+
+def test_all_phone_data_formats_nine_sources_with_closed_window_and_stable_ids(phone_data):
+    plan, refs = build_lifebench_plan(phone_data, "2025-01-01", "2025-01-02", "all_phone_data")
+    writes = [op for op in plan["operations"] if op["op"] == "write"]
+    assert plan["operations"][0]["source_id"] == "persona-self-alias"
+    assert [(s["source_id"], s["source_kind"]) for s in writes[1:]] == [
+        ("contact-0", "contact"), ("chat-0", "agent_chat"), ("calendar-0", "calendar"), ("call-0", "call"),
+        ("note-0", "note"), ("photo-0", "photo"), ("push-0", "push"), ("sms-0", "sms"),
+        ("health-0", "fitness_health"),
+    ]
+    assert all(s["known_at"] == s["message_at"] for s in writes)
+    assert writes[1]["known_at"] == "2025-01-01T00:00:00+08:00"
+    assert {s["known_at"] for s in writes[2:-1]} == {"2025-01-01T10:15:00+08:00"}
+    assert writes[-1]["known_at"] == "2025-01-02T23:59:59.999999+08:00"
+    assert writes[1:] == sorted(writes[1:], key=lambda s: (s["known_at"], s["source_kind"], s["source_id"]))
+    texts = {s["source_kind"]: s["text"] for s in writes}
+    fields = {
+        "contact": ["何晓", "同事", "女", "小何", "010-001", "he@example.com", "he@work.example"],
+        "calendar": ["参观", "2025-01-01 10:15:00", "2025-01-09 08:00:00", "2025-01-09 09:30:00", "展览开幕"],
+        "call": ["小何", "010-001", "来电", "2025-01-01 10:15:00", "2025-01-01 10:26:20", "接通"],
+        "sms": ["2025-01-01 10:15:00", "发送", "小王", "010-002", "周五见面"],
+        "photo": ["2025-01-01 10:15:00", "展览入口", "浙江省杭州市拱墅区馆前路1号市美术馆",
+                  "入口合照", "美术馆开放时间", "展览", "合影"],
+        "push": ["2025-01-01 10:15:00", "天气", "温度提醒", "记得带外套", "已读"],
+    }
+    for kind, expected in fields.items():
+        assert all(value in texts[kind] for value in expected)
+    assert texts["fitness_health"] == "健康总结（2025-01-02）：快走半小时"
+    previous, previous_refs = build_lifebench_plan(phone_data, "2025-01-01", "2025-01-02", "notes_and_chats")
+    assert [op for op in previous["operations"] if op.get("source_kind") in ("note", "agent_chat")] == [
+        op for op in writes if op["source_kind"] in ("note", "agent_chat")]
+    assert refs == previous_refs
+    wire = json.dumps(plan, ensure_ascii=False)
+    for forbidden in ("仅离线", "不应输出", "question_type", '"answer"', "score_points", "required_events_id"):
+        assert forbidden not in wire
+
+
+def test_phone_data_fallback_calendar_stamp_and_optional_photo_text(phone_data):
+    put(phone_data, "phone_data/calendar.json", [{"title": "补录", "start_time": "2025-01-02 13:00:00"}])
+    put(phone_data, "phone_data/photo.json", [{"datetime": "2025-01-01", "location": "火车站南广场",
+                                               "ocrText": "无", "imageTag": []}])
+    plan, _ = build_lifebench_plan(phone_data, "2025-01-01", "2025-01-02", "all_phone_data")
+    by_id = {s["source_id"]: s for s in plan["operations"] if s["op"] == "write"}
+    assert by_id["calendar-1"]["known_at"] == "2025-01-02T13:00:00+08:00"
+    assert by_id["photo-1"]["text"].splitlines() == ["时间：2025-01-01", "地址：火车站南广场"]
+
+
+@pytest.mark.parametrize("summary", [{}, {"summarized_info": "  "}])
+def test_all_phone_data_requires_health_summary(phone_data, summary):
+    put(phone_data, "phone_data/fitness_health.json", [{"日期": "2025-01-01", **summary}])
+    with pytest.raises(ValueError, match="summarized_info"):
+        build_lifebench_plan(phone_data, "2025-01-01", "2025-01-02", "all_phone_data")
