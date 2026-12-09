@@ -8,6 +8,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from scripts import score_next_lifebench as cli
 from temporal_memory_next.evaluation import lifebench_judge as scoring
 
 
@@ -88,7 +89,8 @@ def judged(*verdicts):
 
 
 @pytest.fixture(autouse=True)
-def isolate_judge(monkeypatch):
+def isolate_judge(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
     for key in os.environ.copy():
         if key.startswith("TEMPORAL_MEMORY_JUDGE_"):
             monkeypatch.delenv(key)
@@ -283,6 +285,208 @@ def test_bundle_fingerprints_and_resource_ledgers_are_recomputed(tmp_path):
     assert chat["cost"] is embedding["cost"] is bundle["run_resources"]["cost"] is None
 
 
+def test_offline_cli_backfills_historical_types_in_memory_without_network(tmp_path, monkeypatch, capsys):
+    run = make_run(tmp_path / "legacy", [("qa-0001", None, "supported", "小李"),
+                                         ("q42", None, "unknown", "无法回答。")])
+    original = {p.name: digest(p) for p in run.iterdir()}
+    person = tmp_path / "person"
+    (person / "QA_all").mkdir(parents=True)
+    write_json(person / "QA_all" / "QA.json", [
+        {"question_type": ["Temporal", "Causal"]}, {"question_id": "q42", "question_type": ["Unanswerable"]}])
+    monkeypatch.setattr(cli, "build_judge_transport", lambda *a, **kw: pytest.fail("offline transport constructed"))
+    output = tmp_path / "offline"
+    args = ["--run-dir", str(run), "--output", str(output), "--person-dir", str(person)]
+    assert cli.main(args) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["mode"] == "offline_only" and summary["raw_micro_pct"] is None
+    report = read_json(output / "scores.json")
+    assert report["rubric"] is None and report["assigned"] == 2
+    assert report["status_by_category"]["TR"] == report["status_by_category"]["CR"] == {"supported": 1}
+    assert report["refusal"]["unanswerable_total"] == 1
+    assert report["refusal"]["unanswerable_honest_refusal_rate"] == 1.0
+    assert report["judge"]["judge_model"] is None
+    meta = read_json(output / "meta.json")
+    assert meta["judge_prompt_version"] == "lifebench-judge-binary-v1"
+    assert meta["references_sha256"] == original["references.json"]
+    assert {p.name: digest(p) for p in run.iterdir()} == original
+    with pytest.raises(SystemExit):
+        cli.main(args)
+    with pytest.raises(ValueError):
+        scoring.compare_score_reports(report, report)
+
+
+def mock_gateway(monkeypatch, responses):
+    """Use real transport budgeting/auditing while dispatching every POST in memory."""
+    calls = []
+    original_client = httpx.Client
+
+    def handler(request):
+        body = json.loads(request.content)
+        data = json.loads(body["messages"][-1]["content"])
+        assert set(data) == {"question", "ask_time", "reference_answer", "score_points", "prediction"}
+        assert all(set(p) == {"point_index", "description", "score"} for p in data["score_points"])
+        assert "secret-version" not in request.content.decode() and "secret-event-id" not in request.content.decode()
+        calls.append((body["model"], data["question"], str(request.url)))
+        verdicts = responses[(body["model"], data["question"])]
+        completion = {"points": [point(i, verdict) for i, verdict in enumerate(verdicts)]}
+        return httpx.Response(200, json={"model": "gateway-" + body["model"],
+            "usage": {"prompt_tokens": 30, "completion_tokens": 10, "total_tokens": 40},
+            "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(completion)}}]})
+
+    def make_client(**options):
+        return original_client(transport=httpx.MockTransport(handler), **options)
+
+    monkeypatch.setattr(httpx, "Client", make_client)
+    monkeypatch.setenv("TEMPORAL_MEMORY_JUDGE_MODEL", "default-model")
+    monkeypatch.setenv("TEMPORAL_MEMORY_JUDGE_BASE_URL", "https://default.invalid/v1")
+    monkeypatch.setenv("TEMPORAL_MEMORY_JUDGE_API_KEY", "")
+    return calls
+
+
+def live_args(run, output, model, budget):
+    return ["--run-dir", str(run), "--output", str(output), "--live", "--judge-model", model,
+            "--judge-base-url", "https://judge.invalid/v1", "--audit-payloads", "none",
+            "--max-requests", str(budget)]
+
+
+def test_live_budget_resume_isolated_judges_and_both_comparison_modes(tmp_path, monkeypatch, capsys):
+    cases = [("q1", ["Single_hop"], "supported", "小李在上海。"),
+             ("q2", ["Temporal"], "supported", "小李回来。")]
+    run = make_run(tmp_path / "run", cases)
+    original = {p.name: digest(p) for p in run.iterdir()}
+    calls = mock_gateway(monkeypatch, {
+        ("a", "题目 q1？"): ("met", "missed"), ("a", "题目 q2？"): ("met", "met"),
+        ("b", "题目 q1？"): ("missed", "met"), ("b", "题目 q2？"): ("met", "met"),
+        ("c", "题目 q1？"): ("met", "met"), ("c", "题目 q2？"): ("met", "missed"),
+    })
+    a, b, c = [tmp_path / name for name in ("judge-a", "judge-b", "judge-c")]
+    assert cli.main(live_args(run, a, "a", 1)) != 0
+    first = read_rows(a / "judge_rows.jsonl")
+    assert [(r["question_id"], r["judge_status"]) for r in first] == [("q1", "judged")]
+    report = read_json(a / "scores.json")
+    assert report["assigned"] == 2 and report["unjudged_count"] == 1
+    assert report["judge"]["complete"] is False and report["judge_error_count"] == 0
+    assert report["rubric"]["raw"]["micro_pct"] == 30
+    assert len(calls) == 1
+    before = {str(p.relative_to(a)): digest(p) for p in a.rglob("*") if p.is_file()}
+    with pytest.raises(SystemExit):
+        cli.main(live_args(run, a, "other", 2) + ["--resume"])
+    assert {str(p.relative_to(a)): digest(p) for p in a.rglob("*") if p.is_file()} == before
+    assert cli.main(live_args(run, a, "a", 2) + ["--resume"]) == 0
+    report = read_json(a / "scores.json")
+    assert report["assigned"] == report["judged"] == 2 and report["judge"]["complete"] is True
+    assert report["judge_resources"]["calls"] == report["judge"]["model_mismatch_count"] == 2
+    assert set(report["judge"]["served_models"]) == {"gateway-a"}
+    assert [row["question_id"] for row in read_rows(a / "judge_rows.jsonl")] == ["q1", "q2"]
+    assert [question for _, question, _ in calls] == ["题目 q1？", "题目 q2？"]
+
+    assert cli.main(live_args(run, b, "b", 2)) == 0
+    assert not list(b.rglob("payloads.jsonl"))
+    assert {p.name: digest(p) for p in run.iterdir()} == original
+    capsys.readouterr()
+    assert cli.main(["--compare", str(a / "scores.json"), str(b / "scores.json")]) == 0
+    diff = json.loads(capsys.readouterr().out)
+    assert diff["comparison_kind"] == "inter_judge_agreement"
+    assert (diff["shared_judged_questions"], diff["question_exact_agreement_rate"]) == (2, 0.5)
+    assert diff["question_mean_abs_diff"] == pytest.approx(1.0)
+    assert diff["point_total"] == 4 and diff["point_exact_agreement_rate"] == 0.5
+    assert diff["point_cohens_kappa"] == pytest.approx(-1 / 3)
+    disagreement, = diff["disagreed_questions"]
+    assert disagreement["question_id"] == "q1" and len(disagreement["point_differences"]) == 2
+
+    changed = make_run(tmp_path / "other-system", [(*cases[0][:3], "另一系统回答"), cases[1]])
+    with pytest.raises(SystemExit):
+        cli.main(live_args(changed, a, "a", 2) + ["--resume"])
+    assert len(calls) == 4
+    assert cli.main(live_args(changed, c, "c", 2)) == 0
+    output = tmp_path / "comparison.json"
+    assert cli.main(["--compare", str(a / "scores.json"), str(c / "scores.json"), "--output", str(output)]) == 0
+    diff = read_json(output)
+    assert diff["comparison_kind"] == "system_comparison"
+    assert [diff[key] for key in ("improved_questions", "regressed_questions", "unchanged_questions")] == [1, 1, 0]
+    assert {q["question_id"] for q in diff["question_changes"]} == {"q1", "q2"}
+    for key in ("raw", "protocol_strict"):
+        assert diff[key]["micro_pct"] == {"a": 80.0, "b": 80.0, "delta_pct": 0.0}
+        categories = diff[key]["by_category"]
+        assert set(categories) == set(CODES)
+        assert categories["SH"]["delta_pct"] == 40 and categories["TR"]["delta_pct"] == -40
+        assert categories["UA"]["delta_pct"] is None
+    assert all(url == "https://judge.invalid/v1/chat/completions" for _, _, url in calls)
+
+
+def test_failed_judgment_is_retried_and_skipped_receipts_cost_no_requests(tmp_path, monkeypatch):
+    run = make_run(tmp_path / "run", [
+        ("q1", ["Single_hop"], "supported", "小李在上海。"), ("q2", ["Multi_hop"], "unknown", "无法确定。"),
+        ("q3", [], "unknown", "  "), ("q4", [], "error", None), ("q5", [], "not_run", None)])
+    responses = {("judge", "题目 q1？"): ("met",), ("judge", "题目 q2？"): ("met", "missed")}
+    calls = mock_gateway(monkeypatch, responses)
+    output = tmp_path / "scores"
+    args = live_args(run, output, "judge", 10)
+    assert cli.main(args) != 0
+    assert [row["judge_status"] for row in read_rows(output / "judge_rows.jsonl")] == [
+        "judge_error", "judged", "skipped_no_prediction", "skipped_no_prediction", "skipped_no_prediction"]
+    assert len(calls) == 2
+    assert read_json(output / "scores.json")["judge_error_count"] == 1
+    responses[("judge", "题目 q1？")] = ("met", "met")
+    assert cli.main(args + ["--resume"]) == 0
+    assert [q for _, q, _ in calls] == ["题目 q1？", "题目 q2？", "题目 q1？"]
+    last = read_rows(output / "judge_rows.jsonl")[-1]
+    assert (last["question_id"], last["judge_status"]) == ("q1", "judged")
+    report = read_json(output / "scores.json")
+    assert report["judge_error_count"] == report["unjudged_count"] == 0
+    assert report["judge"]["complete"] is True and report["judged"] == 2
+    assert len(report["questions"]) == report["assigned"] == 5
+    assert report["rubric"]["raw"]["micro_pct"] == 32.0
+
+
+@pytest.mark.parametrize("interruption", ["partial_utf8", "missing_newline", "bad_interior_row"])
+def test_resume_preserves_committed_journal_rows_after_interruption(tmp_path, monkeypatch, interruption):
+    cases = [("q1", [], "supported", "小李。"), ("q2", [], "supported", "上海。")]
+    run = make_run(tmp_path / "run", cases)
+    calls = mock_gateway(monkeypatch, {
+        ("judge", "题目 q1？"): ("met", "missed"), ("judge", "题目 q2？"): ("missed", "met")})
+    output = tmp_path / "resume"
+    args = live_args(run, output, "judge", 1)
+    assert cli.main(args) != 0
+    journal = output / "judge_rows.jsonl"
+    first = journal.read_bytes()
+    if interruption == "bad_interior_row":
+        broken = b"bad row\n" + first
+        journal.write_bytes(broken)
+        with pytest.raises(SystemExit):
+            cli.main(args + ["--resume"])
+        assert journal.read_bytes() == broken and len(calls) == 1
+        return
+
+    if interruption == "partial_utf8":
+        journal.write_bytes(first + '{"reason": "判'.encode("utf-8")[:-1])
+    else:
+        journal.write_bytes(first.rstrip(b"\r\n"))
+    assert cli.main(args + ["--resume"]) == 0
+    assert [q for _, q, _ in calls] == ["题目 q1？", "题目 q2？"]
+    assert [r["question_id"] for r in read_rows(journal)] == ["q1", "q2"]
+    assert read_json(output / "scores.json")["judge"]["complete"] is True
+
+
+def test_mock_smoke_official_categories_and_degenerate_agreement(tmp_path):
+    categories = ["Single_hop", "Multi_hop", "Temporal", "Pattern_recognition(Non-declarative)",
+                  "Knowledge_update", "Causal", "Conflict", "Hidden_info", "Unanswerable"]
+    assert list(scoring.CATEGORY_CODES.items()) == list(zip(categories, CODES, strict=True))
+    run = make_run(tmp_path / "run", [("q", categories, "unknown", "无法回答")])
+    output = run / "scores" / "mock"
+    assert cli.main(["--mock", "--run-dir", str(run), "--output", str(output)]) == 0
+    report = read_json(output / "scores.json")
+    assert report["judge"]["judge_model"] == "mock-judge" and report["judge"]["complete"] is True
+    assert list(report["rubric"]["raw"]["by_category"]) == list(CODES)
+    assert report["rubric"]["raw"]["micro_pct"] == report["rubric"]["raw"]["macro_pct"] == 100
+    assert report["rubric"]["raw"]["covered_categories"] == 9 and report["assigned"] == 1
+    diff = scoring.compare_score_reports(report, report)
+    assert diff["point_cohens_kappa"] is None and diff["disagreed_questions"] == []
+    assert diff["point_total"] == 2 and diff["point_exact_agreement_rate"] == 1
+    with pytest.raises(ValueError):
+        scoring.compare_score_reports({**report, "score_protocol": "different"}, report)
+
+
 def test_question_ids_reused_by_different_people_are_not_paired(tmp_path):
     reports = []
     for person in ("小张", "小王"):
@@ -294,3 +498,15 @@ def test_question_ids_reused_by_different_people_are_not_paired(tmp_path):
     result = scoring.compare_score_reports(*reports)
     assert result["comparison_kind"] == "system_comparison" and result["question_changes"] == []
     assert result["only_in_a"] == result["only_in_b"] == ["qa-0001"]
+
+
+@pytest.mark.parametrize("options", [
+    ["--mock", "--max-requests", "2"], ["--offline-only", "--judge-model", "model"],
+    ["--mock", "--offline-only"], ["--audit-payloads", "none"], ["--live"], ["--live", "--max-requests", "0"],
+    ["--resume"], ["--compare", "a.json", "b.json", "--mock"],
+])
+def test_cli_rejects_incompatible_modes_without_output(tmp_path, options):
+    output = tmp_path / "unused"
+    with pytest.raises(SystemExit) as caught:
+        cli.main(["--run-dir", str(tmp_path / "run"), "--output", str(output), *options])
+    assert caught.value.code != 0 and not output.exists()
