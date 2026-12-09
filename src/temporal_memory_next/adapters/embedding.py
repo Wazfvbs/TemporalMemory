@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from array import array
 from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
@@ -9,6 +10,7 @@ import json
 import math
 from pathlib import Path
 import sqlite3
+import sys
 from threading import Lock
 import time
 from typing import Protocol, Sequence
@@ -16,6 +18,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 from .retry import BoundedRetries, TransientFailure, is_retryable_status
+from .sqlite_wal import enable_wal
 
 
 class EmbeddingAdapter(Protocol):
@@ -57,6 +60,30 @@ class DeterministicEmbeddingAdapter:
 
 class EmbeddingError(RuntimeError):
     """Service or response failure with a safe, stable diagnostic code."""
+
+
+def _encode_vector(vector: tuple[float, ...]) -> bytes:
+    values = array("d", vector)
+    if sys.byteorder != "little":
+        values.byteswap()
+    return values.tobytes()
+
+
+def _blob_dimensions(blob: bytes) -> int:
+    if not isinstance(blob, (bytes, bytearray, memoryview)) or not blob or len(blob) % 8:
+        raise EmbeddingError("embedding_response_vector")
+    return len(blob) // 8
+
+
+def _decode_vector(blob: bytes) -> tuple[float, ...]:
+    _blob_dimensions(blob)
+    values = array("d")
+    values.frombytes(bytes(blob))
+    if sys.byteorder != "little":
+        values.byteswap()
+    if not all(map(math.isfinite, values)):
+        raise EmbeddingError("embedding_response_vector")
+    return tuple(values)
 
 
 def _dense_vector(values, dimensions):
@@ -108,19 +135,34 @@ class CachedEmbeddingAdapter:
             raise ValueError("invalid_embedding_batch_size")
         self._lock = Lock()
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        is_new = not self.cache_path.exists() or self.cache_path.stat().st_size == 0
         with closing(sqlite3.connect(self.cache_path)) as db:
+            db.execute("PRAGMA busy_timeout = 5000")
+            if is_new:
+                enable_wal(db)
+                db.execute("PRAGMA synchronous = NORMAL")
             db.execute("CREATE TABLE IF NOT EXISTS embeddings (model_key TEXT NOT NULL, text TEXT NOT NULL,"
-                       " vector_json TEXT NOT NULL, PRIMARY KEY (model_key, text))")
+                       " vector_blob BLOB, vector_json TEXT, PRIMARY KEY (model_key, text))")
+
+    @staticmethod
+    def _columns(db):
+        return {row[1]: row[3] for row in db.execute("PRAGMA table_info(embeddings)")}
 
     def _lookup(self, db, texts):
         hits = {}
+        has_blob = "vector_blob" in self._columns(db)
         # Room for the namespace parameter even on SQLite builds with a 999-variable limit.
         for start in range(0, len(texts), 500):
             chunk = texts[start:start + 500]
             params = ",".join("?" for _ in chunk)
-            rows = db.execute(f"SELECT text, vector_json FROM embeddings WHERE model_key=? AND text IN ({params})",
-                              (self.model_key, *chunk))
-            hits.update((text, tuple(json.loads(raw))) for text, raw in rows)
+            clause = f" FROM embeddings WHERE model_key=? AND text IN ({params})"
+            if has_blob:
+                rows = db.execute("SELECT text, vector_blob, vector_json" + clause, (self.model_key, *chunk))
+                for text, blob, raw in rows:
+                    hits[text] = _decode_vector(blob) if blob is not None else tuple(json.loads(raw))
+            else:
+                rows = db.execute("SELECT text, vector_json" + clause, (self.model_key, *chunk))
+                hits.update((text, tuple(json.loads(raw))) for text, raw in rows)
         return hits
 
     def embed(self, texts: Sequence[str]) -> tuple[tuple[float, ...], ...]:
@@ -129,7 +171,11 @@ class CachedEmbeddingAdapter:
             return ()
         unique = tuple(dict.fromkeys(batch))
         with self._lock, closing(sqlite3.connect(self.cache_path)) as db, db:
+            db.execute("PRAGMA busy_timeout = 5000")
+            # Pin both the column layout and its rows across a concurrent legacy upgrade.
+            db.execute("BEGIN")
             vectors = self._lookup(db, unique)
+            db.commit()
             missing = [text for text in unique if text not in vectors]
             if missing:
                 fresh = {}
@@ -144,14 +190,26 @@ class CachedEmbeddingAdapter:
                         dimensions = len(fresh[text])
 
                 # Serialize competing writers only for validation and commit, never across HTTP calls.
+                # synchronous is connection-local; keep WAL writes in NORMAL on these short connections too.
+                if db.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
+                    db.execute("PRAGMA synchronous = NORMAL")
                 db.execute("BEGIN IMMEDIATE")
-                row = db.execute("SELECT json_array_length(vector_json) FROM embeddings WHERE model_key=? LIMIT 1",
+                columns = self._columns(db)
+                if "vector_blob" not in columns:
+                    db.execute("ALTER TABLE embeddings ADD COLUMN vector_blob BLOB")
+                row = db.execute("SELECT vector_blob, vector_json FROM embeddings WHERE model_key=? LIMIT 1",
                                  (self.model_key,)).fetchone()
-                if row is not None and row[0] != dimensions:
-                    raise EmbeddingError("embedding_response_dimensions")
-                inserted = db.executemany("INSERT INTO embeddings(model_key, text, vector_json) VALUES(?,?,?) "
-                                          "ON CONFLICT(model_key, text) DO NOTHING",
-                                          ((self.model_key, text, json.dumps(vector)) for text, vector in fresh.items()))
+                if row is not None:
+                    blob, raw = row
+                    existing_dim = _blob_dimensions(blob) if blob is not None else len(json.loads(raw))
+                    if existing_dim != dimensions:
+                        raise EmbeddingError("embedding_response_dimensions")
+                legacy_json = "" if columns["vector_json"] else None
+                inserted = db.executemany(
+                    "INSERT INTO embeddings(model_key, text, vector_blob, vector_json) VALUES(?,?,?,?) "
+                    "ON CONFLICT(model_key, text) DO NOTHING",
+                    ((self.model_key, text, _encode_vector(vector), legacy_json) for text, vector in fresh.items()),
+                )
                 # Concurrent instances returning different values for a text must agree with the stored winner.
                 vectors.update(fresh if inserted.rowcount == len(fresh) else self._lookup(db, missing))
             return tuple(vectors[text] for text in batch)

@@ -2,11 +2,14 @@
 
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import date, datetime, timezone
+import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import sqlite3
+import struct
 import subprocess
 import sys
 from threading import Barrier, Event, Thread
@@ -81,6 +84,68 @@ class RecordingVectors:
         return tuple((float(len(text)),) * self.dimensions for text in texts)
 
 
+def test_sidecar_float64_blob_round_trips_every_bit_without_json(tmp_path):
+    path = tmp_path / "vectors.db"
+    vector = (0.1, 1 / 3, -0.1234567890123456, -0.0, 5e-324, 3.141592653589793) * 32
+    packed = struct.Struct(f"<{len(vector)}d")
+    provider = RecordingVectors()
+    provider.embed = lambda texts: (vector,)
+    adapter = CachedEmbeddingAdapter(provider, path, model_key="one")
+    assert adapter.embed(["sample"]) == (vector,)
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("PRAGMA journal_mode").fetchone() == ("wal",)
+        blob, legacy = db.execute("SELECT vector_blob, vector_json FROM embeddings").fetchone()
+        assert legacy is None and blob == packed.pack(*vector)
+        assert len(blob) < 0.75 * len(json.dumps(vector))
+
+    unused = RecordingVectors()
+    reopened = CachedEmbeddingAdapter(unused, path, model_key="one")
+    assert packed.pack(*reopened.embed(["sample"])[0]) == packed.pack(*vector)
+    assert unused.calls == []
+
+
+@pytest.mark.parametrize("bad", [b"", b"bad", "12345678", struct.pack("<d", float("nan")),
+                                 struct.pack("<d", float("inf"))])
+def test_sidecar_rejects_corrupt_blob_without_json_fallback(tmp_path, bad):
+    path = tmp_path / "vectors.db"
+    cache = CachedEmbeddingAdapter(RecordingVectors(), path, model_key="one")
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("INSERT INTO embeddings(model_key, text, vector_blob, vector_json) VALUES(?,?,?,?)",
+                   ("one", "damaged", bad, "[1.0]"))
+    with pytest.raises(EmbeddingError, match="^embedding_response_vector$"):
+        cache.embed(["damaged"])
+
+
+def test_legacy_sidecar_preserves_bytes_until_successful_write_and_reads_mixed_rows(tmp_path):
+    path = tmp_path / "old.db"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("CREATE TABLE embeddings(model_key TEXT NOT NULL, text TEXT NOT NULL,"
+                   " vector_json TEXT NOT NULL, PRIMARY KEY(model_key, text))")
+        db.execute("INSERT INTO embeddings VALUES('one', 'old', '[0.1, -0.25]')")
+    digest = hashlib.sha256(path.read_bytes()).digest()
+    provider = RecordingVectors()
+    cache = CachedEmbeddingAdapter(provider, path, model_key="one")
+    assert cache.embed(["old"]) == ((0.1, -0.25),)
+    assert provider.calls == [] and hashlib.sha256(path.read_bytes()).digest() == digest
+
+    drift = CachedEmbeddingAdapter(RecordingVectors(dimensions=3), path, model_key="one")
+    with pytest.raises(EmbeddingError, match="^embedding_response_dimensions$"):
+        drift.embed(["bad"])
+    with closing(sqlite3.connect(path)) as db:
+        assert "vector_blob" not in {row[1] for row in db.execute("PRAGMA table_info(embeddings)")}
+
+    assert cache.embed(["old", "new"]) == ((0.1, -0.25), (3., 3.))
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("PRAGMA journal_mode").fetchone() == ("delete",)
+        assert db.execute("SELECT text, vector_blob, vector_json FROM embeddings ORDER BY text").fetchall() == [
+            ("new", struct.pack("<2d", 3., 3.), ""), ("old", None, "[0.1, -0.25]")]
+    unused = RecordingVectors()
+    assert CachedEmbeddingAdapter(unused, path, model_key="one").embed(["new", "old"]) == ((3., 3.), (0.1, -0.25))
+    assert unused.calls == []
+    with pytest.raises(EmbeddingError, match="^embedding_response_dimensions$"):
+        drift.embed(["new", "bad"])
+
+
 def test_sidecar_deduplicates_batches_persists_and_isolates_models(tmp_path):
     path = tmp_path / "memory.vectors.sqlite3"
     memory = tmp_path / "memory.sqlite3"
@@ -139,6 +204,29 @@ def test_sidecar_threaded_hits_use_one_underlying_batch(tmp_path):
         vectors = list(pool.map(cache.embed, [["x", "yy"]] * 8))
     assert vectors == [((1., 1.), (2., 2.))] * 8
     assert provider.calls == [("x", "yy")]
+
+
+def test_concurrent_first_open_creates_one_wal_sidecar_and_commits_one_value(tmp_path):
+    path = tmp_path / "first-open.db"
+    workers = 6
+    opening, embedding = Barrier(workers), Barrier(workers)
+
+    def open_and_write(value):
+        class ConcurrentProvider:
+            def embed(self, texts):
+                embedding.wait(timeout=10)
+                return ((float(value),),)
+
+        opening.wait(timeout=10)
+        adapter = CachedEmbeddingAdapter(ConcurrentProvider(), path, model_key="shared")
+        return adapter.embed(["same"])
+
+    with ThreadPoolExecutor(workers) as pool:
+        results = list(pool.map(open_and_write, range(workers)))
+    assert results == [results[0]] * workers
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("PRAGMA journal_mode").fetchone() == ("wal",)
+        assert db.execute("SELECT vector_blob FROM embeddings").fetchall() == [(struct.pack("<d", *results[0][0]),)]
 
 
 def test_concurrent_sidecar_instances_return_the_same_committed_vector(tmp_path):
