@@ -3,16 +3,18 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import date
+from hashlib import sha256
 import sqlite3
-from threading import Barrier
+from threading import Barrier, Event, current_thread
 
+import pytest
 from fastapi.testclient import TestClient
 from temporal_memory_next.adapters.sqlite import SQLiteStore
 from temporal_memory_next.api import create_app
 from temporal_memory_next.application.clarifications import ClarificationApplication
 from temporal_memory_next.application.events import StageFailure
 from temporal_memory_next.application.runs import ResolveCommand
-from temporal_memory_next.memory.clarifications import Resolution
+from temporal_memory_next.memory.clarifications import Clarification, Resolution
 from temporal_memory_next.memory.models import ComparisonResult, MemoryContent, MemoryProposal, SourceQuote
 from temporal_memory_next.memory.service import MemoryService
 from temporal_memory_next.semantic.contracts import MemoryProposalBatch
@@ -112,6 +114,90 @@ def test_ignore_validates_and_keeps_only_audited_decision(tmp_path):
         stored, = client.get(ITEMS).json()["clarifications"]
         assert stored == run["result"] and stored["committed_version_ids"] == []
         assert len(SQLiteStore(db).versions(choice["target_memory_id"])) == 1
+
+
+def test_status_filters_cache_by_normalized_key_and_track_other_writers(tmp_path):
+    db = tmp_path / "memory.sqlite3"
+    reader = SQLiteStore(db)
+    assert reader.clarifications("one", statuses=()) == ()
+    with pytest.raises(ValueError, match="^invalid_clarification_status$"):
+        reader.clarifications("one", statuses=("pending", "invalid"))
+    assert reader.clarifications("one", statuses=("pending",)) == ()
+    with TestClient(create_app(db, semantic=FixedInputs())) as client:
+        choice = prepare(client)
+        first = reader.clarifications("one", statuses=("ignored", "pending"))
+        assert [item.status for item in first] == ["pending"]
+        assert reader.clarifications("one", statuses=("pending", "ignored", "ignored")) is first
+        assert reader.clarifications("one", statuses=("confirmed",)) == ()
+        assert write(client, "later", "correct to C")["status"] == "needs_clarification"
+        both = reader.clarifications("one", statuses=("pending", "ignored"))
+        assert [item.deferred.proposal.source_id for item in both] == ["repair", "later"]
+        assert resolve(client, choice).json()["result"]["status"] == "confirmed"
+        confirmed, = reader.clarifications("one", statuses=("confirmed",))
+        assert confirmed.deferred.proposal.source_id == "repair"
+        remaining, = reader.clarifications("one", statuses=("ignored", "pending"))
+        assert remaining.deferred.proposal.source_id == "later"
+        assert reader.clarifications("one") == (confirmed, remaining)
+        assert reader.clarifications("other", statuses=("pending",)) == ()
+
+    with closing(sqlite3.connect(db)) as conn:
+        assert [row[2] for row in conn.execute("PRAGMA index_info(idx_clarifications_session_status)")] == [
+            "session_id", "status"]
+        assert conn.execute("SELECT proposal_id,status FROM clarifications ORDER BY rowid").fetchall() == [
+            ("p-repair", "confirmed"), ("p-later", "pending")]
+
+
+def test_legacy_four_column_queue_filters_without_migration_and_still_resolves(tmp_path):
+    db = tmp_path / "memory.sqlite3"
+    reader = SQLiteStore(db)
+    with closing(sqlite3.connect(db)) as conn:
+        conn.execute("""CREATE TABLE clarifications (
+            session_id TEXT NOT NULL, proposal_id TEXT NOT NULL,
+            source_id TEXT NOT NULL REFERENCES sources(source_id), record_json TEXT NOT NULL,
+            PRIMARY KEY(session_id, proposal_id))""")
+        schema = conn.execute("SELECT type,name,sql FROM sqlite_master WHERE tbl_name='clarifications'").fetchall()
+
+    with TestClient(create_app(db, semantic=FixedInputs())) as client:
+        prepare(client)
+        assert write(client, "later", "correct to C")["status"] == "needs_clarification"
+        assert resolve(client, {"action": "ignore", "reason": "duplicate"}).json()["result"]["status"] == "ignored"
+    digest = sha256(db.read_bytes()).digest()
+    pending, = reader.clarifications("one", statuses=("pending",))
+    ignored, = reader.clarifications("one", statuses=("ignored",))
+    assert (pending.deferred.proposal.source_id, ignored.deferred.proposal.source_id) == ("later", "repair")
+    assert reader.clarifications("one") == (ignored, pending)
+    assert sha256(db.read_bytes()).digest() == digest
+    with closing(sqlite3.connect(db)) as conn:
+        assert conn.execute("SELECT type,name,sql FROM sqlite_master WHERE tbl_name='clarifications'").fetchall() == schema
+
+
+def test_late_finishing_clarification_reader_preserves_newer_cached_status(tmp_path, monkeypatch):
+    db = tmp_path / "memory.sqlite3"
+    reader = SQLiteStore(db)
+    with TestClient(create_app(db, semantic=FixedInputs())) as client:
+        choice = prepare(client)
+        assert reader.clarifications("one", statuses=("pending",))
+        reading_pending, release = Event(), Event()
+        decode = Clarification.model_validate_json
+
+        def pause_old_reader(raw):
+            if current_thread().name.startswith("old-reader"):
+                reading_pending.set()
+                assert release.wait(timeout=10)
+            return decode(raw)
+
+        monkeypatch.setattr(Clarification, "model_validate_json", staticmethod(pause_old_reader))
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="old-reader") as pool:
+            old = pool.submit(reader.clarifications, "one", statuses=("pending", "ignored"))
+            try:
+                assert reading_pending.wait(timeout=10)
+                assert resolve(client, choice).json()["result"]["status"] == "confirmed"
+                fresh = reader.clarifications("one", statuses=("confirmed",))
+                assert [item.status for item in fresh] == ["confirmed"]
+            finally:
+                release.set()
+            assert [item.status for item in old.result()] == ["pending"]
+        assert reader.clarifications("one", statuses=("confirmed",)) is fresh
 
 
 def test_racing_resolutions_have_one_fact_commit_and_traceable_conflict(tmp_path):

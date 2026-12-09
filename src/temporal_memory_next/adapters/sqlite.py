@@ -50,6 +50,8 @@ class SQLiteStore(ClarificationStorage):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._cache_lock = Lock()
         self._snapshot_cache: dict[str, _SnapshotCacheEntry] = {}
+        self._clarification_cache = {}
+        self._clarification_signatures = {}
         self._initialize()
 
     def _connect(self):

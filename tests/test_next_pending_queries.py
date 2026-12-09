@@ -106,7 +106,7 @@ def test_unknown_answer_exposes_only_visible_pending_summary_with_exact_wire_bud
     assert len(case.responses.answers) == calls
 
 
-def test_answer_and_queue_match_prefix_replay_after_later_confirmation(tmp_path):
+def test_answer_and_queue_match_prefix_replay_after_later_confirmation(tmp_path, monkeypatch):
     case = Scenario(tmp_path / "memory.sqlite3")
     first = case.write("first", 0, "居住地", "杭州", intent=None)
     first_version, = first.commits[0].version_ids
@@ -136,11 +136,26 @@ def test_answer_and_queue_match_prefix_replay_after_later_confirmation(tmp_path)
     assert visible_pending_clarifications((confirmed,), tuple(s for s in sources if s.source_id != "confirmed"), cutoff) == ()
     assert visible_pending_clarifications((item,), tuple(s for s in sources if s.source_id != "repair"), cutoff) == ()
     assert visible_pending_clarifications((item.model_copy(update={"status": "ignored"}),), sources, cutoff) == ()
+    ignored, = case.write("ignored", 4, "居住地", "北京").deferred
+    case.store.finish_clarification("s", ignored.proposal.proposal_id, Resolution(action="ignore", reason="重复"),
+                                    None, None, "ignore-run", START + timedelta(days=5))
+    reads = []
+    read = case.store.clarifications
+
+    def track(session_id, *, statuses):
+        rows = read(session_id, statuses=statuses)
+        reads.append((statuses, tuple(row.status for row in rows)))
+        return rows
+
+    monkeypatch.setattr(case.store, "clarifications", track)
     replay = case.ask(cutoff=cutoff)
+    assert reads[-1] == (("pending", "confirmed"), ("confirmed",))
     assert replay.status == "partial" and replay.evidence == prefix.evidence
     assert prefix_inputs == case.answer_input()
     assert [r.content.object for r in case.ask(cutoff=confirmation_at).evidence.records] == ["上海"]
     assert "pending_clarifications" not in case.answer_input()
+    assert case.ask().status == "supported" and "pending_clarifications" not in case.answer_input()
+    assert reads[-1] == (("pending",), ())
 
 
 def test_topical_only_list_hints_are_sorted_capped_and_preserve_supported(tmp_path):

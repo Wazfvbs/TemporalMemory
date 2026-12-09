@@ -138,8 +138,12 @@ class QueryApplication:
             pending = ()
             read_clarifications = getattr(self.store, "clarifications", None)
             if callable(read_clarifications):
-                items = visible_pending_clarifications(read_clarifications(request.session_id),
-                                                       snapshot.sources, scope.known_as_of)
+                if declares_keyword(read_clarifications, "statuses"):
+                    statuses = ("pending",) if scope.known_as_of is None else ("pending", "confirmed")
+                    items = read_clarifications(request.session_id, statuses=statuses)
+                else:
+                    items = read_clarifications(request.session_id)
+                items = visible_pending_clarifications(items, snapshot.sources, scope.known_as_of)
                 evidence, pending = _relevant_clarifications(
                     need, items, evidence, snapshot.sources, subject_aliases=alias_names, retriever=self._pending_retriever,
                 )
