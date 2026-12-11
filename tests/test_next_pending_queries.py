@@ -284,3 +284,47 @@ def test_non_subject_lexical_matching_arms(tmp_path, relation, obj, pending_rela
     case.responses.need = {"relation": relation, "object": obj}
     assert case.ask().status == "unknown"
     assert [s["source_id"] for s in case.answer_input()["pending_clarifications"]] == ["pending"]
+
+
+def test_truncated_change_pool_does_not_target_facts_but_its_topic_can_still_match_a_list(tmp_path):
+    case = Scenario(tmp_path / "memory.sqlite3")
+    relations = {}
+    case.responses.comparison = {"relation": "new"}
+    for i, (relation, obj) in enumerate((("居住地", "杭州"), ("工作地", "宁波"), ("擅长乐器", "钢琴"))):
+        memory_id, = case.write(f"fact-{i}", 0, relation, obj, intent=None).commits[0].memory_ids
+        relations[memory_id] = relation
+
+    text = "我擅长的乐器改为吉他。"
+    source = SourceMessage(source_id="change", session_id="s", text=text, known_at=START, message_at=START)
+    case.responses.assertion = {"explicit_intent": "change", "quote": text,
+                                "content": {"subject": "我", "relation": "擅长乐器", "object": "吉他"}}
+    writer = WriteApplication(store=case.store, semantic=case.semantic, retriever=MemoryRetriever(write_limit=2))
+    assert writer.remember(source).deferred[0].reason == "change_candidate_scope_truncated"
+    pending, = case.store.clarifications("s")
+    assert pending.deferred.proposal.target_memory_id is None and pending.comparison.target_memory_id is None
+    offered_topics = [relations[target.memory_id] for target in pending.candidates]
+    case.responses.need = {"relation": next(topic for topic in offered_topics if topic != "擅长乐器")}
+    answered = case.ask()
+    assert answered.status == "supported" and "pending_clarification_exists" not in answered.evidence.gaps
+    assert answered.evidence.records[0].content.relation == case.responses.need["relation"]
+    assert "pending_clarifications" not in case.answer_input()
+
+    case.responses.need = {"relation": "擅长乐器", "wants_list": True}
+    listed = case.ask()
+    assert listed.status == "supported" and listed.evidence.gaps.count("pending_clarification_exists") == 1
+    assert [s["source_id"] for s in case.answer_input()["pending_clarifications"]] == ["change"]
+
+
+@pytest.mark.parametrize("relation,obj", [
+    ("2025年跑步", "完成"),           # The date alone would also meet the fuzzy ratio.
+    ("锻炼", "2025年跑步"),
+    ("记录", "这个月的步数"),
+    ("徒步", "山地20公里"),
+])
+def test_shared_date_digits_and_function_words_do_not_surface_unrelated_pending(tmp_path, relation, obj):
+    case = Scenario(tmp_path / "memory.sqlite3")
+    assert case.write("pending", 0, relation, obj).deferred
+    case.responses.need = {"relation": "2025年8月的行程", "wants_list": True}
+    result = case.ask()
+    assert result.status == "unknown" and "pending_clarification_exists" not in result.evidence.gaps
+    assert "pending_clarifications" not in case.answer_input()

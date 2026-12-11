@@ -1,21 +1,38 @@
 """Read-only clarification context for an already qualified answer."""
 
 from difflib import SequenceMatcher
+from unicodedata import name
 
 from temporal_memory_next.memory.identity import matches_context
+
+
+_WEAK_TOPIC_CHARS = frozenset("的了在是和与及或有为个这那某年月日光号时分秒")
+_HAN_NAMES = ("CJK UNIFIED IDEOGRAPH-", "CJK COMPATIBILITY IDEOGRAPH-")
+
+
+def _topic_similarity(query, value):
+    matcher = SequenceMatcher(None, query, value, autojunk=False)
+    # A shared date alone can also exceed the fuzzy-match threshold on short labels.
+    matched = (query[start:start + size] for start, _, size in matcher.get_matching_blocks())
+    if any(char.isalpha() and char not in _WEAK_TOPIC_CHARS for block in matched for char in block):
+        return matcher.ratio()
+    return 0.0
 
 
 def _topic_matches(need, content):
     if need.object and need.object in (content.object, content.subject):
         return True
-    if need.relation and any(need.relation[i:i + 2] in value for i in range(len(need.relation) - 1)
-                             for value in (content.relation, content.object)):
-        return True
+    relation = need.relation or ""
+    for i in range(len(relation) - 1):
+        gram = relation[i:i + 2]
+        if all(c not in _WEAK_TOPIC_CHARS and name(c, "").startswith(_HAN_NAMES) for c in gram):
+            if gram in content.relation or gram in content.object:
+                return True
     pairs = [(query, value) for query, value in
              ((need.relation, content.relation), (need.object, content.object)) if query]
     if not pairs:
         return False
-    score = sum(SequenceMatcher(None, query, value, autojunk=False).ratio() for query, value in pairs)
+    score = sum(_topic_similarity(query, value) for query, value in pairs)
     return score / len(pairs) >= 0.35
 
 
@@ -31,7 +48,9 @@ def _relevant_clarifications(need, visible_pending, evidence, sources, *, subjec
     for item in visible_pending:
         proposal = item.deferred.proposal
         explicit_targets = {mid for mid in (proposal.target_memory_id, item.comparison.target_memory_id) if mid}
-        target_ids = explicit_targets or {c.memory_id for c in item.candidates}
+        target_ids = explicit_targets
+        if not target_ids and item.deferred.reason != "change_candidate_scope_truncated":
+            target_ids = {c.memory_id for c in item.candidates}
         if target_ids & evidence_ids:
             related.append(item)
             overlaps_fact |= bool(target_ids & fact_ids)
