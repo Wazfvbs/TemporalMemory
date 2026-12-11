@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import datetime
 from itertools import zip_longest
@@ -11,7 +12,7 @@ from pydantic import BaseModel
 
 from temporal_memory_next.memory.conditions import Conditional, Unconditional
 from temporal_memory_next.memory.models import MemoryContent, MemoryProposal, MemoryView, SourceMessage, SourceQuote
-from temporal_memory_next.memory.subject_aliases import SELF_ALIAS
+from temporal_memory_next.memory.subject_aliases import SELF_ALIAS, _SELF_RELATIONS
 from .answer_size import build_answer_payload, compact_content
 from .contracts import AnswerContext, AnswerDraft, ComparisonResult, MemoryProposalBatch, QueryNeed, QueryBinding
 # Keep the established schema imports available to callers and the contract exporter.
@@ -26,6 +27,41 @@ if TYPE_CHECKING:
 Output = TypeVar("Output", bound=BaseModel)
 _BIND_SOURCE_TEXT_CHARS = 24_000
 _SENTENCE_ENDS = "。！？；\n"
+_BIND_HANDLE_ALPHABET = "abcdefghjkmnpqrstuvwxyz"
+
+
+def _bind_handle(version_id: str, used: set[str]) -> str:
+    """Derive a short letter code, extending it if the request already uses that ID."""
+    value = int.from_bytes(hashlib.sha256(version_id.encode("utf-8")).digest()[:8], "big")
+    base = len(_BIND_HANDLE_ALPHABET)
+    chars = []
+    for _ in range(10):
+        value, rem = divmod(value, base)
+        chars.append(_BIND_HANDLE_ALPHABET[rem])
+    for width in range(4, len(chars) + 1):
+        handle = "c_" + "".join(chars[:width])
+        if handle not in used:
+            return handle
+    tag = "c_" + "".join(chars)
+    extra = 0
+    while True:
+        n, tail = extra, []
+        while True:
+            n, rem = divmod(n, base)
+            tail.append(_BIND_HANDLE_ALPHABET[rem])
+            if not n:
+                break
+        handle = tag + "".join(reversed(tail))
+        if handle not in used:
+            return handle
+        extra += 1
+
+
+def _is_self_alias_record(record: MemoryView, alias_names: set[str]) -> bool:
+    content = record.content
+    if content.relation == SELF_ALIAS:
+        return True
+    return content.subject == "我" and content.relation in _SELF_RELATIONS and content.object in alias_names
 
 
 def _expand_quote_to_bases(source_text: str, start: int, end: int,
@@ -178,25 +214,32 @@ class RemoteSemanticAdapter:
 
     def bind(self, question: str, need: QueryNeed, candidates: tuple[MemoryView, ...], *,
              sources: tuple[SourceMessage, ...] = (), subject_aliases=()) -> QueryBinding:
-        handle_to_version = {}
         source_map = {s.source_id: s for s in sources}
         primary_lists, alias_lists = [], []
-        skip_alias_sources = bool(subject_aliases) and need.relation != SELF_ALIAS
+        alias_names = set(subject_aliases)
+        skip_alias_sources = self._compact_wire and bool(alias_names) and need.relation not in _SELF_RELATIONS
+        defer_v3_aliases = not self._compact_wire and bool(alias_names) and need.relation != SELF_ALIAS
         rows = []
-        for index, record in enumerate(candidates, 1):
-            version_id = record.current_version_id
-            if self._compact_wire:
-                handle = f"c{index}"
-                handle_to_version[handle] = version_id
-                version_id = handle
-            row = {"version_id": version_id, "content": self._content_input(record.content)}
-            alias_source = skip_alias_sources and record.content.relation == SELF_ALIAS
-            if sources and not (self._compact_wire and alias_source):
+        for record in candidates:
+            row = {"version_id": record.current_version_id, "content": self._content_input(record.content)}
+            if sources and not (skip_alias_sources and _is_self_alias_record(record, alias_names)):
                 ids = record.supporting_source_ids
                 row["source_ids"] = list(ids)
-                group = alias_lists if alias_source else primary_lists
+                group = alias_lists if defer_v3_aliases and record.content.relation == SELF_ALIAS else primary_lists
                 group.append([sid for sid in ids if sid in source_map])
             rows.append(row)
+        handle_to_version = {}
+        if self._compact_wire:
+            # Raw version IDs from recorded replies and all source IDs on the wire
+            # must stay distinguishable from candidate handles, even on later rows.
+            used_handles = {row["version_id"] for row in rows}
+            used_handles.update(sid for row in rows for sid in row.get("source_ids", ()))
+            for row in rows:
+                version_id = row["version_id"]
+                handle = _bind_handle(version_id, used_handles)
+                used_handles.add(handle)
+                handle_to_version[handle] = version_id
+                row["version_id"] = handle
         inputs = {"question": question, "need": need.model_dump(mode="json"), "candidates": rows}
         if subject_aliases:
             inputs["subject_aliases"] = {"我": list(subject_aliases)}

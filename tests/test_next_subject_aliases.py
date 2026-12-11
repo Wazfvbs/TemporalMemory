@@ -175,8 +175,10 @@ def test_query_uses_visible_aliases_for_graph_binding_answer_and_budget(question
             assert transport.bind_input["subject_aliases"] == transport.answer_input["subject_aliases"] == {"我": [NAME]}
             # This small personal star is below the degree threshold. An accepted
             # alias explicitly excludes the named subject from graph expansion.
-            assert [(r["version_id"], r["content"]["relation"])
-                    for r in transport.bind_input["candidates"]] == [("c1", "居住")]
+            assert len(transport.bind_input["candidates"]) == 1
+            cand = transport.bind_input["candidates"][0]
+            assert cand["version_id"].startswith("c_") and cand["version_id"][2:].isalpha()
+            assert cand["content"]["relation"] == "居住"
         else:
             assert result.status == "unknown" and not result.version_citations
             assert "subject_aliases" not in transport.bind_input and "subject_aliases" not in transport.answer_input

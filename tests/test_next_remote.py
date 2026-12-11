@@ -20,7 +20,7 @@ from temporal_memory_next.retrieval.binding import select_bound
 from temporal_memory_next.retrieval.contracts import CandidateSet, Coverage, QueryNeed
 from temporal_memory_next.semantic.answer_size import answer_input_token_bound
 from temporal_memory_next.semantic.contracts import AnswerContext
-from temporal_memory_next.semantic.remote import RemoteSemanticAdapter
+from temporal_memory_next.semantic.remote import RemoteSemanticAdapter, _bind_handle
 from temporal_memory_next.temporal.models import TimeAnnotation
 
 
@@ -347,9 +347,16 @@ def test_bind_source_body_limit_keeps_timestamps_and_filters_unreferenced_source
     assert adapter.bind("有哪些？", need, records).direct_version_ids == ("vc",)
     adapter.bind("有哪些？", need, records, sources=(*reversed(sources), sources[1]))
     plain, enriched = [json.loads(r["payload"]["messages"][1]["content"]) for r in transport.requests]
+    used = set()
+    expected_handles = []
+    for r in records:
+        h = _bind_handle(r.current_version_id, used)
+        used.add(h)
+        expected_handles.append(h)
+    assert all(h.startswith("c_") and h[2:].isalpha() and h[2:].islower() for h in expected_handles)
     assert plain == {"question": "有哪些？", "need": need.model_dump(mode="json"), "candidates": [
-        {"version_id": f"c{i}", "content": {"subject": "我", "relation": "记录", "object": r.memory_id}}
-        for i, r in enumerate(records, 1)]}
+        {"version_id": h, "content": {"subject": "我", "relation": "记录", "object": r.memory_id}}
+        for h, r in zip(expected_handles, records)]}
     assert [row["source_ids"] for row in enriched["candidates"]] == [["a"], ["b"], ["c"], ["d"]]
     assert enriched["sources"] == [
         {"source_id": "a", "message_at": now.isoformat()},
@@ -376,33 +383,42 @@ def test_bind_allocates_source_text_in_candidate_relevance_order():
     ]
 
 
-@pytest.mark.parametrize(("relation", "aliases", "skip_alias_sources"), [
-    ("课程", ("冯浩然",), True),
-    ("self_alias", ("冯浩然",), False),
-    ("课程", (), False),
+@pytest.mark.parametrize(("relation", "alias_relation", "aliases", "skip_alias_sources"), [
+    ("课程", "self_alias", ("冯浩然",), True),
+    ("课程", "姓名", ("冯浩然",), True),
+    ("self_alias", "self_alias", ("冯浩然",), False),
+    ("姓名", "姓名", ("冯浩然",), False),
+    ("课程", "self_alias", (), False),
+    ("课程", "姓名", (), False),
 ])
-def test_bind_rotates_candidate_sources_before_allocating_text(relation, aliases, skip_alias_sources):
+def test_bind_rotates_candidate_sources_before_allocating_text(relation, alias_relation, aliases, skip_alias_sources):
     now = source().message_at
     alias_ids = tuple(f"name-{i}" for i in range(101))
     regular_ids = ("first", "second", "detail", "shared")
     sources = tuple(source().model_copy(update={"source_id": sid, "text": "原" * 8000})
                     for sid in (*alias_ids, *regular_ids))
 
-    def view(mid, relation, ids):
+    def view(mid, rel, obj, ids):
         return MemoryView(memory_id=mid, current_version_id=f"v-{mid}", recorded_at=now,
-                          content=MemoryContent(subject="我", relation=relation, object=mid),
+                          content=MemoryContent(subject="我", relation=rel, object=obj),
                           direct_support=tuple(SourceSupport(source_id=sid) for sid in ids))
 
-    candidates = (view("name", "self_alias", (*alias_ids, "shared")),
-                  view("course-a", "课程", ("missing", "first", "detail", "shared")),
-                  view("course-b", "课程", ("second", "shared")))
-    transport = ResponseTransport({"direct_version_ids": ["c2"]})
+    candidates = (view("name", alias_relation, "冯浩然", (*alias_ids, "shared")),
+                  view("course-a", "课程", "course-a", ("missing", "first", "detail", "shared")),
+                  view("course-b", "课程", "course-b", ("second", "shared")))
+    used = set()
+    handles = []
+    for record in candidates:
+        handle = _bind_handle(record.current_version_id, used)
+        used.add(handle)
+        handles.append(handle)
+    transport = ResponseTransport({"direct_version_ids": [handles[1]]})
     adapter = RemoteSemanticAdapter(transport)
     binding = adapter.bind("查询", QueryNeed(relation=relation), candidates, sources=sources, subject_aliases=aliases)
     assert binding.direct_version_ids == ("v-course-a",)
     inputs = json.loads(transport.requests[0]["payload"]["messages"][1]["content"])
     rows = inputs["sources"]
-    assert [row["version_id"] for row in inputs["candidates"]] == ["c1", "c2", "c3"]
+    assert [row["version_id"] for row in inputs["candidates"]] == handles
     alias_row = inputs["candidates"][0]
     if skip_alias_sources:
         assert "source_ids" not in alias_row
@@ -424,25 +440,75 @@ def bind_candidate(mid, vid):
                       content=MemoryContent(subject="我", relation="记录", object=mid))
 
 
-@pytest.mark.parametrize("version_ids", [("v-home", "v-office"), ("c2", "c1")])
-def test_bind_resolves_direct_and_path_handles_once_in_reply_order(version_ids):
-    records = tuple(bind_candidate(f"m{i}", vid) for i, vid in enumerate(version_ids))
-    transport = ResponseTransport({"direct_version_ids": ["c2", "c1"],
-                                   "paths": [{"start": "甲", "target": "乙", "version_ids": ["c1", "c2"]}],
-                                   "gaps": ["缺少另一条记录"]})
-    binding = RemoteSemanticAdapter(transport).bind("查询", QueryNeed(), records)
-    assert binding.direct_version_ids == version_ids[::-1]
-    assert binding.paths[0].version_ids == version_ids
-    assert (binding.paths[0].start, binding.paths[0].target) == ("甲", "乙")
-    assert binding.gaps == ("缺少另一条记录",)
+def test_bind_resolves_direct_and_path_handles_once_in_reply_order():
+    first_handle = _bind_handle("v-home", set())
+    second_handle = _bind_handle("v-office", {first_handle})
+    for version_ids in (("v-home", "v-office"), (second_handle, first_handle)):
+        records = tuple(bind_candidate(f"m{i}", vid) for i, vid in enumerate(version_ids))
+        used = set()
+        handles = []
+        for record in records:
+            h = _bind_handle(record.current_version_id, used)
+            used.add(h)
+            handles.append(h)
+        assert all(h.startswith("c_") and h[2:].isalpha() and h[2:].islower() for h in handles)
+        transport = ResponseTransport({"direct_version_ids": [handles[1], handles[0]],
+                                       "paths": [{"start": "甲", "target": "乙", "version_ids": [handles[0], handles[1]]}],
+                                       "gaps": ["缺少另一条记录"]})
+        binding = RemoteSemanticAdapter(transport).bind("查询", QueryNeed(), records)
+        assert binding.direct_version_ids == version_ids[::-1]
+        assert binding.paths[0].version_ids == version_ids
+        assert (binding.paths[0].start, binding.paths[0].target) == ("甲", "乙")
+        assert binding.gaps == ("缺少另一条记录",)
 
 
-@pytest.mark.parametrize("unknown", ["c999", "version_123", "absent-version"])
+def test_bind_handle_generator_avoids_digits_and_resolves_collisions():
+    used = set()
+    handles = []
+    for i in range(120):
+        h = _bind_handle(f"version_{i:024x}", used)
+        assert h not in used and h.startswith("c_") and h[2:].isalpha() and h[2:].islower()
+        used.add(h)
+        handles.append(h)
+    # Occupy each prefix through ten letters, then enough suffixes to require two letters.
+    vid = "version_000000000000000000000000"
+    occupied = set()
+    for width in (*range(4, 11), *([11] * 23), 12):
+        handle = _bind_handle(vid, occupied)
+        assert len(handle[2:]) == width and set(handle[2:]) <= set("abcdefghjkmnpqrstuvwxyz")
+        assert handle not in occupied and _bind_handle(vid, occupied) == handle
+        occupied.add(handle)
+
+
+@pytest.mark.parametrize("collision_kind", ["source", "raw_version"])
+def test_bind_reserves_identifiers_of_later_candidates(collision_kind):
+    first = bind_candidate("a", "v-first")
+    collision = _bind_handle(first.current_version_id, set())
+    sid = collision if collision_kind == "source" else "s-second"
+    vid = collision if collision_kind == "raw_version" else "v-second"
+    second = bind_candidate("b", vid).model_copy(update={"source_ids": (sid,)})
+    records = (first, second)
+    transport = ResponseTransport({"direct_version_ids": [collision]})
+    binding = RemoteSemanticAdapter(transport).bind(
+        "查询", QueryNeed(), records, sources=(source().model_copy(update={"source_id": sid}),))
+    inputs = json.loads(transport.requests[0]["payload"]["messages"][1]["content"])
+    assert all(row["version_id"] != collision for row in inputs["candidates"])
+    assert binding.direct_version_ids == (collision,)
+    pool = CandidateSet(candidates=records, coverage=Coverage(visible_count=2, returned_count=2))
+    if collision_kind == "source":
+        with pytest.raises(ValueError, match="^binding_outside_candidates$"):
+            select_bound(binding, pool)
+    else:
+        assert select_bound(binding, pool).candidates == (second,)
+
+
+@pytest.mark.parametrize("unknown", ["c76", "c999", "c_zzzz", "version_123", "absent-version"])
 @pytest.mark.parametrize("in_path", [False, True])
 def test_bind_unknown_reference_reaches_candidate_membership_check(unknown, in_path):
     records = (bind_candidate("m", "version-real"),)
-    output = ({"paths": [{"start": "甲", "target": "乙", "version_ids": ["c1", unknown]}]} if in_path
-              else {"direct_version_ids": ["c1", unknown]})
+    handle = _bind_handle("version-real", set())
+    output = ({"paths": [{"start": "甲", "target": "乙", "version_ids": [handle, unknown]}]} if in_path
+              else {"direct_version_ids": [handle, unknown]})
     binding = RemoteSemanticAdapter(ResponseTransport(output)).bind("查询", QueryNeed(), records)
     ids = binding.paths[0].version_ids if in_path else binding.direct_version_ids
     assert ids == ("version-real", unknown)
@@ -465,6 +531,23 @@ def test_recorded_v3_bind_and_compare_keep_original_ids_and_full_content():
     assert compare["proposal"] == {"content": proposal.content.model_dump(mode="json"), "raw_text": source().text,
                                    "quote": proposal.evidence.text, "explicit_intent": None, "target_memory_id": None}
     assert compare["candidates"] == [{"memory_id": "m", "content": record.content.model_dump(mode="json")}]
+
+
+def test_recorded_v3_bind_retains_legacy_alias_source_order():
+    from temporal_memory_next.evaluation.recorded_v3 import RecordedV3SemanticAdapter
+
+    rows = tuple(MemoryView(memory_id=sid, current_version_id="v-" + sid, recorded_at=source().message_at,
+                            content=MemoryContent(subject="我", relation=rel, object="冯浩然"), source_ids=(sid,))
+                 for sid, rel in (("formal", "self_alias"), ("name", "姓名"), ("course", "课程")))
+    sources = tuple(source().model_copy(update={"source_id": row.memory_id}) for row in rows)
+    adapter = RecordedV3SemanticAdapter({"bind": {"direct_version_ids": ["v-name"]}},
+                                        bundle=Path(__file__).resolve().parents[1] / "docs/contracts/v1.1.0")
+    for relation in ("课程", "姓名"):
+        result = adapter.bind("查询", QueryNeed(relation=relation), rows, sources=sources, subject_aliases=("冯浩然",))
+        inputs = json.loads(adapter.requests[-1]["payload"]["messages"][1]["content"])
+        assert [entry["source_id"] for entry in inputs["sources"]] == ["name", "course", "formal"]
+        assert [row["source_ids"] for row in inputs["candidates"]] == [["formal"], ["name"], ["course"]]
+        assert result.direct_version_ids == ("v-name",)
 
 
 def test_old_quote_still_rejected_when_present_in_recent_context():
