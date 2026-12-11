@@ -3,7 +3,7 @@
 import json
 
 
-PROMPT_VERSION = "next-semantic-prompts-v4.13"
+PROMPT_VERSION = "next-semantic-prompts-v4.14"
 
 
 def _interpret_instructions(object_type_rule: str) -> str:
@@ -166,11 +166,20 @@ V412_TASK_INSTRUCTIONS["bind"] += """
 V412_TASK_INSTRUCTIONS["answer"] += """
 紧凑输入与结论一致性：facts/witnesses 的 content 中省略的空字段含义为 context=[]、condition=null、object_type=null、time/target_time=null。当 facts 与 sources 已给出时间最新的明确状态、趋势变化或已执行的明确记录时，直接以此作为清晰结论，不得在结尾机械照搬 gaps 自我否定（例如已列出最新时点评分或已执行的筹备事项，不得再补称“无法确定当前状态”或“尚未见执行记录”）；如实说明真正缺失的子项或待澄清记录即可。"""
 
-TASK_INSTRUCTIONS = dict(V412_TASK_INSTRUCTIONS)
-TASK_INSTRUCTIONS["bind"] += """
+V413_TASK_INSTRUCTIONS = dict(V412_TASK_INSTRUCTIONS)
+V413_TASK_INSTRUCTIONS["bind"] += """
 短码编号与严格精选：candidates[].version_id 已改为无数字短码（如 c_kmrx）；direct_version_ids 与 paths[].version_ids 必须逐字原样复制输入 candidates[].version_id 中出现的短码，严禁填写 source_id、数字编号（如 c76）或任何输入中不存在的编号，且不得重复输出同一短码。仅绑定直接回答问题或构成关键对照依据的最少核心候选：普通单跳、具体事件或单值状态题（wants_list=false）通常仅需 1–12 条最直接候选；多事件排序、整月趋势或列表汇总题（wants_list=true）也应按子事件或阶段精选最具代表性的核心版本（一般不超过 25–30 条），严禁将无关背景或全部候选批量倾倒入 direct_version_ids。"""
-TASK_INSTRUCTIONS["answer"] += """
+V413_TASK_INSTRUCTIONS["answer"] += """
 短引用编号：context.facts[].current_version_id 与 context.witnesses[].current_version_id（以及 qualifications[].version_id、paths[].version_ids）已压缩为短编号（f1、f2、… 对应 facts，w1、w2、… 对应 witnesses）。version_citations 必须逐字使用这些短编号，务必完整覆盖全部 f 编号（所有 facts），并仅附带实际用于解释的 w 编号；严禁填写来源 ID、待澄清 proposal_id 或不存在的编号。"""
+
+TASK_INSTRUCTIONS = dict(V413_TASK_INSTRUCTIONS)
+TASK_INSTRUCTIONS["bind"] += """
+严禁将 source_id 加上 c_ 前缀冒充候选短码（如 c_sms-403、c_chat-12）。direct_version_ids 与 paths[].version_ids 中每个 ID 必须逐字复制自 candidates[].version_id 给出的纯字母无数字短码。"""
+TASK_INSTRUCTIONS["answer"] += r"""
+JSON 输出顺序与转义：返回对象必须同时包含 "version_citations" 与 "text" 两个键。务必先输出 "version_citations" 数组，再输出 "text"（如 {"version_citations":["f1","f2"],"text":"..."}，无可引材料时仍输出 "version_citations":[]），绝不可在写完长文后遗漏 "version_citations" 键。"text" 内换行一律使用转义符 \n，引号或配速一律使用中文引号“”或中文单位（如 6分20秒），严禁在 JSON 字符串内输出未转义的英文双引号 " 或原始物理换行。
+一手客观记录裁定：面对同一事件的日期或细节存在多处分歧（如事后回忆或转述与当日记录不一致）时，须以当日一手客观记录（当日通话、短信、系统日程、照片拍摄时间、当日笔记或健康日志，或当事人的直接更正回复）给出明确结论（如“具体日期是 X 月 X 日”），再简述另一处误记或分歧来源。不得在已有明确当日一手证据的情况下只称“存在两种说法，无法唯一确定”。当日通话与同晚记述共同指向同一事件、或简称与全称明显指向同一地点（如“后湖”与“后湖艺术区”）时，直接据实给出结论，不因字面未逐字重复问句修饰语而机械拒答。
+待澄清精准提示：仅当 pending_clarifications 中的条目与当前所问具体事件或指标直接相关且尚未在 facts 或 sources 中确认时，才简明提示该条待澄清记录。明显无关主题的待澄清项不要机械附带“另有相关记录尚待澄清”。严禁将已在 facts 对应 sources 原文中清楚写明的事实数值、日期或行动方案改称“尚待澄清、尚未确认入账”。
+新安排评估与阶段分析：评估新安排是否合适时，直接结合 facts 与 sources 中时间邻近的身体状态、日程冲突、习惯偏好与历史教训，给出清晰结论（合适或不建议）与具体日期依据。"""
 
 _VERSIONS = {
     "next-semantic-prompts-v3": ("next-semantic-v3", V3_TASK_INSTRUCTIONS),
@@ -188,6 +197,7 @@ _VERSIONS = {
     "next-semantic-prompts-v4.10": ("next-semantic-v4", V410_TASK_INSTRUCTIONS),
     "next-semantic-prompts-v4.11": ("next-semantic-v4", V411_TASK_INSTRUCTIONS),
     "next-semantic-prompts-v4.12": ("next-semantic-v4", V412_TASK_INSTRUCTIONS),
+    "next-semantic-prompts-v4.13": ("next-semantic-v4", V413_TASK_INSTRUCTIONS),
     PROMPT_VERSION: ("next-semantic-v4", TASK_INSTRUCTIONS),
 }
 
@@ -202,7 +212,7 @@ def build_messages(protocol: str, task: str, schema: dict, inputs: dict, *,
     if version not in _VERSIONS or _VERSIONS[version][0] != protocol:
         raise ValueError("unknown_semantic_prompt_protocol_pair")
     instructions = _VERSIONS[version][1][task]
-    if task == "bind" and version == "next-semantic-prompts-v4.13" and "candidates" in inputs:
+    if task == "bind" and version in ("next-semantic-prompts-v4.13", PROMPT_VERSION) and "candidates" in inputs:
         instructions += (f"\n本轮可见候选共 {len(inputs['candidates'])} 条。此数量仅表示可选范围；"
                          "按问题所需精选，直接复制本轮候选的字母短码，上文旧版的数字编号示例在本轮无效。")
     system = "\n".join((
