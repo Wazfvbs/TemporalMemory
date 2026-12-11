@@ -4,14 +4,14 @@ import json
 import sqlite3
 import subprocess
 import sys
-from contextlib import closing
+from contextlib import ExitStack, closing
 
 import pytest
 
 from scripts import run_next_lifebench as cli
 from temporal_memory_next.adapters.embedding import DeterministicEmbeddingAdapter, EmbeddingError
 from temporal_memory_next.adapters.model import RequestBudgetExceeded
-from temporal_memory_next.semantic.contracts import ComparisonResult
+from temporal_memory_next.semantic.contracts import ComparisonResult, MemoryProposalBatch
 from temporal_memory_next.semantic.mock import MockSemanticAdapter
 
 
@@ -309,3 +309,296 @@ def test_active_replay_excludes_second_process_and_releases_lock(tmp_path, perso
         running.setattr(cli, "build_backend", competing_process)
         assert cli.main(args) == 0
     assert cli.main(args + ["--resume"]) == 0
+
+
+def directory_bytes(folder):
+    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("failed_day_two", [False, True])
+def test_queries_only_preserves_source_and_each_checkpoint(tmp_path, person, monkeypatch, failed_day_two):
+    historical, output = tmp_path / "historical", tmp_path / "queries"
+    extract = MockSemanticAdapter.extract
+
+    def fail_on_second_day(self, source):
+        if source.source_id == "overview-2025-01-02":
+            raise ValueError("unreadable note")
+        return extract(self, source)
+
+    with monkeypatch.context() as original:
+        if failed_day_two:
+            original.setattr(MockSemanticAdapter, "extract", fail_on_second_day)
+        assert cli.main(arguments(person, historical) + ["--mock"]) == int(failed_day_two)
+    before = directory_bytes(historical)
+    build = cli.build_backend
+
+    def query_backend(*args, **kwargs):
+        backend = build(*args, **kwargs)
+        del backend["write"]  # Any attempt to dispatch a planned write fails.
+        return backend
+
+    monkeypatch.setattr(cli, "build_backend", query_backend)
+    monkeypatch.setattr(MockSemanticAdapter, "extract", lambda *a, **k: pytest.fail("unexpected extraction"))
+    assert cli.main(arguments(person, output) + ["--mock", "--queries-only-from", str(historical)]) == 0
+    assert directory_bytes(historical) == before
+    assert (historical / "writes.jsonl").read_bytes() == (output / "writes.jsonl").read_bytes()
+    assert audit(output) == audit(historical)
+    rows = receipts(output, "predictions.jsonl")
+    assert [r["prior_write_failures"] for r in rows] == [0, int(failed_day_two)]
+    assert "面条" not in rows[0]["result"]["text"]
+    assert "overview-2025-01-02" not in rows[0]["result"]["source_citations"]
+    if not failed_day_two:
+        assert "面条" in rows[1]["result"]["text"]
+    assert audit(output)["future_source_ids"] == []
+
+
+def test_queries_only_copies_committed_wal_frames_without_touching_source_sidecars(tmp_path, person):
+    historical, output = tmp_path / "historical", tmp_path / "queries"
+    assert cli.main(arguments(person, historical) + ["--mock"]) == 0
+    names = ["memory.sqlite3", "memory.vectors.sqlite3"]
+    with ExitStack() as active:
+        for name in names:
+            db = active.enter_context(closing(sqlite3.connect(historical / name)))
+            assert db.execute("PRAGMA journal_mode=WAL").fetchone() == ("wal",)
+            db.execute("PRAGMA wal_autocheckpoint=0")
+            db.execute("CREATE TABLE committed_in_wal (marker TEXT)")
+            db.execute("INSERT INTO committed_in_wal VALUES (?)", (name,))
+            db.commit()
+            assert (historical / (name + "-wal")).stat().st_size > 0
+        before = directory_bytes(historical)
+        assert cli.main(arguments(person, output) + ["--mock", "--queries-only-from", str(historical)]) == 0
+        assert directory_bytes(historical) == before
+    for name in names:
+        with closing(sqlite3.connect(output / name)) as snapshot:
+            assert snapshot.execute("SELECT marker FROM committed_in_wal").fetchall() == [(name,)]
+
+
+def test_queries_only_can_resume_in_destination_after_query_budget_stop(tmp_path, person, monkeypatch):
+    historical, output = tmp_path / "historical", tmp_path / "queries"
+    assert cli.main(arguments(person, historical) + ["--mock"]) == 0
+    before = directory_bytes(historical)
+    monkeypatch.setattr(MockSemanticAdapter, "extract", lambda *a, **k: pytest.fail("unexpected extraction"))
+    interpret = MockSemanticAdapter.interpret
+    interpreted_days = []
+
+    def limited(self, question, reference_at):
+        interpreted_days.append(reference_at.day)
+        if interpreted_days == [1, 2]:
+            raise RequestBudgetExceeded("request budget exhausted")
+        return interpret(self, question, reference_at=reference_at)
+
+    monkeypatch.setattr(MockSemanticAdapter, "interpret", limited)
+    args = arguments(person, output) + ["--mock"]
+    assert cli.main(args + ["--queries-only-from", str(historical)]) == 1
+    assert [r["sequence"] for r in receipts(output, "predictions.jsonl")] == [3]
+    assert audit(output)["questions"][1]["issues"] == ["missing_query_result"]
+    assert cli.main(args + ["--resume"]) == 0
+    assert interpreted_days == [1, 2, 2]
+    assert [r["sequence"] for r in receipts(output, "predictions.jsonl")] == [3, 5]
+    assert audit(output) == audit(historical)
+    assert directory_bytes(historical) == before
+
+
+@pytest.mark.parametrize("problem", [
+    "missing_write", "wrong_id", "duplicate", "ask_sequence", "partial_line",
+    "missing_ledger", "missing_database", "corrupt_vector_database", "different_plan", "different_reference_type",
+])
+def test_queries_only_rejects_incomplete_or_mismatched_inputs_without_repair(tmp_path, person, problem):
+    historical, output = tmp_path / "historical", tmp_path / "queries"
+    qa = person / "QA_all/QA.json"
+    questions = json.loads(qa.read_bytes())
+    questions[0]["score_points"][0]["score"] = 1
+    qa.write_text(json.dumps(questions), encoding="utf-8")
+    assert cli.main(arguments(person, historical) + ["--mock"]) == 0
+    ledger = historical / "writes.jsonl"
+    lines = receipts(historical, "writes.jsonl")
+    if problem in ("missing_write", "wrong_id", "duplicate", "ask_sequence"):
+        if problem == "missing_write":
+            lines.pop()
+        elif problem == "wrong_id":
+            lines[-1]["source_id"] = "not-a-planned-source"
+        elif problem == "duplicate":
+            lines.append(lines[-1])
+        else:
+            lines[-1]["sequence"] = 3
+        ledger.write_text("\n".join(json.dumps(row) for row in lines), encoding="utf-8")
+    elif problem == "partial_line":
+        with ledger.open("ab") as stream:
+            stream.write(b'{"sequence":')
+    elif problem == "missing_ledger":
+        ledger.unlink()
+    elif problem == "missing_database":
+        (historical / "memory.sqlite3").unlink()
+    elif problem == "corrupt_vector_database":
+        (historical / "memory.vectors.sqlite3").write_bytes(b"damaged SQLite header")
+    elif problem == "different_plan":
+        (historical / "plan.json").write_text("{}", encoding="utf-8")
+    else:
+        path = historical / "references.json"
+        reference = json.loads(path.read_bytes())
+        reference[0]["score_points"][0]["score"] = True
+        path.write_text(json.dumps(reference), encoding="utf-8")
+    before = directory_bytes(historical)
+    with pytest.raises(SystemExit):
+        cli.main(arguments(person, output) + ["--mock", "--queries-only-from", str(historical)])
+    assert not output.exists()
+    assert directory_bytes(historical) == before
+    assert set(tmp_path.iterdir()) == {person, historical}
+
+
+def test_queries_only_requires_separate_empty_output_and_a_replay_mode(tmp_path, person):
+    historical, output = tmp_path / "historical", tmp_path / "queries"
+    assert cli.main(arguments(person, historical) + ["--mock"]) == 0
+    before = directory_bytes(historical)
+    output.mkdir()
+    (output / "marker").touch()
+    for dest, switches in ((output, ["--mock"]), (historical, ["--mock"]), (historical / "child", ["--mock"]),
+                           (output, ["--dry-run"]), (output, ["--mock", "--resume"])):
+        with pytest.raises(SystemExit):
+            cli.main(arguments(person, dest) + switches + ["--queries-only-from", str(historical)])
+    assert directory_bytes(historical) == before
+    assert {p.name for p in output.iterdir()} == {"marker"}
+
+
+def note_arguments(person, output):
+    args = arguments(person, output)
+    args[args.index("--mode") + 1] = "notes_and_chats"
+    return [*args, "--mock"]
+
+
+@pytest.fixture
+def historical_notes(person, tmp_path, monkeypatch):
+    phone = person / "phone_data"
+    phone.mkdir()
+    notes = [
+        ("failed", "01 09:00", "我喜欢吃苹果。"),
+        ("pending", "01 10:00", "我使用Rust。"),
+        ("future", "02 09:00", "我喜欢吃面条。"),
+        ("empty", "02 10:00", "我喜欢吃梨。"),
+    ]
+    rows = [{"phone_id": sid, "datetime": "2025-01-" + timestamp, "title": "笔记", "content": text}
+            for sid, timestamp, text in notes]
+    (phone / "note.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    (phone / "agent_chat.json").write_text("[]", encoding="utf-8")
+    original_extract = MockSemanticAdapter.extract
+    original_compare = MockSemanticAdapter.compare
+
+    def initial_extract(self, source):
+        if source.source_id == "note-failed":
+            raise ValueError("initial extraction failed")
+        if source.source_id == "note-empty":
+            return MemoryProposalBatch()
+        return original_extract(self, source)
+
+    def initial_compare(self, proposal, candidates):
+        if proposal.source_id == "note-pending":
+            return ComparisonResult(relation="uncertain", reason="需要澄清")
+        return original_compare(self, proposal, candidates)
+
+    historical = tmp_path / "historical-notes"
+    with monkeypatch.context() as initial:
+        initial.setattr(MockSemanticAdapter, "extract", initial_extract)
+        initial.setattr(MockSemanticAdapter, "compare", initial_compare)
+        assert cli.main(note_arguments(person, historical)) == 1
+
+    writes = {r["source_id"]: r for r in receipts(historical, "writes.jsonl")}
+    assert writes["note-failed"]["error"]["stage"] == "semantic"
+    assert writes["note-future"]["result"]["commits"]
+    assert writes["note-pending"]["result"]["deferred"]
+    assert not writes["note-pending"]["result"]["commits"]
+    assert not writes["note-empty"]["result"]["proposal_progress"]
+    return historical
+
+
+@pytest.mark.parametrize("interrupt", [False, True])
+def test_backfill_replays_only_empty_sources_at_their_original_checkpoints(
+        tmp_path, person, historical_notes, monkeypatch, capsys, interrupt):
+    historical = historical_notes
+    before = directory_bytes(historical)
+    old = {r["source_id"]: r for r in receipts(historical, "writes.jsonl")}
+    output = tmp_path / "backfilled"
+    args = note_arguments(person, output)
+    original = MockSemanticAdapter.extract
+    extracted = []
+
+    def record_extract(self, source):
+        extracted.append(source.source_id)
+        if interrupt and source.source_id == "note-empty" and extracted.count("note-empty") == 1:
+            raise RequestBudgetExceeded("request budget exhausted")
+        return original(self, source)
+
+    monkeypatch.setattr(MockSemanticAdapter, "extract", record_extract)
+    capsys.readouterr()
+    assert cli.main(args + ["--queries-only-from", str(historical), "--backfill-empty-writes"]) == int(interrupt)
+    assert json.loads(capsys.readouterr().out)["backfill_writes"] == 2
+    assert extracted == ["note-failed", "note-empty"]
+    if interrupt:
+        assert "note-empty" not in {r["source_id"] for r in receipts(output, "writes.jsonl")}
+        first_prediction = (output / "predictions.jsonl").read_bytes()
+        assert len(first_prediction.splitlines()) == 1
+        assert audit(output)["questions"][1]["issues"] == ["missing_query_result"]
+        assert cli.main(args + ["--resume"]) == 0
+        assert extracted == ["note-failed", "note-empty", "note-empty"]
+        assert (output / "predictions.jsonl").read_bytes().startswith(first_prediction)
+    writes = receipts(output, "writes.jsonl")
+    assert sorted(r["sequence"] for r in writes) == sorted(r["sequence"] for r in old.values())
+    restored = {r["source_id"]: r for r in writes}
+    assert set(restored) == set(old)
+    for sid in ("persona-self-alias", "note-pending", "note-future"):
+        assert restored[sid] == old[sid]
+    for sid in ("note-failed", "note-empty"):
+        assert "error" not in restored[sid] and restored[sid]["result"]["commits"]
+    day1, day2 = receipts(output, "predictions.jsonl")
+    assert (day1["prior_write_failures"], day2["prior_write_failures"]) == (0, 0)
+    assert "苹果" in day1["result"]["text"]
+    assert all(value not in day1["result"]["text"] for value in ("面条", "梨"))
+    assert all(value in day2["result"]["text"] for value in ("苹果", "面条", "梨"))
+    assert audit(output)["future_source_ids"] == []
+    assert all(not q["issues"] for q in audit(output)["questions"])
+    assert directory_bytes(historical) == before
+
+
+@pytest.mark.parametrize("new_write_fails", [False, True])
+def test_backfill_checks_both_durable_tables_and_already_supported_receipts(
+        tmp_path, person, historical_notes, monkeypatch, new_write_fails):
+    historical = historical_notes
+    rows = receipts(historical, "writes.jsonl")
+    # Model sparse historical receipts, including a partial write failure on day two.
+    for row in rows:
+        if row["source_id"] in {"persona-self-alias", "note-pending"}:
+            del row["result"]  # Only the version / clarification in SQLite proves progress.
+        elif row["source_id"] == "note-failed":
+            row["result"]["proposal_progress"] = [{"proposal_id": "note-failed:p0", "status": "already_supported"}]
+        elif row["source_id"] == "note-future":
+            row["error"] = {"stage": "comparison", "message": "failed after a commit"}
+    (historical / "writes.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    before = directory_bytes(historical)
+    output = tmp_path / "repaired"
+    extracted = []
+    original = MockSemanticAdapter.extract
+
+    def backfill(self, source):
+        extracted.append(source.source_id)
+        if new_write_fails:
+            raise ValueError("new extraction failure")
+        return original(self, source)
+
+    monkeypatch.setattr(MockSemanticAdapter, "extract", backfill)
+    args = note_arguments(person, output) + ["--queries-only-from", str(historical), "--backfill-empty-writes"]
+    assert cli.main(args) == int(new_write_fails)
+    assert extracted == ["note-empty"]
+    result = {r["source_id"]: r for r in receipts(output, "writes.jsonl")}
+    for row in rows:
+        if row["source_id"] != "note-empty":
+            assert result[row["source_id"]] == row
+    assert ("error" in result["note-empty"]) == new_write_fails
+    assert [r["prior_write_failures"] for r in receipts(output, "predictions.jsonl")] == [1, 2 + int(new_write_fails)]
+    assert directory_bytes(historical) == before
+
+
+def test_backfill_requires_queries_only_from(tmp_path, person, capsys):
+    output = tmp_path / "invalid-backfill"
+    with pytest.raises(SystemExit):
+        cli.main(arguments(person, output) + ["--mock", "--backfill-empty-writes"])
+    assert "--backfill-empty-writes requires --queries-only-from" in capsys.readouterr().err
+    assert not output.exists()
