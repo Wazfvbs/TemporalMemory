@@ -546,6 +546,40 @@ def supported_row(index, obj, ids, *, relation="使用"):
                                      "content": record.content.model_copy(update={"relation": relation})})
 
 
+@pytest.mark.parametrize("use_embedding", [False, True])
+def test_query_diversifies_primary_sources_only_when_sources_and_question_are_supplied(use_embedding):
+    need = QueryNeed(relation="使用")
+    sources = tuple(source(sid, "记录") for sid in ("日记", "通话", "照片"))
+    top = tuple(supported_row(i, "器材", ("日记", "照片")) for i in range(6))
+    others = tuple(supported_row(i + 6, "器材", (s.source_id,), relation="收藏") for i, s in enumerate(sources[1:]))
+    records = (*top, *others)
+    retriever = MemoryRetriever(candidate_limit=4, embedding=FixtureVectors() if use_embedding else None)
+    question = "有哪些记录？"
+    ranked = retriever.recall(need, records, question=question, sources=sources)
+    assert ranked.candidates == (*top[:2], *others)
+    assert ranked.coverage.truncated and ranked.coverage.returned_count == 4
+    assert ranked.scores[0][1] > ranked.scores[-1][1]
+    assert retriever.recall(need, records, question=question).candidates == top[:4]
+    assert retriever.recall(need, records, question=None, sources=sources) == retriever.recall(need, records)
+
+    if use_embedding:
+        numbered = retriever.recall(need, records, question="1. 第一项\n2. 第二项", sources=sources)
+        assert numbered.candidates == top[:4]
+
+
+def test_query_refills_from_same_source_in_rank_order_and_does_not_limit_unsourced_candidates():
+    src = source("笔记", "记录")
+    same = tuple(supported_row(i, "器材", (src.source_id,)) for i in range(6))
+    other = row(6).model_copy(update={"content": value("器材").model_copy(update={"relation": "收藏"})})
+    retriever = MemoryRetriever(candidate_limit=4)
+    def recall(records):
+        return retriever.recall(QueryNeed(relation="使用"), records, question="有哪些记录？", sources=(src,)).candidates
+
+    assert recall((*reversed(same), other)) == (*same[:3], other)
+    unsourced = tuple(row(i) for i in range(4))
+    assert recall((*reversed(unsourced), *same[4:])) == unsourced
+
+
 def test_source_dense_recall_only_fuses_eligible_visible_documents_for_a_question():
     need = QueryNeed()
     question = "我报的是哪个级别？"
@@ -642,3 +676,107 @@ def test_embedding_input_sanitizes_controls_preserves_dates_and_limits_sent_text
     MemoryRetriever(embedding=adapter).recall(need, (record,), question=query, sources=sources)
     assert adapter.batches == [(embedding_text(need), ("问 话" + "题" * 1250)[:1200],
                                 embedding_text(record.content), ("[2026-01-01] 课程" + "课" * 1250)[:1200])]
+
+
+@pytest.mark.parametrize(("question", "first", "last"), [
+    ("2025年9月7日至11日", "2025-09-07", "2025-09-11"),
+    ("8月11日至12日", "2025-08-11", "2025-08-12"),
+    ("3月12日至20日", "2025-03-12", "2025-03-20"),
+    ("2月2-4日", "2025-02-02", "2025-02-04"),
+    ("8月28日到9月2日", "2025-08-28", "2025-09-02"),
+    ("12月31日到1月2日", "2025-12-31", "2026-01-02"),
+    ("2024年2月28日到3月1日", "2024-02-28", "2024-03-01"),
+    ("2025-09-07", "2025-09-07", "2025-09-07"),
+    ("1月1日至16日", "2025-01-01", "2025-01-16"),
+])
+def test_explicit_calendar_ranges_expand_in_chronological_order(question, first, last):
+    start, end = date.fromisoformat(first), date.fromisoformat(last)
+    expected = tuple(start + timedelta(days=i) for i in range((end - start).days + 1))
+    assert _question_target_dates(question, AT.replace(year=2025)) == (expected, ())
+
+
+@pytest.mark.parametrize("question", ["1月1日至17日", "1月5日至1日", "2月27日至30日", "2月27日出发十一天后"])
+def test_invalid_ranges_and_unsupported_quantities_keep_only_independent_days(question):
+    days, months = _question_target_dates(question, AT.replace(year=2025))
+    assert len(days) == 1 and not months
+
+
+@pytest.mark.parametrize(("question", "anchor", "offset"), [
+    ("9月5日夜游橘子洲后，过了71天", "09-05", 71),
+    ("12月30日接妹妹的前两天", "12-30", -2),
+    ("6月1日出发后的两周", "06-01", 14),
+    ("6月1日出发前三天", "06-01", -3),
+    ("6月1日出发两天前", "06-01", -2),
+    ("6月1日出发两天后", "06-01", 2),
+    ("6月1日出发两周后", "06-01", 14),
+    ("6月1日出发十天后", "06-01", 10),
+    ("1月1日" + "甲" * 45 + "之后, 过了三天", "01-01", 3),
+])
+def test_offsets_accept_chinese_quantities_and_separated_directions(question, anchor, offset):
+    origin = date.fromisoformat("2025-" + anchor)
+    assert _question_target_dates(question, AT.replace(year=2025)) == ((origin + timedelta(days=offset), origin), ())
+
+
+def test_schedule_window_ranks_visible_dates_once_and_preserves_legacy_neighbors():
+    reference = AT.replace(year=2025, month=7, day=28)
+    deltas = tuple(range(-8, 4))
+    sources = tuple(source(str(n), "身体状态").model_copy(update={"message_at": reference + timedelta(days=n)})
+                    for n in deltas)
+    records = tuple(supported_row(i, "状况记录", (s.source_id,)) for i, s in enumerate(sources))
+    question = "我计划在7月28日去徒步，这个安排怎么样？"
+    result = MemoryRetriever().recall(QueryNeed(), records, question=question, reference_at=reference, sources=sources)
+    scores = dict(result.scores)
+    assert [scores[r.memory_id] for r in records] == pytest.approx([1, *[1.12] * 7, 1.22, 1.12, 1.12, 1])
+
+    facts = tuple(r.model_copy(update={"content": r.content.model_copy(update={
+        "time": TimeAnnotation(observed_on=s.message_at.date())})}) for r, s in zip(records, sources))
+    for text, visible in [(question, ()), ("7月28日去了哪里", sources)]:
+        scores = dict(MemoryRetriever().recall(QueryNeed(), facts, question=text, reference_at=reference,
+                                               sources=visible).scores)
+        assert [scores[r.memory_id] for r in facts] == pytest.approx([*[1] * 7, 1.10, 1.22, 1.10, 1, 1])
+
+
+def test_schedule_window_clips_at_calendar_bounds_and_excludes_all_anchors():
+    from temporal_memory_next.retrieval.search import _schedule_window_days
+
+    anchors = (date.min, date.min + timedelta(days=1), date.max)
+    days = _schedule_window_days("这个安排合理吗？", anchors)
+    assert days == {date.min + timedelta(days=2), date.min + timedelta(days=3),
+                    *(date.max - timedelta(days=n) for n in range(1, 8))}
+
+
+@pytest.mark.parametrize("question", ["我目前状态如何", "最近进展如何", "能否增加训练量"])
+def test_recency_ranks_latest_nonfuture_date_only_for_current_state_questions(question):
+    ages = (-1, 0, 7, 8, 21, 22, 45, 46, 60)
+    sources = tuple(source(str(age), "身体状态").model_copy(update={"message_at": AT - timedelta(days=age)})
+                    for age in ages)
+    records = tuple(supported_row(i, "状况记录", (s.source_id,)) for i, s in enumerate(sources))
+    # A future target and an older source leave the latest past observation in force.
+    records = (*records[:-1], records[-1].model_copy(update={"content": records[-1].content.model_copy(update={
+        "time": TimeAnnotation(observed_on=AT.date() - timedelta(days=40)),
+        "target_time": TargetTime(expression="下月", earliest=AT.date() + timedelta(days=30))})}))
+
+    def scores(text, visible=sources, reference=AT):
+        result = MemoryRetriever().recall(QueryNeed(), records, question=text, reference_at=reference, sources=visible)
+        by_id = dict(result.scores)
+        return [by_id[r.memory_id] for r in records]
+
+    assert scores(question) == pytest.approx([1, 1.10, 1.10, 1.06, 1.06, 1.03, 1.03, 1, 1.03])
+    assert scores("情况如何") == scores(question, visible=()) == scores(question, reference=None) == [1] * len(ages)
+    assert scores(question + "？另请说明2024年7月1日的情况") == [1] * len(ages)
+    assert scores(question + "？另请说明2024年7月份的情况") == [1] * len(ages)
+
+
+@pytest.mark.parametrize("question", ["9月7日至11日训练", "9月7日训练两天后"])
+def test_range_and_chinese_offset_bonuses_require_visible_source_context(question):
+    reference = AT.replace(year=2025)
+    record = row(1)
+    record = record.model_copy(update={"content": record.content.model_copy(update={
+        "time": TimeAnnotation(observed_on=date(2025, 9, 9))})})
+    retriever = MemoryRetriever()
+    def score(sources):
+        return retriever.recall(QueryNeed(), (record,), question=question, reference_at=reference,
+                                sources=sources).scores[0][1]
+
+    assert score(()) == 1
+    assert score((source("marker", "记录"),)) == pytest.approx(1.22)

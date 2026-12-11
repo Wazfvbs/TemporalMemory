@@ -40,11 +40,28 @@ _CALENDAR_DAY = re.compile(
     r"(?<!\d)(?:(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)|(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号])"
 )
 _CALENDAR_MONTH = re.compile(r"(?<!\d)(?:(\d{4})年)?(\d{1,2})月(?!\d+[日号])")
-_DAY_OFFSET = re.compile(
-    r"(?:之后|后)的?第?(?P<forward>\d+)(?P<forward_unit>天|日|个?星期|周)"
-    r"|的?(?P<count>\d+)(?P<unit>天|日|个?星期|周)(?P<direction>之前|之后|前|后)"
-    r"|(?P<tomorrow>第二天|次日|后一天)|前一天|前一日"
+_CALENDAR_RANGE = re.compile(
+    r"(?<!\d)(?:(?P<year>\d{4})年)?(?P<month>\d{1,2})月(?P<day>\d{1,2})[日号]?"
+    r"\s*(?:至|到|-)\s*(?P<end>(?:(?P<end_year>\d{4})年)?(?:(?P<end_month>\d{1,2})月)?"
+    r"(?P<end_day>\d{1,2})[日号])"
 )
+_CHINESE_COUNTS = dict(zip("一二三四五六七八九十", range(1, 11))) | {"两": 2}
+_SCHEDULE_EVALUATION = re.compile(r"(?:计划|打算|准备|安排|想在).{0,60}(?:怎么样|合适吗|可以吗|合理吗|行不行|冲突)")
+_CURRENT_STATE = re.compile(r"目前|现在|当前|最新|最近|能否|是否已经|有没有|相比")
+
+
+def _offset_pattern(prefix, number):
+    unit = r"天|日|个?星期|周"
+    return re.compile(
+        rf"{prefix}的?第?(?P<forward>{number})(?P<forward_unit>{unit})"
+        rf"|的?(?P<count>{number})(?P<unit>{unit})(?P<direction>之前|之后|前|后)"
+        r"|(?P<tomorrow>第二天|次日|后一天)|前一天|前一日"
+    )
+
+
+_LEGACY_DAY_OFFSET = _offset_pattern(r"(?P<prefix>之后|后)", r"\d+")
+_DAY_OFFSET = _offset_pattern(r"(?P<prefix>之后|后|之前|前)[，,\s]*(?:过了\s*)?",
+                              r"\d+|(?<![零〇一二两三四五六七八九十百千万])[一二两三四五六七八九十]")
 
 
 def _numbered_subqueries(question: str) -> tuple[str, ...]:
@@ -108,34 +125,84 @@ def _rare_source_phrases(question, sources):
 
 def _offset_days(match):
     if match["forward"] or match["count"]:
-        count = int(match["forward"] or match["count"])
+        number = match["forward"] or match["count"]
+        count = _CHINESE_COUNTS[number] if number in _CHINESE_COUNTS else int(number)
         unit = match["forward_unit"] or match["unit"]
         days = count * (7 if unit in ("个星期", "星期", "周") else 1)
-        return -days if match["direction"] in ("前", "之前") else days
+        return -days if (match["prefix"] or match["direction"]) in ("前", "之前") else days
     return 1 if match["tomorrow"] else -1
 
 
-def _question_target_dates(question: str, reference_at: datetime) -> tuple[tuple[date, ...], tuple[tuple[int, int], ...]]:
-    days = []
-    matches = list(_CALENDAR_DAY.finditer(question))
-    for index, match in enumerate(matches):
+def _date_mentions(question, reference_year, include_ranges):
+    mentions = {}
+    for match in _CALENDAR_DAY.finditer(question):
+        year, month, day = match.groups()[:3] if match[1] else match.groups()[3:]
         try:
-            year, month, day = match.groups()[:3] if match[1] else match.groups()[3:]
-            anchor = date(int(year or reference_at.year), int(month), int(day))
+            span = (date(int(year or reference_year), int(month), int(day)),)
+        except ValueError:
+            span = ()
+        mentions[match.start()] = (match.end(), span)
+    ranges = _CALENDAR_RANGE.finditer(question) if include_ranges else ()
+    for match in ranges:
+        try:
+            start = date(int(match["year"] or reference_year), int(match["month"]), int(match["day"]))
+            month = int(match["end_month"] or start.month)
+            year = int(match["end_year"]) if match["end_year"] else start.year + (month < start.month)
+            end = date(year, month, int(match["end_day"]))
         except ValueError:
             continue
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(question)
-        offset = _DAY_OFFSET.search(question, match.end(), min(end, match.end() + 40))
+        length = (end - start).days
+        if 0 <= length <= 15:
+            # A cross-month interval consumes the separately recognized right endpoint too.
+            mentions.pop(match.start("end"), None)
+            mentions[match.start()] = (match.end(), tuple(start + timedelta(days=i) for i in range(length + 1)))
+    return sorted(mentions.items())
+
+
+def _question_target_dates(
+    question: str, reference_at: datetime, *, extended: bool = True,
+) -> tuple[tuple[date, ...], tuple[tuple[int, int], ...]]:
+    """Return exact days or fallback months, retaining legacy parsing for recall without sources."""
+    days = []
+    mentions = _date_mentions(question, reference_at.year, include_ranges=extended)
+    pattern, window = (_DAY_OFFSET, 55) if extended else (_LEGACY_DAY_OFFSET, 40)
+    for index, (_, (end, span)) in enumerate(mentions):
+        if not span:
+            continue
+        next_start = mentions[index + 1][0] if index + 1 < len(mentions) else len(question)
+        offset = pattern.search(question, end, min(next_start, end + window))
         if offset:
             try:
-                days.append(anchor + timedelta(days=_offset_days(offset)))
+                days.append(span[-1] + timedelta(days=_offset_days(offset)))
             except OverflowError:
                 pass  # Calendar arithmetic beyond the supported date range has no target.
-        days.append(anchor)
+        days.extend(span)
     if days:
         return tuple(dict.fromkeys(days)), ()
     months = ((int(year or reference_at.year), int(month)) for year, month in _CALENDAR_MONTH.findall(question))
     return (), tuple(dict.fromkeys((year, month) for year, month in months if year and 1 <= month <= 12))
+
+
+def _schedule_window_days(question: str, days: tuple[date, ...]) -> set[date]:
+    if not days or not _SCHEDULE_EVALUATION.search(question):
+        return set()
+    window = set()
+    for day in days:
+        ordinal = day.toordinal()
+        start = max(date.min.toordinal(), ordinal - 7)
+        end = min(date.max.toordinal(), ordinal + 2)
+        window.update(date.fromordinal(i) for i in range(start, end + 1))
+    return window.difference(days)
+
+
+def _recency_bonus(dates, as_of):
+    latest = max((day for day in dates if day <= as_of), default=None)
+    if latest:
+        age = (as_of - latest).days
+        for threshold, bonus in ((7, 0.10), (21, 0.06), (45, 0.03)):
+            if age <= threshold:
+                return bonus
+    return 0.0
 
 
 def _record_dates(row, source_days):
@@ -163,10 +230,13 @@ def _question_bonuses(candidates, question, reference_at, sources, subject_alias
         entity_sets.append(mentioned)
         frequency.update(mentioned)
     rare_limit = max(10, int(len(candidates) * 0.05))
-    days, months = _question_target_dates(question, reference_at) if reference_at else ((), ())
+    days, months = _question_target_dates(question, reference_at, extended=bool(sources)) if reference_at else ((), ())
     target_days = set(days)
     neighbor_ordinals = {day.toordinal() + delta for day in days for delta in (-1, 1)}
-    source_days = {s.source_id: s.message_at.date() for s in sources} if days or months else {}
+    schedule_window = _schedule_window_days(question, days) if sources else set()
+    as_of = (reference_at.date() if reference_at and sources and not days and not months
+             and _CURRENT_STATE.search(question) else None)
+    source_days = {s.source_id: s.message_at.date() for s in sources} if days or months or as_of else {}
     source_phrases = _rare_source_phrases(question, sources) if sources else {}
     for item, entities in zip(candidates, entity_sets):
         hits = {name for name in entities if frequency[name] <= rare_limit}
@@ -175,10 +245,14 @@ def _question_bonuses(candidates, question, reference_at, sources, subject_alias
             for sid in _source_channel_ids(item.view):
                 hits.update(source_phrases.get(sid, ()))
         item.bonus = min(0.16, 0.08 * len(hits))
-        if days or months:
+        if as_of:
+            item.bonus += _recency_bonus(_record_dates(item.view, source_days), as_of)
+        elif days or months:
             dates = _record_dates(item.view, source_days)
             if target_days.intersection(dates):
                 item.bonus += 0.22
+            elif schedule_window.intersection(dates):
+                item.bonus += 0.12
             elif any(day.toordinal() in neighbor_ordinals for day in dates):
                 item.bonus += 0.10
             elif any((day.year, day.month) in months for day in dates):
@@ -202,6 +276,25 @@ def _round_robin(ranked, subrankings, limit):
         if len(selected) == before:
             break
     return sorted(selected.values(), key=_Candidate.order)
+
+
+def _select_diverse(candidates: list[_Candidate], limit: int, *, max_per_source: int = 2) -> list[_Candidate]:
+    """Give distinct primary sources room before filling unused slots by rank."""
+    chosen, overflow = [], []
+    counts = Counter()
+    for item in candidates:
+        if len(chosen) == limit:
+            break
+        sources = item.view.supporting_source_ids
+        if sources:
+            primary = sources[0]
+            if counts[primary] >= max_per_source:
+                overflow.append(item)
+                continue
+            counts[primary] += 1
+        chosen.append(item)
+    chosen.extend(overflow[:limit - len(chosen)])
+    return sorted(chosen, key=_Candidate.order)
 
 
 def _lexical(need, content, *, subject_aliases=()):
@@ -375,6 +468,8 @@ class MemoryRetriever:
             selected = _bounded_write(proposal, candidates, limit)
         elif subrankings:
             selected = _round_robin(candidates, subrankings, limit)
+        elif sources:
+            selected = _select_diverse(candidates, limit)
         else:
             selected = candidates[:limit]
         truncated = len(selected) < len(candidates)
