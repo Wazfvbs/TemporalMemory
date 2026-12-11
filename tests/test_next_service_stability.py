@@ -73,6 +73,35 @@ def audit(folder):
     return [json.loads(line) for line in (folder / "calls.jsonl").read_text(encoding="utf-8").splitlines()]
 
 
+def test_answer_preserves_literal_line_breaks_and_tabs_in_model_json(tmp_path):
+    content = '{"version_citations":["f1"],"text":"第一行\r\n第二行\t附注"}'
+    body = envelope(content=content)
+    with httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(200, content=body))) as client:
+        folder = tmp_path / "calls"
+        model = transport(folder, "https://fixture.invalid/v1", client=client)
+        result = model.complete(task="answer", payload=MESSAGE)
+    assert result == {"version_citations": ["f1"], "text": "第一行\r\n第二行\t附注"}
+    row, = audit(folder)
+    assert row["status"] == "ok" and row["error_category"] is None
+
+
+@pytest.mark.parametrize(("content", "error"), [
+    ('{"text":"未结束"', json.JSONDecodeError),
+    ('{"text":"说"好"。"}', json.JSONDecodeError),
+    ('{"text":"控制\x00字符"}', json.JSONDecodeError),
+    ('["f1"]', ModelResponseError),
+])
+def test_invalid_model_json_keeps_response_format_failure_without_retry(tmp_path, content, error):
+    body = envelope(content=content)
+    with httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(200, content=body))) as client:
+        folder = tmp_path / "calls"
+        model = transport(folder, "https://fixture.invalid/v1", client=client, max_requests=3, max_retries=2)
+        with pytest.raises(error):
+            model.complete(task="answer", payload=MESSAGE)
+    row, = audit(folder)
+    assert (row["status"], row["error_category"], row["retry_count"]) == ("error", "response_format", 0)
+
+
 @pytest.mark.parametrize(("code", "body", "category"), [
     pytest.param(503, b'{"error":"unavailable"}', "unavailable", id="F01_503"),
     pytest.param(200, envelope("length", '{"assertions":'), "truncated", id="F02_length"),

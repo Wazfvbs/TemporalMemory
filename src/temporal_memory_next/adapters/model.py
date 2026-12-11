@@ -190,7 +190,11 @@ class HttpModelTransport(BoundedRetries):
             if choice.get("finish_reason") != "stop":
                 row["error_category"] = "truncated" if choice.get("finish_reason") == "length" else "incomplete"
                 raise ModelResponseError("model_incomplete_completion")
-            parsed = json.loads(choice["message"]["content"])
+            content = choice["message"]["content"]
+            parsed = json.loads(content, strict=False)
+            # strict=False also accepts raw control bytes unrelated to tabs or line breaks.
+            if illegal := re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", content):
+                raise json.JSONDecodeError("Invalid control character", content, illegal.start())
             if not isinstance(parsed, dict):
                 raise ModelResponseError("model_output_not_object")
             row["status"] = "ok"
