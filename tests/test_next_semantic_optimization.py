@@ -118,11 +118,15 @@ def test_compare_retains_correction_context_and_every_candidate_content():
     adapter.compare(proposal, candidates)
     request = transport.requests[0]
     inputs = json.loads(request["payload"]["messages"][1]["content"])
+    expected_content = {
+        "subject": "I", "relation": "like", "object": "Python", "modality": "preference",
+        "context": [["project", "Atlas"], ["role", "developer"]],
+    }
     assert inputs["proposal"] == {
-        "content": proposal.content.model_dump(mode="json"), "raw_text": proposal.raw_text,
+        "content": expected_content, "raw_text": proposal.raw_text,
         "quote": proposal.evidence.text, "explicit_intent": "correct", "target_memory_id": "m2",
     }
-    assert inputs["candidates"] == [{"memory_id": c.memory_id, "content": c.content.model_dump(mode="json")}
+    assert inputs["candidates"] == [{"memory_id": c.memory_id, "content": expected_content}
                                     for c in candidates]
     assert PROMPT_VERSION == adapter.prompt_version
     assert PROMPT_VERSION in request["payload"]["messages"][0]["content"]

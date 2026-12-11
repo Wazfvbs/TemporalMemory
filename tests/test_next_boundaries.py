@@ -386,11 +386,11 @@ def test_state_change_keeps_unknown_historical_end(tmp_path):
 
 
 def test_remote_binding_only_receives_supplied_candidates():
-    transport = Transport({"direct_version_ids": ["vm1"], "paths": [], "gaps": []})
+    transport = Transport({"direct_version_ids": ["c1"], "paths": [], "gaps": []})
     result = RemoteSemanticAdapter(transport).bind("在哪里", QueryNeed(), (view(),))
     inputs = json.loads(transport.requests[0]["payload"]["messages"][1]["content"])
     assert set(inputs) == {"question", "need", "candidates"}
-    assert inputs["candidates"][0]["version_id"] == "vm1"
+    assert [row["version_id"] for row in inputs["candidates"]] == ["c1"]
     assert result.direct_version_ids == ("vm1",)
 
 

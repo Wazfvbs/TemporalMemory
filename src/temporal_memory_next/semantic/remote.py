@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
+from itertools import zip_longest
 from typing import TYPE_CHECKING, TypeVar
 
 from pydantic import BaseModel
 
 from temporal_memory_next.memory.conditions import Conditional, Unconditional
-from temporal_memory_next.memory.models import MemoryProposal, MemoryView, SourceMessage, SourceQuote
-from .answer_size import build_answer_payload
+from temporal_memory_next.memory.models import MemoryContent, MemoryProposal, MemoryView, SourceMessage, SourceQuote
+from temporal_memory_next.memory.subject_aliases import SELF_ALIAS
+from .answer_size import build_answer_payload, compact_content
 from .contracts import AnswerContext, AnswerDraft, ComparisonResult, MemoryProposalBatch, QueryNeed, QueryBinding
 # Keep the established schema imports available to callers and the contract exporter.
 from .model_io import (ExtractedAssertion, ExtractionResponse, ModelContent, ModelQuery,
@@ -62,6 +64,24 @@ def _expand_quote_to_bases(source_text: str, start: int, end: int,
     return span_start, span_end, source_text[span_start:span_end], True
 
 
+def _bind_sources(source_map, primary_lists, alias_lists):
+    # Offer each candidate's first source before spending the budget on later sources.
+    ordered_sids = dict.fromkeys(
+        sid for group in (primary_lists, alias_lists)
+        for layer in zip_longest(*group) for sid in layer if sid is not None
+    )
+    remaining = _BIND_SOURCE_TEXT_CHARS
+    rows = []
+    for sid in ordered_sids:
+        source = source_map[sid]
+        entry = {"source_id": sid, "message_at": source.message_at.isoformat()}
+        if len(source.text) <= remaining:
+            entry["text"] = source.text
+            remaining -= len(source.text)
+        rows.append(entry)
+    return rows
+
+
 class RemoteSemanticAdapter:
     """Validate model contracts once; bind source identifiers locally."""
 
@@ -70,6 +90,13 @@ class RemoteSemanticAdapter:
 
     def __init__(self, transport: RemoteModelTransport):
         self.transport = transport
+
+    @property
+    def _compact_wire(self) -> bool:
+        return self.protocol != "next-semantic-v3"
+
+    def _content_input(self, content: MemoryContent) -> dict:
+        return compact_content(content) if self._compact_wire else content.model_dump(mode="json")
 
     @property
     def reserved_answer_tokens(self) -> int:
@@ -131,21 +158,19 @@ class RemoteSemanticAdapter:
         compare_segments = proposal.target_version_id is not None or any(r.status == "superseded" for r in candidates)
         rows = []
         for item in candidates:
-            row = {"memory_id": item.memory_id, "content": item.content.model_dump(mode="json")}
+            row = {"memory_id": item.memory_id, "content": self._content_input(item.content)}
             if compare_segments:
                 row.update(version_id=item.current_version_id, segment_status=item.status)
             rows.append(row)
-        return self._task("compare", ComparisonResult, {
-            "proposal": {
-                "content": proposal.content.model_dump(mode="json"),
-                "raw_text": proposal.raw_text,
-                "quote": proposal.evidence.text,
-                "explicit_intent": proposal.explicit_intent,
-                "target_memory_id": proposal.target_memory_id,
-                **({"target_version_id": proposal.target_version_id} if proposal.target_version_id else {}),
-            },
-            "candidates": rows,
-        })
+        proposed = {"content": self._content_input(proposal.content),
+                    "raw_text": proposal.raw_text, "quote": proposal.evidence.text}
+        for key in ("explicit_intent", "target_memory_id"):
+            value = getattr(proposal, key)
+            if value is not None or not self._compact_wire:
+                proposed[key] = value
+        if proposal.target_version_id is not None:
+            proposed["target_version_id"] = proposal.target_version_id
+        return self._task("compare", ComparisonResult, {"proposal": proposed, "candidates": rows})
 
     def interpret(self, question: str, *, reference_at: datetime) -> QueryNeed:
         response = self._task("interpret", ModelQuery, {"question": question, "reference_at": reference_at.isoformat()})
@@ -153,34 +178,46 @@ class RemoteSemanticAdapter:
 
     def bind(self, question: str, need: QueryNeed, candidates: tuple[MemoryView, ...], *,
              sources: tuple[SourceMessage, ...] = (), subject_aliases=()) -> QueryBinding:
+        handle_to_version = {}
+        source_map = {s.source_id: s for s in sources}
+        primary_lists, alias_lists = [], []
+        skip_alias_sources = bool(subject_aliases) and need.relation != SELF_ALIAS
         rows = []
-        for record in candidates:
-            row = {"version_id": record.current_version_id, "content": record.content.model_dump(mode="json")}
-            if sources:
-                row["source_ids"] = list(record.supporting_source_ids)
+        for index, record in enumerate(candidates, 1):
+            version_id = record.current_version_id
+            if self._compact_wire:
+                handle = f"c{index}"
+                handle_to_version[handle] = version_id
+                version_id = handle
+            row = {"version_id": version_id, "content": self._content_input(record.content)}
+            alias_source = skip_alias_sources and record.content.relation == SELF_ALIAS
+            if sources and not (self._compact_wire and alias_source):
+                ids = record.supporting_source_ids
+                row["source_ids"] = list(ids)
+                group = alias_lists if alias_source else primary_lists
+                group.append([sid for sid in ids if sid in source_map])
             rows.append(row)
         inputs = {"question": question, "need": need.model_dump(mode="json"), "candidates": rows}
         if subject_aliases:
             inputs["subject_aliases"] = {"我": list(subject_aliases)}
         if sources:
-            remaining = _BIND_SOURCE_TEXT_CHARS
-            source_map = {s.source_id: s for s in sources}
-            ordered_sids = dict.fromkeys(
-                sid for record in candidates for sid in record.supporting_source_ids if sid in source_map
-            )
-            source_rows = []
-            for sid in ordered_sids:
-                source = source_map[sid]
-                entry = {"source_id": sid, "message_at": source.message_at.isoformat()}
-                if len(source.text) <= remaining:
-                    entry["text"] = source.text
-                    remaining -= len(source.text)
-                source_rows.append(entry)
-            inputs["sources"] = source_rows
-        return self._task("bind", QueryBinding, inputs)
+            source_rows = _bind_sources(source_map, primary_lists, alias_lists)
+            if source_rows or not self._compact_wire:
+                inputs["sources"] = source_rows
+        binding = self._task("bind", QueryBinding, inputs)
+        if not self._compact_wire:
+            return binding
+
+        def resolve(ids):
+            return tuple(handle_to_version.get(vid, vid) for vid in ids)
+
+        return binding.model_copy(update={
+            "direct_version_ids": resolve(binding.direct_version_ids),
+            "paths": tuple(path.model_copy(update={"version_ids": resolve(path.version_ids)}) for path in binding.paths),
+        })
 
     def answer(self, question: str, context: AnswerContext, *, sources: tuple[SourceMessage, ...] = (),
                subject_aliases=(), pending_clarifications=()) -> AnswerDraft:
         payload = build_answer_payload(question, context, sources=sources, subject_aliases=subject_aliases,
-                                       pending_clarifications=pending_clarifications)
+                                       pending_clarifications=pending_clarifications, compact=self._compact_wire)
         return self._task("answer", AnswerDraft, payload)
