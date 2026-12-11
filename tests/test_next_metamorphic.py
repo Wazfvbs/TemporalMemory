@@ -10,7 +10,8 @@ from temporal_memory_next.semantic.prompts import (
     PROMPT_VERSION, TASK_INSTRUCTIONS, V3_TASK_INSTRUCTIONS, V31_TASK_INSTRUCTIONS,
     V4_TASK_INSTRUCTIONS, V41_TASK_INSTRUCTIONS, V42_TASK_INSTRUCTIONS, V43_TASK_INSTRUCTIONS,
     V44_TASK_INSTRUCTIONS, V45_TASK_INSTRUCTIONS, V46_TASK_INSTRUCTIONS, V47_TASK_INSTRUCTIONS,
-    V48_TASK_INSTRUCTIONS, V49_TASK_INSTRUCTIONS, V410_TASK_INSTRUCTIONS, V411_TASK_INSTRUCTIONS, build_messages,
+    V48_TASK_INSTRUCTIONS, V49_TASK_INSTRUCTIONS, V410_TASK_INSTRUCTIONS, V411_TASK_INSTRUCTIONS,
+    V412_TASK_INSTRUCTIONS, build_messages,
 )
 
 
@@ -57,6 +58,7 @@ def test_historical_prompt_text_and_protocol_pair_are_preserved():
     assert digest(V49_TASK_INSTRUCTIONS) == "f65683053cc3c3271aa221caade2aedcb39d91fa26ca5dc391ca970f0810c7af"
     assert digest(V410_TASK_INSTRUCTIONS) == "4b2886352d3dc0f6aa46b81ea07cf4e77bd14071f80a8c12af15cc5493e4c832"
     assert digest(V411_TASK_INSTRUCTIONS) == "a60ed41d43c37599d99560f3f2f6539e5f0edd893f57b8b55cf1efb462514716"
+    assert digest(V412_TASK_INSTRUCTIONS) == "48ec6695bb85c451a24c2c42d7557f9642933ed9bb16c8a5cfe4b551a0bca881"
     for protocol, version, prompts in (
         ("next-semantic-v3", "next-semantic-prompts-v3", V3_TASK_INSTRUCTIONS),
         ("next-semantic-v4", "next-semantic-prompts-v3.1", V31_TASK_INSTRUCTIONS),
@@ -72,11 +74,12 @@ def test_historical_prompt_text_and_protocol_pair_are_preserved():
         ("next-semantic-v4", "next-semantic-prompts-v4.9", V49_TASK_INSTRUCTIONS),
         ("next-semantic-v4", "next-semantic-prompts-v4.10", V410_TASK_INSTRUCTIONS),
         ("next-semantic-v4", "next-semantic-prompts-v4.11", V411_TASK_INSTRUCTIONS),
+        ("next-semantic-v4", "next-semantic-prompts-v4.12", V412_TASK_INSTRUCTIONS),
     ):
         for task, text in prompts.items():
             system = build_messages(protocol, task, {}, {}, prompt_version=version)[0]["content"]
             assert system.startswith("\n".join([protocol, version, text]) + "\n")
-    assert PROMPT_VERSION == "next-semantic-prompts-v4.12"
+    assert PROMPT_VERSION == "next-semantic-prompts-v4.13"
     assert {task for task, body in V41_TASK_INSTRUCTIONS.items() if body != V4_TASK_INSTRUCTIONS[task]} == {
         "interpret", "bind",
     }
@@ -108,11 +111,23 @@ def test_historical_prompt_text_and_protocol_pair_are_preserved():
     assert {task for task, body in V411_TASK_INSTRUCTIONS.items() if body != V410_TASK_INSTRUCTIONS[task]} == {
         "extract", "interpret", "bind", "answer",
     }
-    assert {task for task, body in TASK_INSTRUCTIONS.items() if body != V411_TASK_INSTRUCTIONS[task]} == {
+    assert {task for task, body in V412_TASK_INSTRUCTIONS.items() if body != V411_TASK_INSTRUCTIONS[task]} == {
         "compare", "bind", "answer",
+    }
+    assert {task for task, body in TASK_INSTRUCTIONS.items() if body != V412_TASK_INSTRUCTIONS[task]} == {
+        "bind", "answer",
     }
     with pytest.raises(ValueError, match="unknown_semantic_prompt_protocol_pair"):
         build_messages("next-semantic-v3", "extract", {}, {}, prompt_version=PROMPT_VERSION)
+
+
+def test_bind_states_the_current_pool_size_without_changing_archived_prompts():
+    inputs = {"candidates": [{"version_id": "c_kmrx"}, {"version_id": "c_amry"}]}
+    system = build_messages("next-semantic-v4", "bind", {}, inputs)[0]["content"]
+    assert "本轮可见候选共 2 条" in system and "数字编号示例在本轮无效" in system
+    archived = build_messages("next-semantic-v4", "bind", {}, inputs,
+                              prompt_version="next-semantic-prompts-v4.12")[0]["content"]
+    assert "本轮可见候选共" not in archived
 
 
 def test_messages_use_compact_json_and_preserve_spaces_in_values():
