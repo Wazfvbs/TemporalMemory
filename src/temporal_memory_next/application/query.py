@@ -11,6 +11,7 @@ from temporal_memory_next.retrieval.contracts import QueryBinding, Coverage
 from temporal_memory_next.retrieval.project_query import ProjectQuery
 from temporal_memory_next.semantic.tasks import SemanticAdapter, declares_keyword
 from temporal_memory_next.temporal.models import QueryTimeScope
+from temporal_memory_next.temporal.qualify import knowledge_visible
 
 from .answer import compose_answer
 from .budget import budget_pages
@@ -47,11 +48,20 @@ class QueryApplication:
     def evidence_page(self, session_id: str, cursor: str) -> EvidencePackage:
         return EvidencePackage.model_validate_json(self.store.read_evidence_page(session_id, cursor))
 
-    def _recall(self, need, records, alias_names):
+    def _recall(self, need, records, alias_names, *, question, scope, sources):
         recall = self.retriever.recall
+        options = {}
         if (need.subject == "我" or alias_names) and declares_keyword(recall, "subject_aliases"):
-            return recall(need, records, subject_aliases=alias_names)
-        return recall(need, records)
+            options["subject_aliases"] = alias_names
+        if declares_keyword(recall, "question"):
+            options["question"] = question
+        if declares_keyword(recall, "reference_at"):
+            options["reference_at"] = scope.reference_at
+        if declares_keyword(recall, "sources"):
+            referenced = {sid for row in records for sid in row.supporting_source_ids}
+            options["sources"] = tuple(s for s in sources if s.source_id in referenced
+                                       and knowledge_visible(s.known_at, scope.known_as_of))
+        return recall(need, records, **options)
 
     def _bind(self, question, need, candidates, sources, originals, alias_names):
         bind = self.semantic.bind
@@ -101,7 +111,8 @@ class QueryApplication:
             project = ProjectQuery.for_need(need, visible, snapshot.sources) if self.use_project_index else None
             lookup_need = project.need if project else need
             working_view = project.candidates(visible) if project else visible
-            candidates = self._recall(lookup_need, working_view, alias_names)
+            candidates = self._recall(lookup_need, working_view, alias_names, question=request.question,
+                                      scope=scope, sources=snapshot.sources)
             if self.use_graph and candidates.coverage.truncated and candidates.candidates:
                 candidates = self._expand_recall(lookup_need, working_view, candidates, alias_names)
             step.artifact_ids = tuple(item.current_version_id for item in candidates.candidates)
@@ -182,7 +193,8 @@ class QueryApplication:
     def _disputed_witnesses(self, question, project, visible, originals, scope, sources, alias_names):
         # Test whether the disputed identity matters to this question. No fact
         # selected under this hypothesis is offered to the answer model.
-        alternatives = self._recall(project.need, project.candidates(visible, disputed=True), alias_names)
+        alternatives = self._recall(project.need, project.candidates(visible, disputed=True), alias_names,
+                                    question=question, scope=scope, sources=sources)
         if not alternatives.candidates:
             return ()
         binding = self._bind(question, project.need, alternatives.candidates, sources, originals, alias_names)

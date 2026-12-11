@@ -106,6 +106,8 @@ def live_backend_options(data_dir: Path, max_requests: int, *, env_file: Path,
 
     max_attempts = positive_integer("TEMPORAL_MEMORY_MAX_ATTEMPTS", "2")
     vector_cache_size = positive_integer("TEMPORAL_MEMORY_VECTOR_CACHE_SIZE", "65536")
+    candidate_limit = positive_integer("TEMPORAL_MEMORY_CANDIDATE_LIMIT", "50")
+    list_candidate_limit = positive_integer("TEMPORAL_MEMORY_LIST_CANDIDATE_LIMIT", "80")
     audit_payloads = (settings.get("TEMPORAL_MEMORY_AUDIT_PAYLOADS", "files") or "").strip().lower()
     if audit_payloads not in ("files", "jsonl", "none"):
         raise ValueError("TEMPORAL_MEMORY_AUDIT_PAYLOADS must be files, jsonl or none.")
@@ -142,4 +144,5 @@ def live_backend_options(data_dir: Path, max_requests: int, *, env_file: Path,
           f"write_compare_limit: {write_compare_limit} | "
           f"request limit: {max_requests} | data: {data_dir}", flush=True)
     return {"semantic": RemoteSemanticAdapter(transport), "embedding": embedding,
+            "candidate_limit": candidate_limit, "list_candidate_limit": list_candidate_limit,
             "write_compare_limit": write_compare_limit, "vector_cache_size": vector_cache_size}

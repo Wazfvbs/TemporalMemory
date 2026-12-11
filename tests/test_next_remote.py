@@ -111,6 +111,8 @@ def test_live_cache_and_payload_settings(tmp_path, monkeypatch, live_config, mod
     ("VECTOR_CACHE_SIZE", "-1", "must be a positive integer."),
     ("VECTOR_CACHE_SIZE", "3.5", "must be a positive integer."),
     ("VECTOR_CACHE_SIZE", "", "must be a positive integer."),
+    ("CANDIDATE_LIMIT", "0", "must be a positive integer."),
+    ("LIST_CANDIDATE_LIMIT", "1.5", "must be a positive integer."),
     ("AUDIT_PAYLOADS", "off", "must be files, jsonl or none."),
     ("AUDIT_PAYLOADS", "  ", "must be files, jsonl or none."),
 ])
@@ -771,3 +773,15 @@ def test_model_invalid_retry_settings_checked_before_audit_creation(tmp_path, in
     with pytest.raises(ValueError):
         transport(tmp_path, None, **invalid)
     assert not (tmp_path / "calls").exists()
+
+
+@pytest.mark.parametrize("limits", [None, (12, 36)])
+def test_live_candidate_limits(tmp_path, monkeypatch, live_config, limits):
+    from temporal_memory_next.bootstrap import live_backend_options
+
+    if limits:
+        monkeypatch.setenv("TEMPORAL_MEMORY_CANDIDATE_LIMIT", str(limits[0]))
+        monkeypatch.setenv("TEMPORAL_MEMORY_LIST_CANDIDATE_LIMIT", str(limits[1]))
+    options = live_backend_options(tmp_path / "live", 1, env_file=tmp_path / ".env")
+    assert (options["candidate_limit"], options["list_candidate_limit"]) == (limits or (50, 80))
+    assert options["semantic"].transport.calls == 0

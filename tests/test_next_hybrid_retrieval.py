@@ -1,17 +1,21 @@
 """Offline retrieval extension and bounded write safety checks."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from math import hypot
 
 import pytest
 
 from temporal_memory_next.adapters.sqlite import SQLiteStore
 from temporal_memory_next.application.write import WriteApplication
-from temporal_memory_next.memory.models import ComparisonResult, MemoryContent, MemoryProposal, MemoryView, SourceMessage, SourceQuote
+from temporal_memory_next.memory.models import ComparisonResult, MemoryContent, MemoryProposal, MemoryView, SourceMessage, SourceQuote, SourceSupport
 from temporal_memory_next.retrieval.contracts import QueryNeed
-from temporal_memory_next.retrieval.search import MemoryRetriever, embedding_text
+from temporal_memory_next.retrieval.search import (
+    MemoryRetriever, _numbered_subqueries, _question_target_dates, _sanitize_embed_text, _source_embedding_text,
+    embedding_text,
+)
 from temporal_memory_next.semantic.contracts import MemoryProposalBatch
 from temporal_memory_next.semantic.mock import MockSemanticAdapter
+from temporal_memory_next.temporal.models import TargetTime, TimeAnnotation
 
 
 AT = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -43,6 +47,37 @@ class FixtureVectors:
         self.batches.append(tuple(texts))
         terms = {"电脑", "便携计算机", "移动工作站"}
         return tuple((1.0, 0.0) if terms.intersection(text.split(" | ")) else (-1.0, 0.0) for text in texts)
+
+
+def test_query_passes_only_directly_referenced_visible_sources_to_recall():
+    from datetime import timedelta
+    from types import SimpleNamespace
+
+    from temporal_memory_next.application.contracts import QueryRequest
+    from temporal_memory_next.application.query import QueryApplication
+    from temporal_memory_next.memory.models import MemorySnapshot, MemoryVersion
+
+    later = AT + timedelta(days=1)
+    # The backdated message is learned later. The orphan is known but supports no version.
+    sources = tuple(SourceMessage(source_id=sid, session_id="s", text=sid, message_at=AT, known_at=known)
+                    for sid, known in (("early", AT), ("backdated", later), ("orphan", AT)))
+    versions = tuple(MemoryVersion(memory_id=s.source_id, version_id=s.source_id + "-v", source_ids=(s.source_id,),
+                                   recorded_at=AT, kind="add", revision=1, content=value(s.source_id))
+                     for s in sources[:2])
+    snapshot = MemorySnapshot(versions=versions, sources=sources)
+    calls = []
+
+    class Capture(MemoryRetriever):
+        def recall(self, need, records, *, question, reference_at, sources):
+            calls.append((question, reference_at, {r.memory_id for r in records}, {s.source_id for s in sources}))
+            return super().recall(need, records)
+
+    app = QueryApplication(store=SimpleNamespace(read_snapshot=lambda _: snapshot),
+                           retriever=Capture(), semantic=MockSemanticAdapter())
+    question = "我使用什么？"
+    for cutoff, expected in ((AT, {"early"}), (later, {"early", "backdated"})):
+        app.ask(QueryRequest(session_id="s", question=question, reference_at=later, known_as_of=cutoff))
+        assert calls[-1] == (question, later, expected, expected)
 
 
 def test_default_hybrid_recovers_last_lexical_candidate_in_batches():
@@ -378,3 +413,232 @@ def test_bad_later_warm_batch_preserves_validated_cache():
     assert tuple(retriever._vectors) == (embedding_text(existing),)
     retriever.warm_embeddings(contents)
     assert adapter.batches[1:3] == adapter.batches[3:]
+
+
+def test_full_question_recovers_a_synonym_that_the_broad_structured_need_misses():
+    need = QueryNeed(subject="我", relation="讨论")
+    question = "那次聊的是哪种握手协议？"
+    records = (row(1, "报销单"), row(2, "安全套接字"))
+
+    class ProtocolVectors(FixtureVectors):
+        def embed(self, texts):
+            self.batches.append(tuple(texts))
+            vectors = {question: (1., 0., 0.), embedding_text(records[1].content): (1., 0., 0.),
+                       embedding_text(need): (0., 0., 1.)}
+            return tuple(vectors.get(text, (0., 1., 0.)) for text in texts)
+
+    def run(**kwargs):
+        adapter = ProtocolVectors()
+        retrieved = MemoryRetriever(embedding=adapter, candidate_limit=1, vector_cache_size=1).recall(
+            need, records, **kwargs)
+        return retrieved, adapter.batches
+
+    legacy, batches = run()
+    assert legacy.candidates == records[:1]
+    assert run(question=None, reference_at=AT) == run(question="   ") == (legacy, batches)
+    ranked, batches = run(question=question)
+    assert ranked.candidates == records[1:]
+    assert batches == [(embedding_text(need), question, *(embedding_text(r.content) for r in records))]
+
+
+def test_numbered_views_share_one_embedding_batch_and_balance_six_events():
+    numbered = ("1.", "2、", "3)", "4）", "（5）", "(6)")
+    events = tuple(f"第{i}组线索" for i in range(6))
+    question = "按时间排序\n" + "\n".join(f"{n} {event}" for n, event in zip(numbered, events))
+    assert _numbered_subqueries(question) == events
+    assert not _numbered_subqueries("1. 唯一非空子项\n2、   ")
+    assert len(_numbered_subqueries("\n".join(f"{i}. 子项{i}" for i in range(15)))) == 12
+    # Eight equivalents of event 0 would occupy all slots under a global Top-6.
+    group_ids = [0] * 8 + list(range(1, 6))
+    records = tuple(row(i, f"事件记录{i}") for i in range(len(group_ids)))
+    groups = dict(zip(events, range(6)))
+    groups.update((embedding_text(record.content), group) for record, group in zip(records, group_ids))
+
+    class EventVectors(FixtureVectors):
+        def embed(self, texts):
+            self.batches.append(tuple(texts))
+            return tuple(tuple(float(groups.get(text) == axis) for axis in range(6)) for text in texts)
+
+    vectors = EventVectors()
+    retriever = MemoryRetriever(embedding=vectors, candidate_limit=6, vector_cache_size=1)
+    need = QueryNeed(relation="回忆")
+    result = retriever.recall(need, tuple(reversed(records)), question=question)
+    assert result.candidates == (records[0], *records[8:])
+    assert result.coverage.returned_count == 6 and result.coverage.truncated
+    assert len(vectors.batches) == 1 and vectors.batches[0][:7] == (*events, embedding_text(need))
+    assert len(retriever._vectors) == 1
+
+
+def test_entity_bonus_counts_distinct_rare_mentions_in_scope_and_excludes_self_subjects():
+    records = tuple(row(i, "市场行情") for i in range(12))
+    target = row(99, "渡鸦卫星", project="北斗工程")
+    personal = row(12).model_copy(update={"content": value("泛话题").model_copy(update={"subject": "冯浩然"})})
+    question = "冯浩然提过的市场行情、渡鸦卫星、北斗工程有什么联系？"
+    pool = (*records, personal, target)
+    need = QueryNeed()
+    result = MemoryRetriever().recall(need, pool, question=question, subject_aliases=("冯浩然",))
+    scores = dict(result.scores)
+    assert scores[target.memory_id] == pytest.approx(1.16)
+    assert all(scores[r.memory_id] == 1.0 for r in (*records, personal))
+    vectors = FixtureVectors()
+    hybrid = MemoryRetriever(embedding=vectors, shortlist_width=1, candidate_limit=1)
+    best = hybrid.recall(need, pool, question=question, subject_aliases=("冯浩然",))
+    assert best.candidates == (target,) and best.scores[0][1] == pytest.approx(1.16)
+    assert vectors.batches == [(embedding_text(need), question, embedding_text(target.content))]
+
+
+@pytest.mark.parametrize(("question", "expected_day", "anchor"), [
+    ("4月30日出行135天后去了哪儿？", "2025-09-12", "2025-04-30"),
+    ("2025年6月22号出发后的7个星期做了什么？", "2025-08-10", "2025-06-22"),
+    ("12月1日聚餐的281天前发生了什么？", "2025-02-23", "2025-12-01"),
+    ("2025-06-29的第二天去了哪儿？", "2025-06-30", "2025-06-29"),
+    ("12月31日之后第1周的日程？", "2026-01-07", "2025-12-31"),
+])
+def test_offset_dates_boost_the_computed_day_anchor_and_neighbors(question, expected_day, anchor):
+    reference = AT.replace(year=2025)
+    target, origin = map(date.fromisoformat, (expected_day, anchor))
+    assert _question_target_dates(question, reference) == ((target, origin), ())
+    neighbor = row(1)
+    neighbor = neighbor.model_copy(update={"content": neighbor.content.model_copy(update={
+        "time": TimeAnnotation(observed_on=target + timedelta(days=1))})})
+    known_target = row(2).model_copy(update={"source_ids": ("source-day",)})
+    planned = row(3)
+    planned = planned.model_copy(update={"content": planned.content.model_copy(update={
+        "target_time": TargetTime(expression=anchor, earliest=origin)})})
+    instant = datetime.combine(target, reference.timetz())
+    source = SourceMessage(source_id="source-day", session_id="s", message_at=instant, known_at=AT, text="记录")
+    distractor = row(0).model_copy(update={"recorded_at": instant})
+    records = (distractor, neighbor, known_target, planned)
+    need = QueryNeed()
+    result = MemoryRetriever().recall(need, records, question=question, reference_at=reference, sources=(source,))
+    assert result.candidates == (known_target, planned, neighbor, distractor)
+    assert [score for _, score in result.scores] == pytest.approx([1.22, 1.22, 1.10, 1.0])
+    hybrid = MemoryRetriever(embedding=FixtureVectors(), shortlist_width=1, candidate_limit=1)
+    best = hybrid.recall(need, records, question=question, reference_at=reference, sources=(source,))
+    assert best.candidates == (known_target,) and best.scores[0][1] == pytest.approx(1.22)
+
+
+def test_months_are_used_only_in_absence_of_valid_days_and_invalid_dates_are_skipped():
+    reference = AT.replace(year=2025)
+    question = "2024年12月和今年3月份记录了什么？"
+    assert _question_target_dates(question, reference) == ((), ((2024, 12), (2025, 3)))
+    assert _question_target_dates("2025年2月30日和13月份", reference) == ((), ())
+    assert _question_target_dates("9999-12-31次日", reference) == ((date.max,), ())
+    assert _question_target_dates("9月份和2024-12-12", reference) == ((date(2024, 12, 12),), ())
+    first, second = row(2), row(3)
+    first = first.model_copy(update={"content": first.content.model_copy(update={
+        "time": TimeAnnotation(valid_from=date(2024, 12, 1))})})
+    second = second.model_copy(update={"content": second.content.model_copy(update={
+        "time": TimeAnnotation(observed_at=reference.replace(month=3, day=5))})})
+    result = MemoryRetriever().recall(QueryNeed(), (row(1), first, second),
+                                      question=question, reference_at=reference)
+    assert result.candidates == (first, second, row(1))
+    assert [score for _, score in result.scores] == pytest.approx([1.08, 1.08, 1.0])
+
+
+def source(sid, text):
+    return SourceMessage(source_id=sid, session_id="s", message_at=AT, known_at=AT, text=text)
+
+
+def supported_row(index, obj, ids, *, relation="使用"):
+    record = row(index, obj)
+    return record.model_copy(update={"direct_support": tuple(SourceSupport(source_id=sid) for sid in ids),
+                                     "content": record.content.model_copy(update={"relation": relation})})
+
+
+def test_source_dense_recall_only_fuses_eligible_visible_documents_for_a_question():
+    need = QueryNeed()
+    question = "我报的是哪个级别？"
+    detail = source("note", "本次报名日语初级课程")
+    hidden = source("other", "未传入的初级课程")
+    unrelated = source("unused", "未被引用的初级课程")
+    bulk = tuple(source(f"bulk-{i}", f"第{i}份日语初级课程记录") for i in range(11))
+    many = [s.source_id for s in bulk]
+    target = supported_row(5, "日语课程", (detail.source_id,))
+    pool = (supported_row(0, "无关", (hidden.source_id,)),
+            supported_row(1, "同名", many, relation="self_alias"),
+            supported_row(2, "同名", (detail.source_id,), relation="self_alias"),
+            supported_row(3, "长期课程", (*many, detail.source_id)), target)
+    sources = (detail, unrelated, *bulk)
+
+    class CourseVectors(FixtureVectors):
+        def embed(self, texts):
+            self.batches.append(tuple(texts))
+            return tuple((1., 0., 0.) if text == question or "初级课程" in text else
+                         (0., 1., 0.) if text == embedding_text(need) else (0., 0., 1.) for text in texts)
+
+    def run(question, sources, *, width=None):
+        adapter = CourseVectors()
+        result = MemoryRetriever(embedding=adapter, shortlist_width=width, vector_cache_size=1).recall(
+            need, pool, question=question, sources=sources)
+        return result, adapter.batches
+
+    legacy, base_batches = run(None, ())
+    assert run(None, sources) == (legacy, base_batches)
+    without_sources, ungrounded_batches = run(question, ())
+    assert without_sources.candidates[0] == pool[0]
+    assert not any(text.startswith("[") for batch in ungrounded_batches for text in batch)
+    result, batches = run(question, sources)
+    assert result.candidates[0] == target
+    assert dict(result.scores)[target.memory_id] == pytest.approx(1.0)
+    assert all(dict(result.scores)[r.memory_id] == pytest.approx(0.6) for r in pool[:-1])
+    assert [s for batch in batches for s in batch if s.startswith("[")] == [_source_embedding_text(detail)]
+    _, prefix_batches = run(question, sources, width=1)
+    assert not any(text.startswith("[") for batch in prefix_batches for text in batch)
+
+
+def test_source_cosines_also_feed_each_numbered_subquery_before_lru_eviction():
+    first, second = "展览开幕", "报班情况"
+    sources = (source("a", "策展人致辞"), source("b", "填写报名表"))
+    pool = (supported_row(0, "记录甲", ("a",)), supported_row(1, "记录乙", ("a",)),
+            supported_row(2, "记录丙", ("b",)))
+    groups = {first: 0, _source_embedding_text(sources[0]): 0,
+              second: 1, _source_embedding_text(sources[1]): 1}
+
+    class EventVectors(FixtureVectors):
+        def embed(self, texts):
+            self.batches.append(tuple(texts))
+            return tuple(tuple(float(groups.get(text) == i) for i in (0, 1)) for text in texts)
+
+    adapter = EventVectors()
+    retriever = MemoryRetriever(candidate_limit=2, embedding=adapter, vector_cache_size=1)
+    result = retriever.recall(QueryNeed(), pool, question="1.展览\x00开幕\n2.报班\x07情况", sources=sources)
+    assert result.candidates == (pool[0], pool[2])
+    assert adapter.batches == [(first, second, embedding_text(QueryNeed()), *(embedding_text(r.content) for r in pool),
+                                *(_source_embedding_text(s) for s in sources))]
+    assert len(retriever._vectors) == 1
+
+
+def test_rare_source_phrases_combine_with_entity_hits_without_repeats_or_extra_bonus():
+    sources = (source("book", "参加cFa课程，读完街头回响。Metro"),
+               source("acronym", "CFA，与 cfa 课程。Metro"),
+               source("quoted", "片子别名是最后一班。Metro"),
+               *(source(str(i), "常见的 Metro 记录") for i in range(11)))
+    ids = tuple(s.source_id for s in sources)
+    pool = (supported_row(0, "干扰", ("0",)), supported_row(1, "CFA", ("acronym",)),
+            supported_row(2, "额外线索", ("book", "acronym")), supported_row(3, "图书", ("quoted",)),
+            supported_row(4, "超大记录", ids), supported_row(5, "姓名", ("book",), relation="self_alias"))
+    question = 'CFA 和 Metro 记录里的《街头回响》、“额外线索”、"最后一班"和「街头回响」有关吗？'
+    result = MemoryRetriever().recall(QueryNeed(), pool, question=question, sources=sources)
+    assert result.candidates[0] == pool[2]
+    assert [dict(result.scores)[r.memory_id] for r in pool] == pytest.approx([1, 1.08, 1.16, 1.08, 1, 1])
+
+
+def test_embedding_input_sanitizes_controls_preserves_dates_and_limits_sent_text():
+    assert _sanitize_embed_text("\x00  甲 \t\t 乙\x0b \n\n 丙  丁 \x7f") == "甲\t乙\n丙 丁"
+    assert _sanitize_embed_text("中文\ud800姓名🙂", max_chars=5) == "中文姓名🙂"
+    early_date = source("dated", "日记 2026-01-01  开课")
+    assert _source_embedding_text(early_date) == "日记 2026-01-01 开课"
+    assert _source_embedding_text(source("late-date", "段" * 40 + "2026-01-01")).startswith("[2026-01-01] ")
+    blank = source("blank", " \t\x00\x9f")
+    assert not _source_embedding_text(blank)
+    long_source = source("long", "\x00课程" + "课" * 1250)
+    query = "\x00问  话" + "题" * 1250
+    sources = (long_source, blank)
+    term = "原样  字段"
+    need = QueryNeed(subject=term)
+    record = supported_row(0, term, (long_source.source_id, blank.source_id))
+    adapter = FixtureVectors()
+    MemoryRetriever(embedding=adapter).recall(need, (record,), question=query, sources=sources)
+    assert adapter.batches == [(embedding_text(need), ("问 话" + "题" * 1250)[:1200],
+                                embedding_text(record.content), ("[2026-01-01] 课程" + "课" * 1250)[:1200])]

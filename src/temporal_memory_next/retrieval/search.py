@@ -1,14 +1,17 @@
 """Candidate recall and explicit structured scope reads; neither decides truth."""
 
-from collections import defaultdict, OrderedDict
+from collections import Counter, defaultdict, OrderedDict
 from dataclasses import dataclass
+from datetime import date, datetime, timedelta
 from difflib import SequenceMatcher
 from math import hypot, isfinite
+import re
 from threading import Lock
 
 from temporal_memory_next.memory.identity import matches_context
-from temporal_memory_next.memory.models import MemoryView
+from temporal_memory_next.memory.models import MemoryView, SourceMessage
 from temporal_memory_next.memory.project_aliases import PROJECT_ALIAS
+from temporal_memory_next.memory.subject_aliases import SELF_ALIAS
 from .contracts import CandidateSet, Coverage, QueryNeed
 
 try:
@@ -23,9 +26,182 @@ class _Candidate:
     view: MemoryView
     priority: int
     score: float
+    bonus: float = 0.0
 
     def order(self):
-        return -self.priority, -self.score, self.view.memory_id, self.view.current_version_id
+        return -self.priority, -(self.score + self.bonus), self.view.memory_id, self.view.current_version_id
+
+
+_NUMBERED_ITEM = re.compile(r"^\s*(?:\d+[.、)）]|[（(]\d+[）)])\s*(.+)$")
+_UNSAFE_EMBED_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\ud800-\udfff]")
+_QUOTED_PHRASES = re.compile(r'《([^《》]{2,30})》|“([^“”]{2,30})”|"([^"]{2,30})"|「([^「」]{2,30})」')
+_ASCII_TERM = re.compile(r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9_+-]{1,24}(?![A-Za-z0-9])")
+_CALENDAR_DAY = re.compile(
+    r"(?<!\d)(?:(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)|(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号])"
+)
+_CALENDAR_MONTH = re.compile(r"(?<!\d)(?:(\d{4})年)?(\d{1,2})月(?!\d+[日号])")
+_DAY_OFFSET = re.compile(
+    r"(?:之后|后)的?第?(?P<forward>\d+)(?P<forward_unit>天|日|个?星期|周)"
+    r"|的?(?P<count>\d+)(?P<unit>天|日|个?星期|周)(?P<direction>之前|之后|前|后)"
+    r"|(?P<tomorrow>第二天|次日|后一天)|前一天|前一日"
+)
+
+
+def _numbered_subqueries(question: str) -> tuple[str, ...]:
+    items = []
+    for line in question.splitlines():
+        match = _NUMBERED_ITEM.match(line)
+        if match and (item := match[1].strip()):
+            items.append(item)
+            if len(items) == 12:
+                break
+    return tuple(items) if len(items) >= 2 else ()
+
+
+def _sanitize_embed_text(text: str, *, max_chars: int = 1200) -> str:
+    # Preserve paragraph and column boundaries when collapsing a whitespace run.
+    def separator(match):
+        whitespace = match[0]
+        if "\n" in whitespace:
+            return "\n"
+        return "\t" if "\t" in whitespace else " "
+
+    clean = re.sub(r"\s+", separator, _UNSAFE_EMBED_CHARS.sub("", text)).strip()
+    return clean[:max(0, max_chars)].rstrip()
+
+
+def _source_embedding_text(source: SourceMessage, *, max_chars: int = 1200) -> str:
+    text = _sanitize_embed_text(source.text, max_chars=max_chars)
+    stamp = source.message_at.date().isoformat()
+    if text and stamp not in text[:40]:
+        return f"[{stamp}] {text}"[:max_chars].rstrip()
+    return text
+
+
+def _source_channel_ids(row):
+    if row.content.relation == SELF_ALIAS:
+        return ()
+    ids = row.supporting_source_ids
+    return ids if len(ids) <= 8 else ()
+
+
+def _rare_source_phrases(question, sources):
+    phrases = {match[match.lastindex] for match in _QUOTED_PHRASES.finditer(question)}
+    ascii_terms = {s.lower() for s in phrases if s.isascii()}
+    ascii_terms.update(s.lower() for s in _ASCII_TERM.findall(question))
+    phrases = {s for s in phrases if not s.isascii()}
+    if not (phrases or ascii_terms):
+        return {}
+    matches = {}
+    for source in sources:
+        hits = {p for p in phrases if p in source.text}
+        if ascii_terms:
+            lowered = source.text.lower()
+            hits.update(p for p in ascii_terms if p in lowered)
+        if hits:
+            matches[source.source_id] = hits
+    frequency = Counter(phrase for hits in matches.values() for phrase in hits)
+    limit = max(10, int(len(sources) * 0.05))
+    rare = {p for p, count in frequency.items() if count <= limit}
+    return {sid: hits & rare for sid, hits in matches.items() if not hits.isdisjoint(rare)}
+
+
+def _offset_days(match):
+    if match["forward"] or match["count"]:
+        count = int(match["forward"] or match["count"])
+        unit = match["forward_unit"] or match["unit"]
+        days = count * (7 if unit in ("个星期", "星期", "周") else 1)
+        return -days if match["direction"] in ("前", "之前") else days
+    return 1 if match["tomorrow"] else -1
+
+
+def _question_target_dates(question: str, reference_at: datetime) -> tuple[tuple[date, ...], tuple[tuple[int, int], ...]]:
+    days = []
+    matches = list(_CALENDAR_DAY.finditer(question))
+    for index, match in enumerate(matches):
+        try:
+            year, month, day = match.groups()[:3] if match[1] else match.groups()[3:]
+            anchor = date(int(year or reference_at.year), int(month), int(day))
+        except ValueError:
+            continue
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(question)
+        offset = _DAY_OFFSET.search(question, match.end(), min(end, match.end() + 40))
+        if offset:
+            try:
+                days.append(anchor + timedelta(days=_offset_days(offset)))
+            except OverflowError:
+                pass  # Calendar arithmetic beyond the supported date range has no target.
+        days.append(anchor)
+    if days:
+        return tuple(dict.fromkeys(days)), ()
+    months = ((int(year or reference_at.year), int(month)) for year, month in _CALENDAR_MONTH.findall(question))
+    return (), tuple(dict.fromkeys((year, month) for year, month in months if year and 1 <= month <= 12))
+
+
+def _record_dates(row, source_days):
+    time, target = row.content.time, row.content.target_time
+    dates = {time.observed_on, time.valid_from, time.valid_to}
+    if time.observed_at:
+        dates.add(time.observed_at.date())
+    if target:
+        dates.update((target.earliest, target.latest))
+    dates.update(source_days[sid] for sid in row.supporting_source_ids if sid in source_days)
+    dates.discard(None)
+    return dates
+
+
+def _question_bonuses(candidates, question, reference_at, sources, subject_aliases):
+    excluded_subjects = {"我", *subject_aliases}
+    entity_sets = []
+    frequency = Counter()
+    for item in candidates:
+        content = item.view.content
+        entities = {content.object, *(value for _, value in content.context)}
+        if content.subject not in excluded_subjects:
+            entities.add(content.subject)
+        mentioned = {name for name in entities if len(name) >= 2 and name in question}
+        entity_sets.append(mentioned)
+        frequency.update(mentioned)
+    rare_limit = max(10, int(len(candidates) * 0.05))
+    days, months = _question_target_dates(question, reference_at) if reference_at else ((), ())
+    target_days = set(days)
+    neighbor_ordinals = {day.toordinal() + delta for day in days for delta in (-1, 1)}
+    source_days = {s.source_id: s.message_at.date() for s in sources} if days or months else {}
+    source_phrases = _rare_source_phrases(question, sources) if sources else {}
+    for item, entities in zip(candidates, entity_sets):
+        hits = {name for name in entities if frequency[name] <= rare_limit}
+        if source_phrases:
+            hits = {s.lower() if s.isascii() else s for s in hits}
+            for sid in _source_channel_ids(item.view):
+                hits.update(source_phrases.get(sid, ()))
+        item.bonus = min(0.16, 0.08 * len(hits))
+        if days or months:
+            dates = _record_dates(item.view, source_days)
+            if target_days.intersection(dates):
+                item.bonus += 0.22
+            elif any(day.toordinal() in neighbor_ordinals for day in dates):
+                item.bonus += 0.10
+            elif any((day.year, day.month) in months for day in dates):
+                item.bonus += 0.08
+
+
+def _round_robin(ranked, subrankings, limit):
+    # The global stream covers the entire pool even after bounded shortlists run out.
+    streams = [iter(order) for order in (*subrankings, ranked)]
+    selected = {}
+    while len(selected) < limit:
+        before = len(selected)
+        for stream in streams:
+            for item in stream:
+                version_id = item.view.current_version_id
+                if version_id not in selected:
+                    selected[version_id] = item
+                    break
+            if len(selected) == limit:
+                break
+        if len(selected) == before:
+            break
+    return sorted(selected.values(), key=_Candidate.order)
 
 
 def _lexical(need, content, *, subject_aliases=()):
@@ -163,44 +339,95 @@ class MemoryRetriever:
                     item.score += 0.25 * (1.0 - item.score)
         return self._rank(content, candidates, len(records), limit=limit, reason=reason, proposal=proposal)
 
-    def recall(self, need: QueryNeed, records: tuple[MemoryView, ...], *, subject_aliases=()) -> CandidateSet:
+    def recall(self, need: QueryNeed, records: tuple[MemoryView, ...], *, subject_aliases=(),
+               question: str | None = None, reference_at: datetime | None = None,
+               sources: tuple[SourceMessage, ...] = ()) -> CandidateSet:
         """Rank visible candidates within the query's context and binding budget."""
         candidates = [_Candidate(row, 0, _lexical(need, row.content, subject_aliases=subject_aliases)) for row in records
                       if not need.context or matches_context(need.context, row.content.context)]
         reason = "context_scoped_recall" if need.context else "open_candidate_recall"
         limit = self.list_candidate_limit if need.wants_list else self.candidate_limit
-        return self._rank(need, candidates, len(records), limit=limit, reason=reason)
+        question = question.strip() if question else ""
+        subqueries, queries = (), ()
+        if question and candidates:
+            _question_bonuses(candidates, question, reference_at, sources, subject_aliases)
+            if self.embedding is not None:
+                items = (_sanitize_embed_text(text) for text in _numbered_subqueries(question))
+                subqueries = tuple(dict.fromkeys(text for text in items if text))
+                structured = embedding_text(need)
+                views = (*subqueries, structured) if subqueries else (structured, _sanitize_embed_text(question))
+                queries = tuple(dict.fromkeys(text for text in views if text))
+        return self._rank(need, candidates, len(records), limit=limit, reason=reason,
+                          queries=queries, balance_views=len(subqueries), sources=sources if question else ())
 
-    def _rank(self, need, candidates, visible_count, *, limit, reason, proposal=None):
+    def _rank(self, need, candidates, visible_count, *, limit, reason, proposal=None, queries=(),
+              balance_views=0, sources=()):
         candidates.sort(key=_Candidate.order)
+        subrankings = ()
         if self.embedding is not None and candidates:
-            self._rerank(need, candidates)
+            subrankings = self._rerank(need, candidates, queries, balance_views if len(candidates) > limit else 0,
+                                       sources)
             candidates.sort(key=_Candidate.order)
             reason += "_hybrid_full" if self.shortlist_width is None else "_hybrid_shortlist"
         if len(candidates) <= limit:
             selected = candidates
         elif proposal is not None:
             selected = _bounded_write(proposal, candidates, limit)
+        elif subrankings:
+            selected = _round_robin(candidates, subrankings, limit)
         else:
             selected = candidates[:limit]
         truncated = len(selected) < len(candidates)
         return CandidateSet(
             candidates=tuple(item.view for item in selected),
-            scores=tuple((item.view.memory_id, 2.0 * item.priority + item.score) for item in selected),
+            scores=tuple((item.view.memory_id, 2.0 * item.priority + item.score + item.bonus) for item in selected),
             coverage=Coverage(visible_count=visible_count, matched_count=None if truncated else len(candidates),
                               returned_count=len(selected), truncated=truncated,
                               enumeration_complete=not truncated, reason=reason),
         )
 
-    def _rerank(self, need, candidates):
+    def _query_similarities(self, queries, shortlist, sources):
+        texts = [embedding_text(item.view.content) for item in shortlist]
+        if not sources:
+            return self._cosines(queries, texts)
+        source_map = {s.source_id: s for s in sources}
+        by_record = [_source_channel_ids(item.view) for item in shortlist]
+        source_columns = {}
+        for sid in dict.fromkeys(sid for ids in by_record for sid in ids):
+            if sid in source_map and (text := _source_embedding_text(source_map[sid])):
+                source_columns[sid] = len(texts)
+                texts.append(text)
+
+        scores = self._cosines(queries, texts)
+        if not source_columns:
+            return scores
+        # Column i always belongs to the triple. Its own visible sources are the
+        # only other columns allowed to contribute to this record for each view.
+        columns = [(i, *(source_columns[sid] for sid in ids if sid in source_columns))
+                   for i, ids in enumerate(by_record)]
+        return [tuple(max(view_scores[j] for j in group) for group in columns) for view_scores in scores]
+
+    def _rerank(self, need, candidates, queries, balance_views, sources):
         # The shortlist is independent of cache contents and of other sessions.
         width = self.shortlist_width or len(candidates)
         shortlist = candidates[:width]
-        similarities = self.embedding_similarities(need, (item.view.content for item in shortlist))
-        for item, cosine in zip(shortlist, similarities):
-            item.score = 0.20 * item.score + 0.40 * (1.0 + cosine)
-        for item in candidates[width:]:
+        if queries:
+            similarities = self._query_similarities(queries, shortlist, sources)
+        else:
+            similarities = (self.embedding_similarities(need, (item.view.content for item in shortlist)),)
+        # Keep bonuses separate from the lexical component, which is scaled for fusion.
+        for item in candidates:
             item.score *= 0.20
+        rankings = []
+        for cosine_scores in similarities[:balance_views]:
+            ranked = sorted(range(len(shortlist)), key=lambda index: (
+                -(shortlist[index].score + 0.40 * (1.0 + cosine_scores[index]) + shortlist[index].bonus),
+                shortlist[index].view.memory_id, shortlist[index].view.current_version_id,
+            ))
+            rankings.append([shortlist[index] for index in ranked])
+        for item, cosines in zip(shortlist, zip(*similarities)):
+            item.score += 0.40 * (1.0 + max(cosines))
+        return rankings
 
     def _embed_missing_locked(self, requested):
         missing = [text for text in requested if text not in self._vectors]
@@ -240,13 +467,18 @@ class MemoryRetriever:
         texts = tuple(embedding_text(content) for content in contents)
         if not texts:
             return ()
-        query = embedding_text(need)
-        requested = dict.fromkeys((query, *texts))
+        return self._cosines((embedding_text(need),), texts)[0]
+
+    def _cosines(self, queries, texts):
+        requested = dict.fromkeys((*queries, *texts))
         with self._vector_lock:
             self._embed_missing_locked(requested)
-            query_vector = self._vectors[query]
-            scores = tuple(_dot_product(query_vector, self._vectors[text]) for text in texts)
-            # One request may score more distinct texts than fit in the LRU.
+            candidates = tuple(self._vectors[text] for text in texts)
+            scores = []
+            for query in queries:
+                query_vector = self._vectors[query]
+                scores.append(tuple(_dot_product(query_vector, vector) for vector in candidates))
+            # All query views must finish scoring before any vector can be evicted.
             while len(self._vectors) > self.vector_cache_size:
                 self._vectors.popitem(last=False)
             return scores
