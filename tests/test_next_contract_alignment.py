@@ -102,11 +102,18 @@ def test_preference_query_object_type(mixed_preferences, question, relation, obj
 ])
 def test_preference_binding_gaps_reach_answer_context(mixed_preferences, question, gaps, status, text):
     versions = {row.content.object: row.current_version_id for row in mixed_preferences.snapshot("s")}
-    food_versions = [versions["面条"], versions["苹果"]]
+    foods = ("面条", "苹果")
+    food_versions = [versions[obj] for obj in foods]
+
+    def select_foods(rows, key):
+        by_object = {row["content"]["object"]: row[key] for row in rows}
+        return [by_object[obj] for obj in foods]
+
     transport = LocalResponseTransport({
         "interpret": {"relation": "喜欢吃", "object_type": None, "modality": "preference", "wants_list": True},
-        "bind": {"direct_version_ids": food_versions, "gaps": gaps},
-        "answer": {"text": text, "version_citations": food_versions},
+        "bind": lambda inputs: {"direct_version_ids": select_foods(inputs["candidates"], "version_id"), "gaps": gaps},
+        "answer": lambda inputs: {"text": text,
+                                  "version_citations": select_foods(inputs["context"]["facts"], "current_version_id")},
     })
     result = QueryApplication(store=mixed_preferences, semantic=RemoteSemanticAdapter(transport)).ask(
         QueryRequest(session_id="s", question=question, reference_at=AT))
@@ -119,7 +126,8 @@ def test_preference_binding_gaps_reach_answer_context(mixed_preferences, questio
     assert result.query_binding.gaps == result.evidence.gaps == tuple(gaps)
 
     context = transport.calls[2][1]["context"]
-    assert {row["current_version_id"] for row in context["facts"]} == set(food_versions)
+    assert {row["current_version_id"] for row in context["facts"]} == {"f1", "f2"}
+    assert {row["content"]["object"] for row in context["facts"]} == {"面条", "苹果"}
     assert context["gaps"] == gaps
     assert result.status == context["status"] == status
     assert context["coverage"]["enumeration_complete"] is (status == "supported")

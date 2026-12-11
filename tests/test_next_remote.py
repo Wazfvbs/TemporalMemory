@@ -1021,19 +1021,25 @@ def test_compact_content_preserves_semantics_and_prunes_nested_defaults():
 
 @pytest.mark.parametrize("archived", [False, True], ids=["v4", "recorded-v3"])
 def test_answer_projection_and_byte_bound_match_the_sent_message(archived):
-    from pathlib import Path
     from temporal_memory_next.evaluation.recorded_v3 import RecordedV3SemanticAdapter
+    from temporal_memory_next.graph.contracts import EvidencePath
+    from temporal_memory_next.semantic.contracts import AnswerQualification
 
     src = source()
     fact = MemoryView(memory_id="m", current_version_id="v", recorded_at=src.known_at, version_ids=("v0", "v"),
                       content=MemoryContent(subject="我", relation="喜欢", object="苹果"),
                       source_ids=(src.source_id,), direct_support=(SourceSupport(source_id=src.source_id),))
     witness = fact.model_copy(update={"current_version_id": "w", "direct_support": None, "version_ids": ("w",)})
-    context = AnswerContext(status="partial", facts=(fact,), witnesses=(witness,),
-                            coverage=Coverage(visible_count=2, returned_count=2))
+    context = AnswerContext(
+        status="partial", facts=(fact,), witnesses=(witness,),
+        paths=(EvidencePath(node_ids=("我", "苹果"), edge_ids=("e1",), version_ids=("v",), memory_ids=("m",)),),
+        qualifications=(AnswerQualification(version_id="v", status="supported", reason="direct"),
+                        AnswerQualification(version_id="w", status="not_applicable", reason="modality_mismatch")),
+        coverage=Coverage(visible_count=2, returned_count=2),
+    )
     original = context.model_dump(mode="json")
     question = "喜欢什么？"
-    reply = {"text": "苹果。", "version_citations": ["v"]}
+    reply = {"text": "苹果。", "version_citations": ["v"] if archived else ["f1", "w1"]}
     if archived:
         adapter = RecordedV3SemanticAdapter({"answer": reply}, bundle=Path(__file__).resolve().parents[1]
                                             / "docs/contracts/v1.1.0")
@@ -1042,7 +1048,7 @@ def test_answer_projection_and_byte_bound_match_the_sent_message(archived):
         transport = ResponseTransport(reply)
         adapter = RemoteSemanticAdapter(transport)
         requests = transport.requests
-    adapter.answer(question, context, sources=(src,))
+    draft = adapter.answer(question, context, sources=(src,))
     messages = requests[0]["payload"]["messages"]
     payload = json.loads(messages[1]["content"])
     assert messages[1]["content"] == json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -1051,14 +1057,85 @@ def test_answer_projection_and_byte_bound_match_the_sent_message(archived):
                                     sources=(src,)) == expected_bound
     if archived:
         assert payload["context"] == original
+        assert draft.version_citations == ("v",)
     else:
+        assert draft.version_citations == ("v", "w")
         assert payload["context"].keys() == original.keys()
         fact_row, = payload["context"]["facts"]
         witness_row, = payload["context"]["witnesses"]
         assert "source_ids" not in fact_row
         assert witness_row["source_ids"] == [src.source_id]
-        for row, vid in [(fact_row, "v"), (witness_row, "w")]:
+        assert payload["context"]["paths"][0]["version_ids"] == ["f1"]
+        assert [q["version_id"] for q in payload["context"]["qualifications"]] == ["f1", "w1"]
+        for row, vid in [(fact_row, "f1"), (witness_row, "w1")]:
             assert "version_ids" not in row and row["current_version_id"] == vid
             assert row["content"] == {"subject": "我", "relation": "喜欢", "object": "苹果",
                                       "modality": "fact", "polarity": "affirmed"}
     assert context.model_dump(mode="json") == original
+
+
+def test_answer_citation_handles_resolve_swapped_ids_and_reject_unknown_handles():
+    src = source()
+    first = MemoryView(memory_id="m1", current_version_id="f2", recorded_at=src.known_at,
+                       content=MemoryContent(subject="我", relation="喜欢", object="苹果"),
+                       source_ids=(src.source_id,))
+    second = MemoryView(memory_id="m2", current_version_id="f1", recorded_at=src.known_at,
+                        content=MemoryContent(subject="我", relation="喜欢", object="梨"),
+                        source_ids=(src.source_id,))
+    context = AnswerContext(status="supported", facts=(first, second),
+                            coverage=Coverage(visible_count=2, returned_count=2))
+    draft = RemoteSemanticAdapter(ResponseTransport({"text": "苹果和梨。", "version_citations": ["f2", "f1"]})).answer(
+        "喜欢什么？", context)
+    assert draft.version_citations == ("f1", "f2")
+
+    evidence = EvidencePackage(status="supported", records=(first, second),
+                               coverage=Coverage(visible_count=2, returned_count=2))
+    bad = RemoteSemanticAdapter(ResponseTransport({"text": "苹果和梨。", "version_citations": ["f1", "f2", "f99"]}))
+    result = compose_answer("喜欢什么？", evidence, bad)
+    assert result.answer_mode == "fallback" and result.answer_error == "citation_outside_evidence"
+
+
+@pytest.mark.parametrize(("fact_count", "bad_reply", "expected_error"), [
+    (70, "omit_last", "incomplete_evidence_citations"),
+    (2, "omit_last", "incomplete_evidence_citations"),
+    (20, "empty", "incomplete_evidence_citations"),
+    (91, "outside", "citation_outside_evidence"),
+])
+def test_answer_citations_on_pages_matching_historical_failure_sizes(fact_count, bad_reply, expected_error):
+    records = tuple(bind_candidate(f"m{i}", f"version_{i:024x}") for i in range(fact_count))
+    evidence = EvidencePackage(status="supported", records=records,
+                               coverage=Coverage(visible_count=fact_count, returned_count=fact_count))
+    versions = tuple(record.current_version_id for record in records)
+    handles = [f"f{i}" for i in range(1, fact_count + 1)]
+    transport = ResponseTransport({"text": "这些记录均有依据。", "version_citations": handles})
+    adapter = RemoteSemanticAdapter(transport)
+    result = compose_answer("有哪些记录？", evidence, adapter)
+    wire = json.loads(transport.requests[0]["payload"]["messages"][1]["content"])
+    assert [row["current_version_id"] for row in wire["context"]["facts"]] == handles
+    assert result.answer_mode == "model" and result.version_citations == versions
+
+    incomplete = {"omit_last": handles[:-1], "empty": [], "outside": handles[:-1] + ["f99"]}
+    transport.output = {"text": "回答。", "version_citations": incomplete[bad_reply]}
+    result = compose_answer("有哪些记录？", evidence, adapter)
+    assert result.answer_mode == "fallback" and result.answer_error == expected_error
+
+
+def test_answer_cannot_cite_pending_proposal_as_evidence():
+    record = bind_candidate("m", "version_a")
+    evidence = EvidencePackage(status="partial", records=(record,), gaps=("pending_clarification_exists",),
+                               coverage=Coverage(visible_count=1, returned_count=1))
+    proposal_id = "s1:p0"
+    transport = ResponseTransport({"text": "记录待澄清。", "version_citations": ["f1", proposal_id]})
+    result = compose_answer("还有其他记录吗？", evidence, RemoteSemanticAdapter(transport),
+                            pending_clarifications=({"proposal_id": proposal_id},))
+    assert result.answer_draft.version_citations == ("version_a", proposal_id)
+    assert result.answer_mode == "fallback" and result.answer_error == "citation_outside_evidence"
+
+
+def test_shared_answer_version_uses_first_handle_for_cross_references():
+    from temporal_memory_next.semantic.answer_size import answer_version_handles
+
+    record = bind_candidate("m", "version_a")
+    context = AnswerContext(status="partial", facts=(record,), witnesses=(record,),
+                            coverage=Coverage(visible_count=1, returned_count=1))
+    assert answer_version_handles(context) == ({"version_a": "f1"}, {"f1": "version_a", "w1": "version_a"})

@@ -19,6 +19,18 @@ def compact_content(content: MemoryContent, *, keep_modality_polarity: bool = Fa
     return data
 
 
+def answer_version_handles(context: AnswerContext) -> tuple[dict[str, str], dict[str, str]]:
+    """Map answer facts and witnesses to deterministic short citation handles."""
+    version_to_handle: dict[str, str] = {}
+    handle_to_version: dict[str, str] = {}
+    for prefix, records in (("f", context.facts), ("w", context.witnesses)):
+        for index, record in enumerate(records, 1):
+            handle = f"{prefix}{index}"
+            handle_to_version[handle] = record.current_version_id
+            version_to_handle.setdefault(record.current_version_id, handle)
+    return version_to_handle, handle_to_version
+
+
 def build_answer_payload(question: str, context: AnswerContext, *, sources: tuple[SourceMessage, ...] = (),
                          subject_aliases=(), pending_clarifications=(), compact: bool = True) -> dict:
     """Serialize a page once per request, sharing full-source quotes by source ID."""
@@ -26,11 +38,18 @@ def build_answer_payload(question: str, context: AnswerContext, *, sources: tupl
     exclude = {group: {"__all__": {"content", "version_ids"}} for group in groups} if compact else None
     data = context.model_dump(mode="json", exclude=exclude)
     if compact:
-        for group in groups:
-            for row, record in zip(data[group], getattr(context, group)):
+        version_to_handle, _ = answer_version_handles(context)
+        for group, prefix in (("facts", "f"), ("witnesses", "w")):
+            for index, (row, record) in enumerate(zip(data[group], getattr(context, group)), 1):
+                row["current_version_id"] = f"{prefix}{index}"
                 row["content"] = compact_content(record.content, keep_modality_polarity=True)
                 if record.direct_support is not None:
                     del row["source_ids"]
+        for qualification in data["qualifications"]:
+            vid = qualification["version_id"]
+            qualification["version_id"] = version_to_handle.get(vid, vid)
+        for path in data["paths"]:
+            path["version_ids"] = [version_to_handle.get(vid, vid) for vid in path["version_ids"]]
     payload = {"question": question, "context": data}
     if subject_aliases:
         payload["subject_aliases"] = {"我": list(subject_aliases)}

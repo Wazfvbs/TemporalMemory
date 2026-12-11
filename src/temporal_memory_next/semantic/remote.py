@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from temporal_memory_next.memory.conditions import Conditional, Unconditional
 from temporal_memory_next.memory.models import MemoryContent, MemoryProposal, MemoryView, SourceMessage, SourceQuote
 from temporal_memory_next.memory.subject_aliases import SELF_ALIAS, _SELF_RELATIONS
-from .answer_size import build_answer_payload, compact_content
+from .answer_size import answer_version_handles, build_answer_payload, compact_content
 from .contracts import AnswerContext, AnswerDraft, ComparisonResult, MemoryProposalBatch, QueryNeed, QueryBinding
 # Keep the established schema imports available to callers and the contract exporter.
 from .model_io import (ExtractedAssertion, ExtractionResponse, ModelContent, ModelQuery,
@@ -263,4 +263,10 @@ class RemoteSemanticAdapter:
                subject_aliases=(), pending_clarifications=()) -> AnswerDraft:
         payload = build_answer_payload(question, context, sources=sources, subject_aliases=subject_aliases,
                                        pending_clarifications=pending_clarifications, compact=self._compact_wire)
-        return self._task("answer", AnswerDraft, payload)
+        draft = self._task("answer", AnswerDraft, payload)
+        if not self._compact_wire:
+            return draft
+        _, handle_to_version = answer_version_handles(context)
+        return draft.model_copy(update={
+            "version_citations": tuple(handle_to_version.get(vid, vid) for vid in draft.version_citations),
+        })
