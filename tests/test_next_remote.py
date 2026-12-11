@@ -392,6 +392,27 @@ def test_interpret_passes_reference_clock_without_database_or_gold():
     assert set(inputs) == {"question", "reference_at"}
 
 
+def test_interpret_removes_only_empty_context_values_without_mutating_transport_response():
+    context = {"project": "北斗工程", "person": None, "activity": "", "place": " \t "}
+    raw = {"context": dict(context)}
+    need = RemoteSemanticAdapter(ResponseTransport(raw)).interpret("北斗工程的进度如何？", reference_at=source().message_at)
+    assert need.context == (("project", "北斗工程"),)
+    assert raw["context"] == context
+
+
+@pytest.mark.parametrize("context", [None, [], {"project": 123}, {"project": False}])
+def test_interpret_rejects_invalid_context_types(context):
+    with pytest.raises(ValidationError, match="context"):
+        RemoteSemanticAdapter(ResponseTransport({"context": context})).interpret("查询项目", reference_at=source().message_at)
+
+
+def test_extract_still_rejects_null_context():
+    raw = extraction()
+    raw["assertions"][0]["content"]["context"] = None
+    with pytest.raises(ValidationError, match="context"):
+        RemoteSemanticAdapter(ResponseTransport(raw)).extract(source())
+
+
 def timed_extraction(text, claims):
     src = source().model_copy(update={"text": text})
     response = extraction(quote=text)

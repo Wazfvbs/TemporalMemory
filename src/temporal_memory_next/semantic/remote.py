@@ -79,6 +79,10 @@ class RemoteSemanticAdapter:
         messages = build_messages(self.protocol, task, model.model_json_schema(), inputs,
                                   prompt_version=self.prompt_version)
         raw = self.transport.complete(task=task, payload={"messages": messages})
+        if task == "interpret" and isinstance(raw, dict) and isinstance(raw.get("context"), dict):
+            context = {key: value for key, value in raw["context"].items()
+                       if value is not None and (not isinstance(value, str) or value.strip())}
+            raw = {**raw, "context": context}
         return model.model_validate_json(json.dumps(raw, ensure_ascii=False))
 
     def extract(self, source: SourceMessage, *, context_sources: tuple[SourceMessage, ...] = ()) -> MemoryProposalBatch:
